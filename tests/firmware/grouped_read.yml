@@ -1,0 +1,30 @@
+external_components:
+  - source:
+      type: local
+      path: ../../components
+    components:
+      - zehnder_comfoair_q
+      - zehnder_comfoair_rmi
+      - zehnder_comfoair_read
+      - zehnder_comfoair_command
+
+# Test/example fixture only; this is not a shipped product package. The pair
+# reader is explicit and idle at boot: no polling, PDO/RTR, SET or feedback.
+packages:
+  base: !include ../../packages/base.yml
+  board: !include ../../boards/m5stack-atoms3.yml
+
+zehnder_comfoair_rmi:
+  id: comfoair_rmi
+  zehnder_id: comfoair
+
+zehnder_comfoair_read:
+  id: pair_reader
+  rmi_id: comfoair_rmi
+  concurrency: 1
+  groups:
+    - peer: 1
+      operation: multi_get
+      properties:
+        - {profile: comfoair, unit: 0x01, subunit: 1, property: 0x14, cache: true, expose: false, text_capacity: 32}
+        - {profile: comfoair, unit: 0x1A, subunit: 1, property: 0x04, cache: true, expose: false, text_capacity: 32}

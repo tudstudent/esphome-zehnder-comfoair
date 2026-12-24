@@ -1,0 +1,33 @@
+# A requested value, not confirmed readback. No setting is applied at boot.
+number:
+  - platform: template
+    id: filter_lifetime_requested
+    name: "Requested Filter Lifetime"
+    entity_category: config
+    unit_of_measurement: d
+    min_value: 0
+    max_value: 65535
+    step: 1
+    initial_value: 150
+    restore_value: false
+    optimistic: false
+    update_interval: never
+    set_action:
+      - lambda: |-
+          if (id(comfoair_commands).submit_number("filter_lifetime", x, zehnder_comfoair_q::ExplicitCommandIntent::user_action()).accepted())
+            id(filter_lifetime_requested).publish_state(x);
+
+zehnder_comfoair_rmi:
+  id: comfoair_rmi
+  zehnder_id: comfoair
+zehnder_comfoair_command:
+  id: comfoair_commands
+  rmi_id: comfoair_rmi
+  properties:
+    filter_lifetime: {profile: comfoair, peer: 1, unit: 0x1c, subunit: 1, property: 3}
+  on_outcome:
+    then:
+      - lambda: |-
+          zehnder_comfoair_q::CommandSnapshot snapshot;
+          if (id(comfoair_commands).copy_outcome(handle, snapshot) && id(comfoair_commands).matches_target("filter_lifetime", snapshot.target))
+            id(comfoair_commands).consume_outcome(handle, snapshot);

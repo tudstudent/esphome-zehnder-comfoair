@@ -1,0 +1,2355 @@
+{
+  "schema": "zehnder-action-facts/1",
+  "actions": [
+    {
+      "key": "rmi-action:0x01:0x80",
+      "unit": 1,
+      "opcode": 128,
+      "label": "reset-or-loader-request",
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "request_template": "80 01 01",
+      "request_fields": [],
+      "reply": "none/0 (no ordinary success reply); post-reset behaviour not established",
+      "reply_kind": "none",
+      "reply_fields": [],
+      "errors": [
+        11,
+        13,
+        30,
+        31,
+        40,
+        41
+      ],
+      "safety": "destructive",
+      "eligibility": "review-only",
+      "side_effects": "device-reset",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "unresolved-or-conditional",
+        "detail": "subunit 1 only; no selector"
+      },
+      "effect": "device reset request",
+      "default_enabled": false,
+      "send_authorized": false,
+      "notes": null,
+      "profile": "comfoair",
+      "presence": {
+        "kind": "unconditional"
+      }
+    },
+    {
+      "key": "rmi-action:0x01:0x81",
+      "unit": 1,
+      "opcode": 129,
+      "label": "mode-request-6-7",
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "request_template": "81 01 01 <selector>",
+      "request_fields": [
+        {
+          "name": "selector",
+          "type": "uint8",
+          "width": 1,
+          "domain": {
+            "min": 1,
+            "max": 2
+          },
+          "note": "1 maps to mode action 6, 2 maps to 7"
+        }
+      ],
+      "reply": "empty success / 0x1E / 0x1F",
+      "reply_kind": "none",
+      "reply_fields": [],
+      "errors": [
+        11,
+        13,
+        30,
+        31,
+        40,
+        41
+      ],
+      "safety": "mutating",
+      "eligibility": "review-only",
+      "side_effects": "state-transition",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "unresolved-or-conditional",
+        "detail": "subunit 1; selector 1/2 on action fail"
+      },
+      "effect": "controller state or mode transition",
+      "default_enabled": false,
+      "send_authorized": false,
+      "notes": null,
+      "profile": "comfoair",
+      "presence": {
+        "kind": "unconditional"
+      }
+    },
+    {
+      "key": "rmi-action:0x01:0x82",
+      "unit": 1,
+      "opcode": 130,
+      "label": "mode-request-10",
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "request_template": "82 01 01",
+      "request_fields": [],
+      "reply": "0 / 0x1F",
+      "reply_kind": "unknown",
+      "reply_fields": [],
+      "errors": [
+        11,
+        13,
+        30,
+        31,
+        40,
+        41
+      ],
+      "safety": "destructive",
+      "eligibility": "review-only",
+      "side_effects": "device-reset",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "unresolved-or-conditional",
+        "detail": "subunit 1"
+      },
+      "effect": "device reset request",
+      "default_enabled": false,
+      "send_authorized": false,
+      "notes": null,
+      "profile": "comfoair",
+      "presence": {
+        "kind": "unconditional"
+      }
+    },
+    {
+      "key": "rmi-action:0x01:0x83",
+      "unit": 1,
+      "opcode": 131,
+      "label": "mode-request-8",
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "request_template": "83 01 01",
+      "request_fields": [],
+      "reply": "0 / 0x1F",
+      "reply_kind": "unknown",
+      "reply_fields": [],
+      "errors": [
+        11,
+        13,
+        30,
+        31,
+        40,
+        41
+      ],
+      "safety": "mutating",
+      "eligibility": "review-only",
+      "side_effects": "state-transition",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "unresolved-or-conditional",
+        "detail": "subunit 1"
+      },
+      "effect": "controller state or mode transition",
+      "default_enabled": false,
+      "send_authorized": false,
+      "notes": null,
+      "profile": "comfoair",
+      "presence": {
+        "kind": "unconditional"
+      }
+    },
+    {
+      "key": "rmi-action:0x03:0x80",
+      "unit": 3,
+      "opcode": 128,
+      "label": "get-active-errors",
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "request_template": "80 03 01",
+      "request_fields": [],
+      "reply": "32B bitmap / 0x28 if capacity<32",
+      "reply_kind": "bitmap",
+      "reply_fields": [
+        {
+          "name": "active_errors",
+          "type": "uint8",
+          "count": 32
+        }
+      ],
+      "errors": [
+        11,
+        13,
+        30,
+        31,
+        40,
+        41
+      ],
+      "safety": "read-only",
+      "eligibility": "review-only",
+      "side_effects": "none-proven",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "unresolved-or-conditional",
+        "detail": "subunit 1; producer runs from model tick"
+      },
+      "effect": "no state change proven",
+      "default_enabled": false,
+      "send_authorized": false,
+      "notes": null,
+      "profile": "comfoair",
+      "presence": {
+        "kind": "unconditional"
+      }
+    },
+    {
+      "key": "rmi-action:0x03:0x82",
+      "unit": 3,
+      "opcode": 130,
+      "label": "reset-all-errors",
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "request_template": "82 03 01",
+      "request_fields": [],
+      "reply": "empty success",
+      "reply_kind": "none",
+      "reply_fields": [],
+      "errors": [
+        11,
+        13,
+        30,
+        31,
+        40,
+        41
+      ],
+      "safety": "mutating",
+      "eligibility": "review-only",
+      "side_effects": "state-change",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "unresolved-or-conditional",
+        "detail": "subunit 1; no failure branch"
+      },
+      "effect": "controller state change",
+      "default_enabled": false,
+      "send_authorized": false,
+      "notes": null,
+      "profile": "comfoair",
+      "presence": {
+        "kind": "unconditional"
+      }
+    },
+    {
+      "key": "rmi-action:0x15:0x80",
+      "unit": 21,
+      "opcode": 128,
+      "label": "get-schedule-entry",
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 10
+      },
+      "request_template": "80 15 <subunit> <index>",
+      "request_fields": [
+        {
+          "name": "subunit",
+          "type": "uint8",
+          "width": 1,
+          "domain": {
+            "min": 1,
+            "max": 10
+          }
+        },
+        {
+          "name": "index",
+          "type": "uint8",
+          "width": 1,
+          "domain": {
+            "min": 0,
+            "max": 9
+          }
+        }
+      ],
+      "reply": "13-byte schedule entry",
+      "reply_kind": "typed",
+      "reply_fields": [
+        {
+          "name": "present",
+          "type": "uint8",
+          "width": 1
+        },
+        {
+          "name": "day",
+          "type": "uint8",
+          "width": 1
+        },
+        {
+          "name": "hour",
+          "type": "uint8",
+          "width": 1
+        },
+        {
+          "name": "minute",
+          "type": "uint8",
+          "width": 1
+        },
+        {
+          "name": "period",
+          "type": "uint32",
+          "width": 4,
+          "endianness": "little"
+        },
+        {
+          "name": "seconds_to_next",
+          "type": "uint32",
+          "width": 4,
+          "endianness": "little"
+        },
+        {
+          "name": "value",
+          "type": "uint8",
+          "width": 1,
+          "domain": "per-subunit"
+        }
+      ],
+      "errors": [
+        11,
+        13,
+        30,
+        31,
+        40,
+        41
+      ],
+      "safety": "mutating",
+      "eligibility": "review-only",
+      "side_effects": "state-change",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "module-ready",
+        "detail": "subunit 1..10; module-ready flag ; value range by tbb"
+      },
+      "effect": "controller state change",
+      "default_enabled": false,
+      "send_authorized": false,
+      "notes": null,
+      "profile": "comfoair",
+      "presence": {
+        "kind": "unconditional"
+      }
+    },
+    {
+      "key": "rmi-action:0x15:0x81",
+      "unit": 21,
+      "opcode": 129,
+      "label": "enable-schedule-entry",
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 10
+      },
+      "request_template": "81 15 <subunit> <index> <day> <hour> <minute> <period> <value>",
+      "request_fields": [
+        {
+          "name": "subunit",
+          "type": "uint8",
+          "width": 1,
+          "domain": {
+            "min": 1,
+            "max": 10
+          }
+        },
+        {
+          "name": "index",
+          "type": "uint8",
+          "width": 1,
+          "domain": {
+            "min": 0,
+            "max": 9
+          }
+        },
+        {
+          "name": "day",
+          "type": "uint8",
+          "width": 1,
+          "domain": {
+            "min": 0,
+            "max": 10
+          },
+          "note": "7..10 encoding unresolved"
+        },
+        {
+          "name": "hour",
+          "type": "uint8",
+          "width": 1
+        },
+        {
+          "name": "minute",
+          "type": "uint8",
+          "width": 1
+        },
+        {
+          "name": "period",
+          "type": "uint32",
+          "width": 4,
+          "endianness": "little"
+        },
+        {
+          "name": "value",
+          "type": "uint8",
+          "width": 1,
+          "domain": {
+            "kind": "per-subunit",
+            "by_subunit": [
+              {
+                "subunit": 1,
+                "min": 0,
+                "max": 3
+              },
+              {
+                "subunit": 2,
+                "min": 0,
+                "max": 2
+              },
+              {
+                "subunit": 3,
+                "min": 0,
+                "max": 2
+              },
+              {
+                "subunit": 4,
+                "min": 0,
+                "max": 1
+              },
+              {
+                "subunit": 5,
+                "min": 0,
+                "max": 1
+              },
+              {
+                "subunit": 6,
+                "min": 0,
+                "max": 1
+              },
+              {
+                "subunit": 7,
+                "min": 0,
+                "max": 1
+              },
+              {
+                "subunit": 8,
+                "min": 0,
+                "max": 1
+              },
+              {
+                "subunit": 9,
+                "min": 0,
+                "max": 1
+              },
+              {
+                "subunit": 10,
+                "min": 0,
+                "max": 3
+              }
+            ]
+          }
+        }
+      ],
+      "reply": "empty success / 0x11 / 0x1E / 0x29",
+      "reply_kind": "none",
+      "reply_fields": [],
+      "errors": [
+        11,
+        13,
+        30,
+        31,
+        40,
+        41
+      ],
+      "safety": "mutating",
+      "eligibility": "review-only",
+      "side_effects": "state-change",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "module-ready",
+        "detail": "subunit 1..10; module-ready flag ; value range by tbb"
+      },
+      "effect": "controller state change",
+      "default_enabled": false,
+      "send_authorized": false,
+      "notes": null,
+      "profile": "comfoair",
+      "presence": {
+        "kind": "unconditional"
+      }
+    },
+    {
+      "key": "rmi-action:0x15:0x82",
+      "unit": 21,
+      "opcode": 130,
+      "label": "disable-schedule-entry",
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 10
+      },
+      "request_template": "82 15 <subunit> <index>",
+      "request_fields": [
+        {
+          "name": "subunit",
+          "type": "uint8",
+          "width": 1,
+          "domain": {
+            "min": 1,
+            "max": 10
+          }
+        },
+        {
+          "name": "index",
+          "type": "uint8",
+          "width": 1,
+          "domain": {
+            "min": 0,
+            "max": 9
+          }
+        }
+      ],
+      "reply": "empty success / 0x11 / 0x29",
+      "reply_kind": "none",
+      "reply_fields": [],
+      "errors": [
+        11,
+        13,
+        30,
+        31,
+        40,
+        41
+      ],
+      "safety": "mutating",
+      "eligibility": "review-only",
+      "side_effects": "state-change",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "module-ready",
+        "detail": "subunit 1..10; module-ready flag ; value range by tbb"
+      },
+      "effect": "controller state change",
+      "default_enabled": false,
+      "send_authorized": false,
+      "notes": null,
+      "profile": "comfoair",
+      "presence": {
+        "kind": "unconditional"
+      }
+    },
+    {
+      "key": "rmi-action:0x15:0x83",
+      "unit": 21,
+      "opcode": 131,
+      "label": "get-timer-entry",
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 10
+      },
+      "request_template": "83 15 <subunit> <index>",
+      "request_fields": [
+        {
+          "name": "subunit",
+          "type": "uint8",
+          "width": 1,
+          "domain": {
+            "min": 1,
+            "max": 10
+          }
+        },
+        {
+          "name": "index",
+          "type": "uint8",
+          "width": 1,
+          "domain": {
+            "min": 0,
+            "max": 9,
+            "special": [
+              255
+            ]
+          }
+        }
+      ],
+      "reply": "14-byte timer entry",
+      "reply_kind": "typed",
+      "reply_fields": [
+        {
+          "name": "active",
+          "type": "uint8",
+          "width": 1
+        },
+        {
+          "name": "seconds_until_start",
+          "type": "uint32",
+          "width": 4,
+          "endianness": "little"
+        },
+        {
+          "name": "duration",
+          "type": "uint32",
+          "width": 4,
+          "endianness": "little"
+        },
+        {
+          "name": "remaining",
+          "type": "uint32",
+          "width": 4,
+          "endianness": "little"
+        },
+        {
+          "name": "value",
+          "type": "uint8",
+          "width": 1,
+          "domain": "per-subunit"
+        }
+      ],
+      "errors": [
+        11,
+        13,
+        30,
+        31,
+        40,
+        41
+      ],
+      "safety": "mutating",
+      "eligibility": "review-only",
+      "side_effects": "state-change",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "module-ready",
+        "detail": "subunit 1..10; module-ready flag ; value range by tbb"
+      },
+      "effect": "controller state change",
+      "default_enabled": false,
+      "send_authorized": false,
+      "notes": null,
+      "profile": "comfoair",
+      "presence": {
+        "kind": "unconditional"
+      }
+    },
+    {
+      "key": "rmi-action:0x15:0x84",
+      "unit": 21,
+      "opcode": 132,
+      "label": "enable-timer-entry",
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 10
+      },
+      "request_template": "84 15 <subunit> <index> <start_delay> <duration> <value>",
+      "request_fields": [
+        {
+          "name": "subunit",
+          "type": "uint8",
+          "width": 1,
+          "domain": {
+            "min": 1,
+            "max": 10
+          }
+        },
+        {
+          "name": "index",
+          "type": "uint8",
+          "width": 1,
+          "domain": {
+            "kind": "per-subunit-timer-index",
+            "field_base": "wire",
+            "caller_to_wire": "identity",
+            "special": null,
+            "special_semantics": null,
+            "by_subunit": [
+              {
+                "subunit": 1,
+                "caller_min": 1,
+                "caller_max": 11,
+                "wire_min": 1,
+                "wire_max": 11
+              },
+              {
+                "subunit": 2,
+                "caller_min": 1,
+                "caller_max": 1,
+                "wire_min": 1,
+                "wire_max": 1
+              },
+              {
+                "subunit": 3,
+                "caller_min": 1,
+                "caller_max": 1,
+                "wire_min": 1,
+                "wire_max": 1
+              },
+              {
+                "subunit": 4,
+                "caller_min": 1,
+                "caller_max": 1,
+                "wire_min": 1,
+                "wire_max": 1
+              },
+              {
+                "subunit": 5,
+                "caller_min": 1,
+                "caller_max": 1,
+                "wire_min": 1,
+                "wire_max": 1
+              },
+              {
+                "subunit": 6,
+                "caller_min": 1,
+                "caller_max": 1,
+                "wire_min": 1,
+                "wire_max": 1
+              },
+              {
+                "subunit": 7,
+                "caller_min": 1,
+                "caller_max": 1,
+                "wire_min": 1,
+                "wire_max": 1
+              },
+              {
+                "subunit": 8,
+                "caller_min": 1,
+                "caller_max": 1,
+                "wire_min": 1,
+                "wire_max": 1
+              },
+              {
+                "subunit": 9,
+                "caller_min": 1,
+                "caller_max": 2,
+                "wire_min": 1,
+                "wire_max": 2
+              },
+              {
+                "subunit": 10,
+                "caller_min": 1,
+                "caller_max": 1,
+                "wire_min": 1,
+                "wire_max": 1
+              }
+            ]
+          }
+        },
+        {
+          "name": "start_delay",
+          "type": "uint32",
+          "width": 4,
+          "endianness": "little",
+          "note": "0xFFFFFFFF is the never-start special path"
+        },
+        {
+          "name": "duration",
+          "type": "uint32",
+          "width": 4,
+          "endianness": "little",
+          "note": "0xFFFFFFFF is infinite; 0 means remaining 0"
+        },
+        {
+          "name": "value",
+          "type": "uint8",
+          "width": 1,
+          "domain": {
+            "kind": "per-subunit",
+            "by_subunit": [
+              {
+                "subunit": 1,
+                "min": 0,
+                "max": 3
+              },
+              {
+                "subunit": 2,
+                "min": 0,
+                "max": 2
+              },
+              {
+                "subunit": 3,
+                "min": 0,
+                "max": 2
+              },
+              {
+                "subunit": 4,
+                "min": 0,
+                "max": 1
+              },
+              {
+                "subunit": 5,
+                "min": 0,
+                "max": 1
+              },
+              {
+                "subunit": 6,
+                "min": 0,
+                "max": 1
+              },
+              {
+                "subunit": 7,
+                "min": 0,
+                "max": 1
+              },
+              {
+                "subunit": 8,
+                "min": 0,
+                "max": 1
+              },
+              {
+                "subunit": 9,
+                "min": 0,
+                "max": 1
+              },
+              {
+                "subunit": 10,
+                "min": 0,
+                "max": 3
+              }
+            ]
+          }
+        }
+      ],
+      "reply": "empty success / 0x11 / 0x1E / 0x29",
+      "reply_kind": "none",
+      "reply_fields": [],
+      "errors": [
+        11,
+        13,
+        30,
+        31,
+        40,
+        41
+      ],
+      "safety": "mutating",
+      "eligibility": "review-only",
+      "side_effects": "state-change",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "module-ready",
+        "detail": "subunit 1..10; module-ready flag ; value range by tbb"
+      },
+      "effect": "controller state change",
+      "default_enabled": false,
+      "send_authorized": false,
+      "notes": null,
+      "profile": "comfoair",
+      "presence": {
+        "kind": "unconditional"
+      }
+    },
+    {
+      "key": "rmi-action:0x15:0x85",
+      "unit": 21,
+      "opcode": 133,
+      "label": "disable-timer-entry",
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 10
+      },
+      "request_template": "85 15 <subunit> <index>",
+      "request_fields": [
+        {
+          "name": "subunit",
+          "type": "uint8",
+          "width": 1,
+          "domain": {
+            "min": 1,
+            "max": 10
+          }
+        },
+        {
+          "name": "index",
+          "type": "uint8",
+          "width": 1,
+          "domain": {
+            "kind": "per-subunit-timer-index",
+            "field_base": "wire",
+            "caller_to_wire": "identity",
+            "special": null,
+            "special_semantics": null,
+            "by_subunit": [
+              {
+                "subunit": 1,
+                "caller_min": 1,
+                "caller_max": 11,
+                "wire_min": 1,
+                "wire_max": 11
+              },
+              {
+                "subunit": 2,
+                "caller_min": 1,
+                "caller_max": 1,
+                "wire_min": 1,
+                "wire_max": 1
+              },
+              {
+                "subunit": 3,
+                "caller_min": 1,
+                "caller_max": 1,
+                "wire_min": 1,
+                "wire_max": 1
+              },
+              {
+                "subunit": 4,
+                "caller_min": 1,
+                "caller_max": 1,
+                "wire_min": 1,
+                "wire_max": 1
+              },
+              {
+                "subunit": 5,
+                "caller_min": 1,
+                "caller_max": 1,
+                "wire_min": 1,
+                "wire_max": 1
+              },
+              {
+                "subunit": 6,
+                "caller_min": 1,
+                "caller_max": 1,
+                "wire_min": 1,
+                "wire_max": 1
+              },
+              {
+                "subunit": 7,
+                "caller_min": 1,
+                "caller_max": 1,
+                "wire_min": 1,
+                "wire_max": 1
+              },
+              {
+                "subunit": 8,
+                "caller_min": 1,
+                "caller_max": 1,
+                "wire_min": 1,
+                "wire_max": 1
+              },
+              {
+                "subunit": 9,
+                "caller_min": 1,
+                "caller_max": 2,
+                "wire_min": 1,
+                "wire_max": 2
+              },
+              {
+                "subunit": 10,
+                "caller_min": 1,
+                "caller_max": 1,
+                "wire_min": 1,
+                "wire_max": 1
+              }
+            ]
+          }
+        }
+      ],
+      "reply": "empty success / 0x11 / 0x29",
+      "reply_kind": "none",
+      "reply_fields": [],
+      "errors": [
+        11,
+        13,
+        30,
+        31,
+        40,
+        41
+      ],
+      "safety": "mutating",
+      "eligibility": "review-only",
+      "side_effects": "state-change",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "module-ready",
+        "detail": "subunit 1..10; module-ready flag ; value range by tbb"
+      },
+      "effect": "controller state change",
+      "default_enabled": false,
+      "send_authorized": false,
+      "notes": null,
+      "profile": "comfoair",
+      "presence": {
+        "kind": "unconditional"
+      }
+    },
+    {
+      "key": "rmi-action:0x15:0x86",
+      "unit": 21,
+      "opcode": 134,
+      "label": "get-schedule",
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 10
+      },
+      "request_template": "86 15 <subunit>",
+      "request_fields": [
+        {
+          "name": "subunit",
+          "type": "uint8",
+          "width": 1,
+          "domain": {
+            "min": 1,
+            "max": 10
+          }
+        }
+      ],
+      "reply": "130-byte schedule dump (10 x 13-byte entries)",
+      "reply_kind": "typed",
+      "reply_fields": [
+        {
+          "name": "schedule",
+          "type": "bytes",
+          "width": 1,
+          "count": 130
+        }
+      ],
+      "errors": [
+        11,
+        13,
+        30,
+        31,
+        40,
+        41
+      ],
+      "safety": "mutating",
+      "eligibility": "review-only",
+      "side_effects": "state-change",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "module-ready",
+        "detail": "subunit 1..10; module-ready flag ; value range by tbb"
+      },
+      "effect": "controller state change",
+      "default_enabled": false,
+      "send_authorized": false,
+      "notes": null,
+      "profile": "comfoair",
+      "presence": {
+        "kind": "unconditional"
+      }
+    },
+    {
+      "key": "rmi-action:0x15:0x87",
+      "unit": 21,
+      "opcode": 135,
+      "label": "get-timers",
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 10
+      },
+      "request_template": "87 15 <subunit>",
+      "request_fields": [
+        {
+          "name": "subunit",
+          "type": "uint8",
+          "width": 1,
+          "domain": {
+            "min": 1,
+            "max": 10
+          }
+        }
+      ],
+      "reply": "count byte plus 14-byte timer entries",
+      "reply_kind": "typed",
+      "reply_fields": [
+        {
+          "name": "count",
+          "type": "uint8",
+          "width": 1,
+          "note": "per-subunit maximum property"
+        },
+        {
+          "name": "entries",
+          "type": "timer-entry",
+          "repeated": true,
+          "entry_bytes": 14,
+          "fields": [
+            {
+              "name": "active",
+              "type": "uint8",
+              "width": 1
+            },
+            {
+              "name": "seconds_until_start",
+              "type": "uint32",
+              "width": 4,
+              "endianness": "little"
+            },
+            {
+              "name": "duration",
+              "type": "uint32",
+              "width": 4,
+              "endianness": "little"
+            },
+            {
+              "name": "remaining",
+              "type": "uint32",
+              "width": 4,
+              "endianness": "little"
+            },
+            {
+              "name": "value",
+              "type": "uint8",
+              "width": 1
+            }
+          ]
+        }
+      ],
+      "errors": [
+        11,
+        13,
+        30,
+        31,
+        40,
+        41
+      ],
+      "safety": "mutating",
+      "eligibility": "review-only",
+      "side_effects": "state-change",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "module-ready",
+        "detail": "subunit 1..10; module-ready flag ; value range by tbb"
+      },
+      "effect": "controller state change",
+      "default_enabled": false,
+      "send_authorized": false,
+      "notes": null,
+      "profile": "comfoair",
+      "presence": {
+        "kind": "unconditional"
+      }
+    },
+    {
+      "key": "rmi-action:0x17:0x81",
+      "unit": 23,
+      "opcode": 129,
+      "label": "set-manual-fan-speed",
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 2
+      },
+      "request_template": "81 17 <sub1..2> <value1>",
+      "request_fields": [
+        {
+          "name": "subunit",
+          "type": "uint8",
+          "width": 1,
+          "domain": {
+            "min": 1,
+            "max": 2
+          }
+        },
+        {
+          "name": "value",
+          "type": "uint8",
+          "width": 1,
+          "domain": {
+            "min": 0,
+            "max": 100
+          }
+        }
+      ],
+      "reply": "empty success / 0x1E/0x1F/0x28/0x29",
+      "reply_kind": "none",
+      "reply_fields": [],
+      "errors": [
+        11,
+        13,
+        30,
+        31,
+        40,
+        41
+      ],
+      "safety": "mutating",
+      "eligibility": "review-only",
+      "side_effects": "state-change",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "application-mode-4-5",
+        "detail": "subunit 1/2; exactly 1 byte; value<=100; state 4/5"
+      },
+      "effect": "controller state change",
+      "default_enabled": false,
+      "send_authorized": false,
+      "notes": null,
+      "profile": "comfoair",
+      "presence": {
+        "kind": "unconditional"
+      }
+    },
+    {
+      "key": "rmi-action:0x17:0x82",
+      "unit": 23,
+      "opcode": 130,
+      "label": "clear-manual-fan-override",
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 2
+      },
+      "request_template": "82 17 <sub1..2>",
+      "request_fields": [
+        {
+          "name": "subunit",
+          "type": "uint8",
+          "width": 1,
+          "domain": {
+            "min": 1,
+            "max": 2
+          }
+        }
+      ],
+      "reply": "empty success / 0x1F",
+      "reply_kind": "none",
+      "reply_fields": [],
+      "errors": [
+        11,
+        13,
+        30,
+        31,
+        40,
+        41
+      ],
+      "safety": "mutating",
+      "eligibility": "review-only",
+      "side_effects": "state-change",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "application-mode-4-5",
+        "detail": "subunit 1/2; state 4/5"
+      },
+      "effect": "controller state change",
+      "default_enabled": false,
+      "send_authorized": false,
+      "notes": null,
+      "profile": "comfoair",
+      "presence": {
+        "kind": "unconditional"
+      }
+    },
+    {
+      "key": "rmi-action:0x18:0x80",
+      "unit": 24,
+      "opcode": 128,
+      "label": "power-request",
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "request_template": "80 18 01",
+      "request_fields": [],
+      "reply": "empty acknowledgement; not physical completion",
+      "reply_kind": "none",
+      "reply_fields": [],
+      "errors": [],
+      "safety": "mutating",
+      "eligibility": "explicit-mutation",
+      "side_effects": "state-change",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "none"
+      },
+      "effect": "Sets a controller request flag; physical effect/lifecycle/persistence are unestablished.",
+      "default_enabled": false,
+      "send_authorized": true,
+      "notes": "Server-enforced conditions are not host-observed readiness. Central endpoint/subunit errors remain possible; post-attempt rejection is not proof of no mutation.",
+      "profile": "comfoair",
+      "presence": {
+        "kind": "unconditional"
+      },
+      "project_activation": "EXPLICIT_UNKNOWN_EFFECTS_ACK",
+      "command_action": "power_request"
+    },
+    {
+      "key": "rmi-action:0x19:0x80",
+      "unit": 25,
+      "opcode": 128,
+      "label": "preheater-request-flag",
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "request_template": "80 19 01",
+      "request_fields": [],
+      "reply": "empty success (unconditional)",
+      "reply_kind": "none",
+      "reply_fields": [],
+      "errors": [
+        11,
+        13,
+        30,
+        31,
+        40,
+        41
+      ],
+      "safety": "mutating",
+      "eligibility": "review-only",
+      "side_effects": "state-change",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "unresolved-or-conditional",
+        "detail": "subunit 1"
+      },
+      "effect": "controller state change",
+      "default_enabled": false,
+      "send_authorized": false,
+      "notes": null,
+      "profile": "comfoair",
+      "presence": {
+        "kind": "unconditional"
+      }
+    },
+    {
+      "key": "rmi-action:0x1a:0x80",
+      "unit": 26,
+      "opcode": 128,
+      "label": "list-ui-text-page",
+      "subunit_scope": {
+        "kind": "range",
+        "first": 0,
+        "last": 1
+      },
+      "request_template": "80 1A <sub0..1>",
+      "request_fields": [
+        {
+          "name": "subunit",
+          "type": "uint8",
+          "width": 1,
+          "domain": {
+            "min": 0,
+            "max": 1
+          }
+        }
+      ],
+      "reply": "count + NUL strings",
+      "reply_kind": "text",
+      "reply_fields": [
+        {
+          "name": "count",
+          "type": "uint8"
+        },
+        {
+          "name": "text",
+          "type": "bounded-text",
+          "repeated": true,
+          "terminator": "nul"
+        }
+      ],
+      "errors": [
+        11,
+        13,
+        30,
+        31,
+        40,
+        41
+      ],
+      "safety": "read-only",
+      "eligibility": "review-only",
+      "side_effects": "none-proven",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "unresolved-or-conditional",
+        "detail": "subunit 0..1 (enable_sub0=1)"
+      },
+      "effect": "no state change proven",
+      "default_enabled": false,
+      "send_authorized": false,
+      "notes": null,
+      "reply_text": {
+        "count_field": "count",
+        "count_type": "uint8",
+        "text_field": "text",
+        "text_type": "bounded-text",
+        "repeated": true,
+        "nul_terminated": true,
+        "nul_in_capacity": "unverified",
+        "oem_text_capacity_bytes": null,
+        "capacity_source": "caller-local",
+        "caller_decode": {
+          "max_text_bytes": null,
+          "max_total_bytes": null,
+          "caller_supplied": true
+        },
+        "multi_string": true,
+        "protocol_assembly_cap": 256
+      },
+      "profile": "comfoair",
+      "presence": {
+        "kind": "unconditional"
+      }
+    },
+    {
+      "key": "rmi-action:0x1b:0x80",
+      "unit": 27,
+      "opcode": 128,
+      "label": "rf-request",
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "request_template": "80 1B 01",
+      "request_fields": [],
+      "reply": "empty acknowledgement; not physical completion",
+      "reply_kind": "none",
+      "reply_fields": [],
+      "errors": [
+        31
+      ],
+      "safety": "mutating",
+      "eligibility": "explicit-mutation",
+      "side_effects": "state-change",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "rf-active"
+      },
+      "effect": "When RF-active, snapshots an internal uint32 and sets an RF flag to 1. The accessor may initialize state even when rejecting.",
+      "default_enabled": false,
+      "send_authorized": true,
+      "notes": "Server-enforced conditions are not host-observed readiness. Central endpoint/subunit errors remain possible; post-attempt rejection is not proof of no mutation.",
+      "profile": "comfoair",
+      "presence": {
+        "kind": "unconditional"
+      },
+      "command_action": "rf_request",
+      "project_activation": "EXPLICIT_UNKNOWN_EFFECTS_ACK"
+    },
+    {
+      "key": "rmi-action:0x1b:0x81",
+      "unit": 27,
+      "opcode": 129,
+      "label": "rf-transition",
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "request_template": "81 1B 01",
+      "request_fields": [],
+      "reply": "empty acknowledgement; not physical completion",
+      "reply_kind": "none",
+      "reply_fields": [],
+      "errors": [
+        31
+      ],
+      "safety": "mutating",
+      "eligibility": "explicit-mutation",
+      "side_effects": "state-change",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "rf-active"
+      },
+      "effect": "When RF-active, changes the RF flag from 1 to 4 only; other values are unchanged. This is not a guaranteed cancel/completion.",
+      "default_enabled": false,
+      "send_authorized": true,
+      "notes": "Server-enforced conditions are not host-observed readiness. Central endpoint/subunit errors remain possible; post-attempt rejection is not proof of no mutation.",
+      "profile": "comfoair",
+      "presence": {
+        "kind": "unconditional"
+      },
+      "command_action": "rf_transition",
+      "project_activation": "EXPLICIT_UNKNOWN_EFFECTS_ACK"
+    },
+    {
+      "key": "rmi-action:0x1c:0x80",
+      "unit": 28,
+      "opcode": 128,
+      "label": "filter-mode1-action",
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "request_template": "80 1C 01",
+      "request_fields": [],
+      "reply": "empty acknowledgement; not physical completion",
+      "reply_kind": "none",
+      "reply_fields": [],
+      "errors": [
+        31
+      ],
+      "safety": "mutating",
+      "eligibility": "explicit-mutation",
+      "side_effects": "state-change",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "filter-mode1"
+      },
+      "effect": "Requires mode 1; dispatches action 2 through a controller hook. Physical meaning and later effects are unestablished.",
+      "default_enabled": false,
+      "send_authorized": true,
+      "notes": "Server-enforced conditions are not host-observed readiness. Central endpoint/subunit errors remain possible; post-attempt rejection is not proof of no mutation.",
+      "profile": "comfoair",
+      "presence": {
+        "kind": "unconditional"
+      },
+      "command_action": "filter_mode1_action",
+      "project_activation": "EXPLICIT_UNKNOWN_EFFECTS_ACK"
+    },
+    {
+      "key": "rmi-action:0x1c:0x81",
+      "unit": 28,
+      "opcode": 129,
+      "label": "filter-mode2-action1",
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "request_template": "81 1C 01",
+      "request_fields": [],
+      "reply": "empty acknowledgement; not physical completion",
+      "reply_kind": "none",
+      "reply_fields": [],
+      "errors": [
+        31
+      ],
+      "safety": "mutating",
+      "eligibility": "explicit-mutation",
+      "side_effects": "state-change",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "filter-mode2"
+      },
+      "effect": "Requires mode 2; dispatches action 1, writes a filter flag and auxiliary state. It is not simply the reversal of action 0.",
+      "default_enabled": false,
+      "send_authorized": true,
+      "notes": "Server-enforced conditions are not host-observed readiness. Central endpoint/subunit errors remain possible; post-attempt rejection is not proof of no mutation.",
+      "profile": "comfoair",
+      "presence": {
+        "kind": "unconditional"
+      },
+      "command_action": "filter_mode2_action1",
+      "project_activation": "EXPLICIT_UNKNOWN_EFFECTS_ACK"
+    },
+    {
+      "key": "rmi-action:0x1c:0x82",
+      "unit": 28,
+      "opcode": 130,
+      "label": "filter-mode2-action0",
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "request_template": "82 1C 01",
+      "request_fields": [],
+      "reply": "empty acknowledgement; not physical completion",
+      "reply_kind": "none",
+      "reply_fields": [],
+      "errors": [
+        31
+      ],
+      "safety": "mutating",
+      "eligibility": "explicit-mutation",
+      "side_effects": "state-change",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "filter-mode2"
+      },
+      "effect": "Requires mode 2; dispatches action 0 through a controller hook. No reset or reversal guarantee.",
+      "default_enabled": false,
+      "send_authorized": true,
+      "notes": "Server-enforced conditions are not host-observed readiness. Central endpoint/subunit errors remain possible; post-attempt rejection is not proof of no mutation.",
+      "profile": "comfoair",
+      "presence": {
+        "kind": "unconditional"
+      },
+      "command_action": "filter_mode2_action0",
+      "project_activation": "EXPLICIT_UNKNOWN_EFFECTS_ACK"
+    },
+    {
+      "key": "rmi-action:0x1c:0x83",
+      "unit": 28,
+      "opcode": 131,
+      "label": "filter-request",
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "request_template": "83 1C 01",
+      "request_fields": [],
+      "reply": "empty acknowledgement; not physical completion",
+      "reply_kind": "none",
+      "reply_fields": [],
+      "errors": [],
+      "safety": "mutating",
+      "eligibility": "explicit-mutation",
+      "side_effects": "state-change",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "none"
+      },
+      "effect": "Sets the filter request flag. No mode gate; downstream effect/lifecycle/persistence are unestablished.",
+      "default_enabled": false,
+      "send_authorized": true,
+      "notes": "Server-enforced conditions are not host-observed readiness. Central endpoint/subunit errors remain possible; post-attempt rejection is not proof of no mutation.",
+      "profile": "comfoair",
+      "presence": {
+        "kind": "unconditional"
+      },
+      "command_action": "filter_request",
+      "project_activation": "EXPLICIT_UNKNOWN_EFFECTS_ACK"
+    },
+    {
+      "key": "rmi-action:0x20:0x80",
+      "unit": 32,
+      "opcode": 128,
+      "label": "nodeconfig-mode-0xc-to-0xf",
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "request_template": "80 20 01 <selector>",
+      "request_fields": [
+        {
+          "name": "selector",
+          "type": "uint8",
+          "width": 1,
+          "domain": {
+            "min": 0,
+            "max": 3
+          }
+        }
+      ],
+      "reply": "empty success / 0x1E / 0x1F",
+      "reply_kind": "none",
+      "reply_fields": [],
+      "errors": [
+        11,
+        13,
+        30,
+        31,
+        40,
+        41
+      ],
+      "safety": "mutating",
+      "eligibility": "review-only",
+      "side_effects": "state-transition",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "unresolved-or-conditional",
+        "detail": "subunit 1; selector 0..3"
+      },
+      "effect": "controller state or mode transition",
+      "default_enabled": false,
+      "send_authorized": false,
+      "notes": null,
+      "profile": "comfoair",
+      "presence": {
+        "kind": "unconditional"
+      }
+    },
+    {
+      "key": "rmi-action:0x20:0x82",
+      "unit": 32,
+      "opcode": 130,
+      "label": "nodeconfig-mode-mapped",
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "request_template": "82 20 01 <selector>",
+      "request_fields": [
+        {
+          "name": "selector",
+          "type": "uint8",
+          "width": 1,
+          "domain": {
+            "min": 0,
+            "max": 3
+          }
+        }
+      ],
+      "reply": "empty success / 0x1F",
+      "reply_kind": "none",
+      "reply_fields": [],
+      "errors": [
+        11,
+        13,
+        30,
+        31,
+        40,
+        41
+      ],
+      "safety": "mutating",
+      "eligibility": "review-only",
+      "side_effects": "state-transition",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "unresolved-or-conditional",
+        "detail": "subunit 1; selector 0..3"
+      },
+      "effect": "controller state or mode transition",
+      "default_enabled": false,
+      "send_authorized": false,
+      "notes": null,
+      "profile": "comfoair",
+      "presence": {
+        "kind": "unconditional"
+      }
+    },
+    {
+      "key": "rmi-action:0x24:0x80",
+      "unit": 36,
+      "opcode": 128,
+      "label": "peripheral-request",
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "request_template": "80 24 01",
+      "request_fields": [],
+      "reply": "empty acknowledgement; not physical completion",
+      "reply_kind": "none",
+      "reply_fields": [],
+      "errors": [],
+      "safety": "mutating",
+      "eligibility": "explicit-mutation",
+      "side_effects": "state-change",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "none"
+      },
+      "effect": "Sets a separate controller request flag; no peripheral inventory is returned.",
+      "default_enabled": false,
+      "send_authorized": true,
+      "notes": "Server-enforced conditions are not host-observed readiness. Central endpoint/subunit errors remain possible; post-attempt rejection is not proof of no mutation.",
+      "profile": "comfoair",
+      "presence": {
+        "kind": "unconditional"
+      },
+      "project_activation": "EXPLICIT_UNKNOWN_EFFECTS_ACK",
+      "command_action": "peripheral_request"
+    },
+    {
+      "key": "rmi-action:0x29:0x80",
+      "unit": 41,
+      "opcode": 128,
+      "label": "log-record-count-query",
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "request_template": "80 29 01 <selector>",
+      "request_fields": [
+        {
+          "name": "selector",
+          "type": "uint8",
+          "width": 1,
+          "constant": 0
+        }
+      ],
+      "reply": "u32 log count",
+      "reply_kind": "typed",
+      "reply_fields": [
+        {
+          "name": "count",
+          "type": "uint32",
+          "width": 4,
+          "endianness": "little"
+        }
+      ],
+      "errors": [
+        30,
+        40,
+        41,
+        31
+      ],
+      "safety": "mutating",
+      "eligibility": "explicit-mutation",
+      "side_effects": "conditional-marker-write",
+      "persistence": "unestablished",
+      "gate": {
+        "kind": "server-lookup",
+        "detail": "conditional unit registration; selector is fixed0, not presence evidence"
+      },
+      "effect": "Traversal may zero malformed markers and invoke storage write. Runtime markers, backend geometry, physical medium and persistence are unestablished.",
+      "default_enabled": false,
+      "send_authorized": true,
+      "notes": "Selected reader operation with per-call traversal intent; not a no-argument controller action. Server registration lookup remains required.",
+      "profile": "common",
+      "presence": {
+        "kind": "conditional",
+        "gate": "logging-status-enabled",
+        "note": "registered only when the logging status flag is enabled"
+      },
+      "shared_read_operation": "log_count",
+      "project_activation": "EXPLICIT_MARKER_WRITE_ACK_SERVER_LOOKUP_REQUIRED"
+    },
+    {
+      "key": "rmi-action:0x29:0x81",
+      "unit": 41,
+      "opcode": 129,
+      "label": "log-record-read-by-index",
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "request_template": "81 29 01 <selector> <index>",
+      "request_fields": [
+        {
+          "name": "selector",
+          "type": "uint8",
+          "width": 1,
+          "constant": 0
+        },
+        {
+          "name": "index",
+          "type": "uint16",
+          "width": 2,
+          "endianness": "little"
+        }
+      ],
+      "reply": "uint32le field0 + uint16le field4 + uint8 field6 + NUL text; field meanings unestablished",
+      "reply_kind": "typed",
+      "reply_fields": [
+        {
+          "name": "field0",
+          "type": "uint32",
+          "width": 4,
+          "endianness": "little"
+        },
+        {
+          "name": "field4",
+          "type": "uint16",
+          "width": 2,
+          "endianness": "little"
+        },
+        {
+          "name": "field6",
+          "type": "uint8",
+          "width": 1
+        },
+        {
+          "name": "text",
+          "type": "text",
+          "terminator": "nul",
+          "note": "fixed total-reply minimum8 bytes is not a text maximum; writer forces NUL within reply capacity, possible server truncation unmeasured"
+        }
+      ],
+      "errors": [
+        1,
+        30,
+        40,
+        41
+      ],
+      "safety": "mutating",
+      "eligibility": "explicit-mutation",
+      "side_effects": "conditional-marker-write",
+      "persistence": "unestablished",
+      "gate": {
+        "kind": "server-lookup",
+        "detail": "conditional unit registration; selector is fixed0, not presence evidence"
+      },
+      "effect": "Traversal may zero malformed markers and invoke storage write. Runtime markers, backend geometry, physical medium and persistence are unestablished.",
+      "default_enabled": false,
+      "send_authorized": true,
+      "notes": "Selected reader operation with per-call traversal intent; not a no-argument controller action. Server registration lookup remains required.",
+      "profile": "common",
+      "presence": {
+        "kind": "conditional",
+        "gate": "logging-status-enabled",
+        "note": "registered only when the logging status flag is enabled"
+      },
+      "shared_read_operation": "log_record",
+      "project_activation": "EXPLICIT_MARKER_WRITE_ACK_SERVER_LOOKUP_REQUIRED"
+    },
+    {
+      "key": "rmi-action:0x2a:0x80",
+      "unit": 42,
+      "opcode": 128,
+      "label": "internal-mode-value-command",
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "request_template": "80 2A 01 [value1]",
+      "request_fields": [
+        {
+          "name": "value",
+          "type": "uint8"
+        }
+      ],
+      "reply": "empty / 0x1F / 0x29",
+      "reply_kind": "none",
+      "reply_fields": [],
+      "errors": [
+        11,
+        13,
+        30,
+        31,
+        40,
+        41
+      ],
+      "safety": "mutating",
+      "eligibility": "review-only",
+      "side_effects": "state-transition",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "unresolved-or-conditional",
+        "detail": "subunit 1; mode action permitted ( also mode==8)"
+      },
+      "effect": "controller state or mode transition",
+      "default_enabled": false,
+      "send_authorized": false,
+      "notes": null,
+      "profile": "common",
+      "presence": {
+        "kind": "unconditional"
+      }
+    },
+    {
+      "key": "rmi-action:0x2a:0x81",
+      "unit": 42,
+      "opcode": 129,
+      "label": "telemetry-action",
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "request_template": "81 2A 01",
+      "request_fields": [],
+      "reply": "empty acknowledgement; not physical completion",
+      "reply_kind": "none",
+      "reply_fields": [],
+      "errors": [
+        31
+      ],
+      "safety": "mutating",
+      "eligibility": "explicit-mutation",
+      "side_effects": "state-change",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "telemetry-mode-action-and-transition"
+      },
+      "effect": "No argument. Requires mode-dispatched action to succeed and then a state transition. Mode 8 reaches the action success case; mode 7 rejects. Other modes and invalid-state assertion behavior are not established.",
+      "default_enabled": false,
+      "send_authorized": true,
+      "notes": "Server-enforced conditions are not host-observed readiness. Central endpoint/subunit errors remain possible; post-attempt rejection is not proof of no mutation.",
+      "profile": "common",
+      "presence": {
+        "kind": "unconditional"
+      },
+      "command_action": "telemetry_action",
+      "project_activation": "EXPLICIT_UNKNOWN_EFFECTS_ACK"
+    },
+    {
+      "key": "rmi-action:0x2a:0x82",
+      "unit": 42,
+      "opcode": 130,
+      "label": "state-8-mode-action",
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "request_template": "82 2A 01 [value1]",
+      "request_fields": [
+        {
+          "name": "value",
+          "type": "uint8"
+        }
+      ],
+      "reply": "empty / 0x1F / 0x29",
+      "reply_kind": "none",
+      "reply_fields": [],
+      "errors": [
+        11,
+        13,
+        30,
+        31,
+        40,
+        41
+      ],
+      "safety": "mutating",
+      "eligibility": "review-only",
+      "side_effects": "unresolved",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "unresolved-or-conditional",
+        "detail": "subunit 1; mode action permitted ( also mode==8)"
+      },
+      "effect": "effect not fully established",
+      "default_enabled": false,
+      "send_authorized": false,
+      "notes": null,
+      "profile": "common",
+      "presence": {
+        "kind": "unconditional"
+      }
+    },
+    {
+      "key": "rmi-action:0x2c:0x7e",
+      "unit": 44,
+      "opcode": 126,
+      "label": "serviceprint-read-byte",
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "request_template": "7E 2C 01",
+      "request_fields": [],
+      "reply": "u8 list state/count",
+      "reply_kind": "typed",
+      "reply_fields": [
+        {
+          "name": "state",
+          "type": "uint8",
+          "width": 1
+        }
+      ],
+      "errors": [
+        11,
+        13,
+        30,
+        31,
+        40,
+        41
+      ],
+      "safety": "mutating",
+      "eligibility": "review-only",
+      "side_effects": "side-effect",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "application-mode-7",
+        "detail": "state byte == 7 subunit 1"
+      },
+      "effect": "controller resource or state side effect",
+      "default_enabled": false,
+      "send_authorized": false,
+      "notes": null,
+      "profile": "common",
+      "presence": {
+        "kind": "conditional-actions",
+        "gate": "application-mode-7",
+        "note": "unit is registered unconditionally; every opcode requires application mode 7"
+      }
+    },
+    {
+      "key": "rmi-action:0x2c:0x7f",
+      "unit": 44,
+      "opcode": 127,
+      "label": "serviceprint-select-string",
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "request_template": "7F 2C 01 <index>",
+      "request_fields": [
+        {
+          "name": "index",
+          "type": "uint8",
+          "width": 1
+        }
+      ],
+      "reply": "NUL string",
+      "reply_kind": "text",
+      "reply_fields": [
+        {
+          "name": "text",
+          "type": "text",
+          "max_length": 64,
+          "terminator": "nul"
+        }
+      ],
+      "errors": [
+        11,
+        13,
+        30,
+        31,
+        40,
+        41
+      ],
+      "safety": "mutating",
+      "eligibility": "review-only",
+      "side_effects": "side-effect",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "application-mode-7",
+        "detail": "state byte == 7 subunit 1"
+      },
+      "effect": "controller resource or state side effect",
+      "default_enabled": false,
+      "send_authorized": false,
+      "notes": null,
+      "profile": "common",
+      "presence": {
+        "kind": "conditional-actions",
+        "gate": "application-mode-7",
+        "note": "unit is registered unconditionally; every opcode requires application mode 7"
+      }
+    },
+    {
+      "key": "rmi-action:0x2c:0x80",
+      "unit": 44,
+      "opcode": 128,
+      "label": "serviceprint-parse-text-byte",
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "request_template": "80 2C 01 <text>",
+      "request_fields": [
+        {
+          "name": "text",
+          "type": "text",
+          "max_length": 64,
+          "terminator": "nul"
+        }
+      ],
+      "reply": "u8 state/count",
+      "reply_kind": "typed",
+      "reply_fields": [
+        {
+          "name": "state",
+          "type": "uint8",
+          "width": 1
+        }
+      ],
+      "errors": [
+        11,
+        13,
+        30,
+        31,
+        40,
+        41
+      ],
+      "safety": "mutating",
+      "eligibility": "review-only",
+      "side_effects": "side-effect",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "application-mode-7",
+        "detail": "state byte == 7 subunit 1"
+      },
+      "effect": "controller resource or state side effect",
+      "default_enabled": false,
+      "send_authorized": false,
+      "notes": null,
+      "profile": "common",
+      "presence": {
+        "kind": "conditional-actions",
+        "gate": "application-mode-7",
+        "note": "unit is registered unconditionally; every opcode requires application mode 7"
+      }
+    },
+    {
+      "key": "rmi-action:0x2c:0x81",
+      "unit": 44,
+      "opcode": 129,
+      "label": "serviceprint-select-after-text",
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "request_template": "81 2C 01 <text> <index>",
+      "request_fields": [
+        {
+          "name": "text",
+          "type": "text",
+          "max_length": 64,
+          "terminator": "nul"
+        },
+        {
+          "name": "index",
+          "type": "uint8",
+          "width": 1
+        }
+      ],
+      "reply": "NUL string",
+      "reply_kind": "text",
+      "reply_fields": [
+        {
+          "name": "text",
+          "type": "text",
+          "max_length": 64,
+          "terminator": "nul"
+        }
+      ],
+      "errors": [
+        11,
+        13,
+        30,
+        31,
+        40,
+        41
+      ],
+      "safety": "mutating",
+      "eligibility": "review-only",
+      "side_effects": "side-effect",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "application-mode-7",
+        "detail": "state byte == 7 subunit 1"
+      },
+      "effect": "controller resource or state side effect",
+      "default_enabled": false,
+      "send_authorized": false,
+      "notes": null,
+      "profile": "common",
+      "presence": {
+        "kind": "conditional-actions",
+        "gate": "application-mode-7",
+        "note": "unit is registered unconditionally; every opcode requires application mode 7"
+      }
+    },
+    {
+      "key": "rmi-action:0x2c:0x82",
+      "unit": 44,
+      "opcode": 130,
+      "label": "serviceprint-two-text-lookup",
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "request_template": "82 2C 01 <text1> <text2>",
+      "request_fields": [
+        {
+          "name": "text1",
+          "type": "text",
+          "max_length": 64,
+          "terminator": "nul"
+        },
+        {
+          "name": "text2",
+          "type": "text",
+          "max_length": 64,
+          "terminator": "nul"
+        }
+      ],
+      "reply": "NUL string",
+      "reply_kind": "text",
+      "reply_fields": [
+        {
+          "name": "text",
+          "type": "text",
+          "max_length": 64,
+          "terminator": "nul"
+        }
+      ],
+      "errors": [
+        11,
+        13,
+        30,
+        31,
+        40,
+        41
+      ],
+      "safety": "mutating",
+      "eligibility": "review-only",
+      "side_effects": "side-effect",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "application-mode-7",
+        "detail": "state byte == 7 subunit 1"
+      },
+      "effect": "controller resource or state side effect",
+      "default_enabled": false,
+      "send_authorized": false,
+      "notes": null,
+      "profile": "common",
+      "presence": {
+        "kind": "conditional-actions",
+        "gate": "application-mode-7",
+        "note": "unit is registered unconditionally; every opcode requires application mode 7"
+      }
+    },
+    {
+      "key": "rmi-action:0x2c:0x83",
+      "unit": 44,
+      "opcode": 131,
+      "label": "serviceprint-config-commit",
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "request_template": "83 2C 01 <text1> <text2>",
+      "request_fields": [
+        {
+          "name": "text1",
+          "type": "text",
+          "max_length": 64,
+          "terminator": "nul"
+        },
+        {
+          "name": "text2",
+          "type": "text",
+          "max_length": 64,
+          "terminator": "nul"
+        }
+      ],
+      "reply": "no reply before reset",
+      "reply_kind": "none",
+      "reply_fields": [],
+      "errors": [
+        11,
+        13,
+        30,
+        31,
+        40,
+        41
+      ],
+      "safety": "destructive",
+      "eligibility": "review-only",
+      "side_effects": "device-reset",
+      "persistence": "persistent-or-unknown",
+      "gate": {
+        "kind": "application-mode-7",
+        "detail": "state byte == 7 both text keys resolve"
+      },
+      "effect": "device reset request",
+      "default_enabled": false,
+      "send_authorized": false,
+      "notes": null,
+      "profile": "common",
+      "presence": {
+        "kind": "conditional-actions",
+        "gate": "application-mode-7",
+        "note": "unit is registered unconditionally; every opcode requires application mode 7"
+      }
+    }
+  ]
+}

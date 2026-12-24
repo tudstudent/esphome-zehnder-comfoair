@@ -1,0 +1,97 @@
+# Optional manual raw VERSION reads. No default inclusion, polling or startup TX.
+# Shares the actual existing reported-settings reader/owner, in either include order.
+zehnder_comfoair_rmi:
+  id: comfoair_rmi
+  zehnder_id: comfoair
+zehnder_comfoair_read:
+  id: reported_settings
+  rmi_id: comfoair_rmi
+  concurrency: 1
+  groups:
+    - peer: 1
+      operation: get
+      properties:
+        - {profile: comfoair, unit: 0x01, subunit: 1, property: 0x06, read_part: actual, cache: true, expose: true}
+    - peer: 1
+      operation: get
+      properties:
+        - {profile: comfoair, unit: 0x01, subunit: 1, property: 0x07, read_part: actual, cache: true, expose: true}
+    - peer: 1
+      operation: get
+      properties:
+        - {profile: comfoair, unit: 0x01, subunit: 1, property: 0x09, read_part: actual, cache: true, expose: true}
+    - peer: 1
+      operation: get
+      properties:
+        - {profile: comfoair, unit: 0x01, subunit: 1, property: 0x0A, read_part: actual, cache: true, expose: true}
+    - peer: 1
+      operation: get
+      properties:
+        - {profile: common, unit: 0x02, subunit: 1, property: 0x05, read_part: actual, cache: true, expose: true}
+  on_reported:
+    then:
+      - lambda: |-
+          zehnder_comfoair_q::serve_reported_version(id(reported_settings), index, commit_id, {1, 0x01, 1, 0x06}, id(version_01_01_06_raw));
+          zehnder_comfoair_q::serve_reported_version(id(reported_settings), index, commit_id, {1, 0x01, 1, 0x07}, id(version_01_01_07_raw));
+          zehnder_comfoair_q::serve_reported_version(id(reported_settings), index, commit_id, {1, 0x01, 1, 0x09}, id(version_01_01_09_raw));
+          zehnder_comfoair_q::serve_reported_version(id(reported_settings), index, commit_id, {1, 0x01, 1, 0x0A}, id(version_01_01_0a_raw));
+          zehnder_comfoair_q::serve_reported_version(id(reported_settings), index, commit_id, {1, 0x02, 1, 0x05}, id(version_02_01_05_raw));
+
+text_sensor:
+  - platform: template
+    id: version_01_01_06_raw
+    name: "Version Raw 01/01/06"
+    entity_category: diagnostic
+    update_interval: never
+  - platform: template
+    id: version_01_01_07_raw
+    name: "Version Raw 01/01/07"
+    entity_category: diagnostic
+    update_interval: never
+  - platform: template
+    id: version_01_01_09_raw
+    name: "Version Raw 01/01/09"
+    entity_category: diagnostic
+    update_interval: never
+  - platform: template
+    id: version_01_01_0a_raw
+    name: "Version Raw 01/01/0A"
+    entity_category: diagnostic
+    update_interval: never
+  - platform: template
+    id: version_02_01_05_raw
+    name: "Version Raw 02/01/05"
+    entity_category: diagnostic
+    update_interval: never
+
+button:
+  - platform: template
+    id: read_version_01_01_06
+    name: "Read Version Raw 01/01/06"
+    entity_category: diagnostic
+    on_press:
+      - lambda: id(reported_settings).request({1, 0x01, 1, 0x06}, zehnder_comfoair_q::RmiGetType::ACTUAL);
+  - platform: template
+    id: read_version_01_01_07
+    name: "Read Version Raw 01/01/07"
+    entity_category: diagnostic
+    on_press:
+      - lambda: id(reported_settings).request({1, 0x01, 1, 0x07}, zehnder_comfoair_q::RmiGetType::ACTUAL);
+  - platform: template
+    id: read_version_01_01_09
+    name: "Read Version Raw 01/01/09"
+    entity_category: diagnostic
+    on_press:
+      - lambda: id(reported_settings).request({1, 0x01, 1, 0x09}, zehnder_comfoair_q::RmiGetType::ACTUAL);
+  - platform: template
+    id: read_version_01_01_0a
+    name: "Read Version Raw 01/01/0A"
+    entity_category: diagnostic
+    on_press:
+      - lambda: id(reported_settings).request({1, 0x01, 1, 0x0A}, zehnder_comfoair_q::RmiGetType::ACTUAL);
+  - platform: template
+    id: read_version_02_01_05
+    name: "Read Version Raw 02/01/05"
+    entity_category: diagnostic
+    on_press:
+      - lambda: id(reported_settings).request({1, 0x02, 1, 0x05}, zehnder_comfoair_q::RmiGetType::ACTUAL);

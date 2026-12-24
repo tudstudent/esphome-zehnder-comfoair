@@ -1,0 +1,77 @@
+switch:
+  - platform: template
+    name: "Auto Ventilation"
+    id: auto_ventilation
+    icon: mdi:toggle-switch
+    restore_mode: DISABLED
+    turn_on_action:
+      - zehnder_comfoair_command.auto:
+          command_id: comfoair_commands
+          program_key: auto
+          then:
+            - if:
+                condition:
+                  lambda: return id(operating_mode).state == "Boost" || id(operating_mode).state == "Boost (RF)";
+                then:
+                  - if:
+                      condition:
+                        lambda: return id(comfoair_commands).auto_step(token, 0);
+                      then:
+                        - delay: 1s
+                else:
+                  - lambda: id(comfoair_commands).skip_auto(token, 0);
+            - if:
+                condition:
+                  lambda: return id(operating_mode).state == "Manual (limited)";
+                then:
+                  - if:
+                      condition:
+                        lambda: return id(comfoair_commands).auto_step(token, 1);
+                      then:
+                        - delay: 1s
+                else:
+                  - lambda: id(comfoair_commands).skip_auto(token, 1);
+            - if:
+                condition:
+                  lambda: return id(comfoair_commands).auto_pair(token);
+                then:
+                  - delay: 1s
+            - if:
+                condition:
+                  lambda: return id(operating_mode).state == "Boost" || id(operating_mode).state == "Boost (RF)";
+                then:
+                  - if:
+                      condition:
+                        lambda: return id(comfoair_commands).auto_step(token, 4);
+                      then:
+                        - delay: 1s
+                else:
+                  - lambda: id(comfoair_commands).skip_auto(token, 4);
+    turn_off_action:
+      - lambda: id(comfoair_commands).submit_timer("manual", zehnder_comfoair_q::TimerArguments::enable(1), zehnder_comfoair_q::ExplicitCommandIntent::user_action());
+  - platform: template
+    name: "Away Mode"
+    id: away_mode
+    icon: mdi:airplane
+    restore_mode: DISABLED
+    turn_on_action:
+      - lambda: id(comfoair_commands).submit_timer("away", zehnder_comfoair_q::TimerArguments::enable(0, 0xffffffff), zehnder_comfoair_q::ExplicitCommandIntent::user_action());
+      - delay: 1s
+    turn_off_action:
+      - lambda: id(comfoair_commands).submit_timer("away", zehnder_comfoair_q::TimerArguments::disable(), zehnder_comfoair_q::ExplicitCommandIntent::user_action());
+      - delay: 1s
+
+zehnder_comfoair_rmi:
+  id: comfoair_rmi
+  zehnder_id: comfoair
+zehnder_comfoair_command:
+  id: comfoair_commands
+  rmi_id: comfoair_rmi
+  timers:
+    boost: {profile: comfoair, peer: 1, subunit: 1, index: 6}
+    manual: {profile: comfoair, peer: 1, subunit: 8, index: 1}
+    fan_level: {profile: comfoair, peer: 1, subunit: 1, index: 1}
+    away: {profile: comfoair, peer: 1, subunit: 1, index: 11}
+  programs:
+    auto: {kind: auto, boost: boost, manual: manual, fan: fan_level}
+  ui_timer_consumers: {manual: true, away: true}

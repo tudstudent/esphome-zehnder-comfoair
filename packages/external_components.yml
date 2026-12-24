@@ -1,0 +1,3 @@
+# Local builds use the components from the currently checked-out repository.
+- components: [ zehnder_comfoair_q, zehnder_comfoair_rmi, zehnder_comfoair_read, zehnder_comfoair_command ]
+  source: components

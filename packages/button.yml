@@ -1,0 +1,65 @@
+button:
+  - platform: template
+    name: "Boost (15 min)"
+    icon: mdi:fast-forward-15
+    on_press:
+      - lambda: id(comfoair_commands).submit_timer("boost", zehnder_comfoair_q::TimerArguments::enable(3, 900), zehnder_comfoair_q::ExplicitCommandIntent::user_action());
+
+  - platform: template
+    name: "Boost (60 min)"
+    icon: mdi:fast-forward-60
+    on_press:
+      - lambda: id(comfoair_commands).submit_timer("boost", zehnder_comfoair_q::TimerArguments::enable(3, 3600), zehnder_comfoair_q::ExplicitCommandIntent::user_action());
+
+  - platform: template
+    name: "Boost (3h)"
+    icon: mdi:numeric-3-circle
+    on_press:
+      - lambda: id(comfoair_commands).submit_timer("boost", zehnder_comfoair_q::TimerArguments::enable(3, 10800), zehnder_comfoair_q::ExplicitCommandIntent::user_action());
+
+  - platform: template
+    name: "Boost (12h)"
+    icon: mdi:dice-d12
+    on_press:
+      - lambda: id(comfoair_commands).submit_timer("boost", zehnder_comfoair_q::TimerArguments::enable(3, 43200), zehnder_comfoair_q::ExplicitCommandIntent::user_action());
+
+  - platform: template
+    name: "Boost off"
+    icon: mdi:stop
+    on_press:
+      - lambda: id(comfoair_commands).submit_timer("boost", zehnder_comfoair_q::TimerArguments::disable(), zehnder_comfoair_q::ExplicitCommandIntent::user_action());
+
+  - platform: template
+    name: "Bypass On (1h)"
+    icon: mdi:fan-chevron-up
+    on_press:
+      - lambda: id(comfoair_commands).submit_timer("bypass", zehnder_comfoair_q::TimerArguments::enable(1, 3600), zehnder_comfoair_q::ExplicitCommandIntent::user_action());
+
+  - platform: template
+    name: "Bypass On (12h)"
+    icon: mdi:dice-d12
+    on_press:
+      - lambda: id(comfoair_commands).submit_timer("bypass", zehnder_comfoair_q::TimerArguments::enable(1, 43200), zehnder_comfoair_q::ExplicitCommandIntent::user_action());
+
+  - platform: template
+    name: "Bypass Auto"
+    icon: mdi:fan-auto
+    on_press:
+      - lambda: id(comfoair_commands).submit_timer("bypass", zehnder_comfoair_q::TimerArguments::disable(), zehnder_comfoair_q::ExplicitCommandIntent::user_action());
+
+  - platform: template
+    name: "Bypass Off (1h)"
+    icon: mdi:fan-chevron-down
+    on_press:
+      - lambda: id(comfoair_commands).submit_timer("bypass", zehnder_comfoair_q::TimerArguments::enable(2, 3600), zehnder_comfoair_q::ExplicitCommandIntent::user_action());
+
+zehnder_comfoair_rmi:
+  id: comfoair_rmi
+  zehnder_id: comfoair
+zehnder_comfoair_command:
+  id: comfoair_commands
+  rmi_id: comfoair_rmi
+  timers:
+    boost: {profile: comfoair, peer: 1, subunit: 1, index: 6}
+    bypass: {profile: comfoair, peer: 1, subunit: 2, index: 1}
+  ui_timer_consumers: {boost: true, bypass: true}

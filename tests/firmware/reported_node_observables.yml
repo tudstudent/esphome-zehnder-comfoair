@@ -1,0 +1,43 @@
+external_components:
+  - source:
+      type: local
+      path: ../../components
+    components:
+      - zehnder_comfoair_q
+      - zehnder_comfoair_rmi
+      - zehnder_comfoair_read
+      - zehnder_comfoair_command
+
+# Test fixture only; this is not a shipped product package. No default, boot or
+# polling read is added.
+packages:
+  base: !include ../../packages/base.yml
+  board: !include ../../boards/m5stack-atoms3.yml
+
+zehnder_comfoair_rmi:
+  id: comfoair_rmi
+  zehnder_id: comfoair
+
+zehnder_comfoair_read:
+  id: reported_node
+  rmi_id: comfoair_rmi
+  concurrency: 1
+  groups:
+    - peer: 1
+      properties:
+        - {profile: comfoair, unit: 0x01, subunit: 1, property: 1, cache: true, expose: false}
+    - peer: 1
+      properties:
+        - {profile: comfoair, unit: 0x01, subunit: 1, property: 2, cache: true, expose: false}
+    - peer: 1
+      properties:
+        - {profile: comfoair, unit: 0x01, subunit: 1, property: 3, cache: true, expose: false}
+    - peer: 1
+      properties:
+        - {profile: comfoair, unit: 0x01, subunit: 1, property: 4, cache: true, expose: false, text_capacity: 32}
+    - peer: 1
+      properties:
+        - {profile: comfoair, unit: 0x01, subunit: 1, property: 5, cache: true, expose: false}
+    - peer: 1
+      properties:
+        - {profile: comfoair, unit: 0x01, subunit: 1, property: 0x14, cache: true, expose: false, text_capacity: 32}
