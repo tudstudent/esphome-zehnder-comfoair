@@ -68,6 +68,11 @@ _PROPERTY_KEYS = frozenset(
         "profile",
     }
 )
+_PROPERTY_OPTIONAL_KEYS = frozenset({"set_facts"})
+_READ_KEYS = frozenset({"supported", "type_byte", "range_query", "side_effects"})
+_READ_OPTIONAL_KEYS = frozenset({"side_effects_detail"})
+_SET_FACTS_REQUIRED_KEYS = frozenset({"gate"})
+_SET_FACTS_ALLOWED_KEYS = frozenset({"gate", "rejects_empty_first_byte", "text_max_bytes"})
 _PEER_QUERY_KEYS = frozenset(
     {
         "index",
@@ -171,6 +176,19 @@ def _require_keys(mapping: Mapping[str, object], expected: frozenset[str], where
         raise DeclarationError(f"{where}: keys mismatch missing={missing} extra={extra}")
 
 
+def _require_optional_keys(
+    mapping: Mapping[str, object],
+    required: frozenset[str],
+    optional: frozenset[str],
+    where: str,
+) -> None:
+    actual = frozenset(mapping)
+    missing = sorted(required - actual)
+    extra = sorted(actual - (required | optional))
+    if missing or extra:
+        raise DeclarationError(f"{where}: keys mismatch missing={missing} extra={extra}")
+
+
 def _validate_presence(value: object, where: str) -> None:
     presence = _mapping(value, where)
     if "kind" not in presence:
@@ -208,13 +226,18 @@ def _validate_text_block(value: object, where: str, capacity_key: str) -> None:
     missing = sorted(required - frozenset(text))
     if missing:
         raise DeclarationError(f"{where}: missing keys {missing}")
-    _string(text["capacity_source"], f"{where}.capacity_source")
+    capacity_source = _string(text["capacity_source"], f"{where}.capacity_source")
     nul_terminated = _bool(text["nul_terminated"], f"{where}.nul_terminated")
     if not nul_terminated:
         raise DeclarationError(f"{where}.nul_terminated: selector 0x09 TEXT requires NUL termination")
     _string(text["nul_in_capacity"], f"{where}.nul_in_capacity")
     multi_get = _bool(text["multi_get"], f"{where}.multi_get")
-    _optional_int(text[capacity_key], f"{where}.{capacity_key}")
+    declared_capacity = _optional_int(text[capacity_key], f"{where}.{capacity_key}")
+    if capacity_source == "accepted-oem-input":
+        if declared_capacity is None:
+            raise DeclarationError(f"{where}.{capacity_key}: required for accepted-oem-input")
+    elif declared_capacity is not None:
+        raise DeclarationError(f"{where}.{capacity_key}: must be null unless capacity_source is accepted-oem-input")
     local_capacity = _optional_int(
         text["local_encoded_capacity_incl_nul"],
         f"{where}.local_encoded_capacity_incl_nul",
@@ -224,7 +247,9 @@ def _validate_text_block(value: object, where: str, capacity_key: str) -> None:
         raise DeclarationError(f"{where}.read_decode: requires mode and max_bytes")
     _string(read_decode["mode"], f"{where}.read_decode.mode")
     max_bytes = _optional_int(read_decode["max_bytes"], f"{where}.read_decode.max_bytes")
-    if multi_get and max_bytes is None:
+    if capacity_source == "accepted-oem-input" and max_bytes != declared_capacity:
+        raise DeclarationError(f"{where}.read_decode.max_bytes: must equal {capacity_key} for accepted-oem-input")
+    if multi_get and max_bytes is None and local_capacity is None:
         raise DeclarationError(f"{where}: multi_get requires an explicit positive bounded capacity")
     if local_capacity is not None and max_bytes is not None and local_capacity != max_bytes:
         raise DeclarationError(f"{where}: local_encoded_capacity_incl_nul disagrees with read_decode.max_bytes")
@@ -235,6 +260,39 @@ def _validate_text_block(value: object, where: str, capacity_key: str) -> None:
             if "max_bytes" not in bound:
                 raise DeclarationError(f"{where}.write_bound: missing max_bytes")
             _optional_int(bound["max_bytes"], f"{where}.write_bound.max_bytes")
+
+
+def _validate_set_facts(
+    value: object,
+    prop: Mapping[str, object],
+    spec: RepresentationSpec,
+    where: str,
+) -> None:
+    set_facts = _mapping(value, where)
+    _require_optional_keys(
+        set_facts,
+        _SET_FACTS_REQUIRED_KEYS,
+        _SET_FACTS_ALLOWED_KEYS - _SET_FACTS_REQUIRED_KEYS,
+        where,
+    )
+    _validate_gate(set_facts["gate"], f"{where}.gate")
+    if "rejects_empty_first_byte" in set_facts:
+        _bool(set_facts["rejects_empty_first_byte"], f"{where}.rejects_empty_first_byte")
+        if spec.type_name != "text":
+            raise DeclarationError(f"{where}.rejects_empty_first_byte: requires TEXT property")
+    if "text_max_bytes" in set_facts:
+        max_bytes = _int(set_facts["text_max_bytes"], f"{where}.text_max_bytes", 1, 2**31 - 1)
+        if spec.type_name != "text" or prop["text"] is None:
+            raise DeclarationError(f"{where}.text_max_bytes: requires TEXT property")
+        text = _mapping(prop["text"], f"{where}.text")
+        if "write_bound" not in text or text["write_bound"] is None:
+            raise DeclarationError(f"{where}.text_max_bytes: requires text.write_bound")
+        bound = _mapping(text["write_bound"], f"{where}.write_bound")
+        if "max_bytes" not in bound:
+            raise DeclarationError(f"{where}.write_bound: missing max_bytes")
+        write_bound_bytes = _optional_int(bound["max_bytes"], f"{where}.write_bound.max_bytes")
+        if write_bound_bytes != max_bytes:
+            raise DeclarationError(f"{where}.text_max_bytes: disagrees with text.write_bound.max_bytes")
 
 
 def _validate_representation_fields(
@@ -287,7 +345,7 @@ def _validate_properties(value: object, units: Mapping[tuple[str, int], int]) ->
     for index, entry in enumerate(properties):
         where = f"properties[{index}]"
         prop = _mapping(entry, where)
-        _require_keys(prop, _PROPERTY_KEYS, where)
+        _require_optional_keys(prop, _PROPERTY_KEYS, _PROPERTY_OPTIONAL_KEYS, where)
         profile = _string(prop["profile"], f"{where}.profile")
         unit_id = _int(prop["unit"], f"{where}.unit")
         property_id = _int(prop["property"], f"{where}.property")
@@ -337,11 +395,7 @@ def _validate_properties(value: object, units: Mapping[tuple[str, int], int]) ->
             raise DeclarationError(f"{where}: unknown eligibility {eligibility!r}")
 
         read = _mapping(prop["read"], f"{where}.read")
-        _require_keys(
-            read,
-            frozenset({"supported", "type_byte", "range_query", "side_effects"}),
-            f"{where}.read",
-        )
+        _require_optional_keys(read, _READ_KEYS, _READ_OPTIONAL_KEYS, f"{where}.read")
         _bool(read["supported"], f"{where}.read.supported")
         type_byte = _string(read["type_byte"], f"{where}.read.type_byte")
         if type_byte not in {"actual", "range", "step"}:
@@ -352,7 +406,11 @@ def _validate_properties(value: object, units: Mapping[tuple[str, int], int]) ->
                 raise DeclarationError(f"{where}.read.range_query: fixed-width selector requires a range+step declaration")
         elif range_query != "not-rangeable":
             raise DeclarationError(f"{where}.read.range_query: text selector must be declared not-rangeable")
-        _string(read["side_effects"], f"{where}.read.side_effects")
+        side_effects = _string(read["side_effects"], f"{where}.read.side_effects")
+        if "side_effects_detail" in read:
+            _string(read["side_effects_detail"], f"{where}.read.side_effects_detail")
+        if side_effects == "lazy-state-initialization-possible" and "side_effects_detail" not in read:
+            raise DeclarationError(f"{where}.read.side_effects_detail: required for {side_effects}")
 
         if spec.type_name == "text":
             if prop["text"] is None:
@@ -360,6 +418,8 @@ def _validate_properties(value: object, units: Mapping[tuple[str, int], int]) ->
             _validate_text_block(prop["text"], f"{where}.text", "oem_input_capacity_bytes")
         elif prop["text"] is not None:
             raise DeclarationError(f"{where}.text: non-text selector cannot carry text facts")
+        if "set_facts" in prop:
+            _validate_set_facts(prop["set_facts"], prop, spec, f"{where}.set_facts")
         validated.append(prop)
     return validated
 
