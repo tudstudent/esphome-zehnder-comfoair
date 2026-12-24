@@ -1,0 +1,7254 @@
+{
+  "schema": "zehnder-protocol-declarations/1",
+  "provenance": {
+    "authority": "Retained shared Zehnder ComfoAir Q protocol declaration reference for this project",
+    "scope": "Shared declared RMI unit/property wire identities, representations and retained capability facts. Knowledge is independent of installation selection; no row grants traffic, control permission or a validated operation.",
+    "reconciliation": "Row identities, selectors, widths, signedness/layout and maximum subunits are retained from the shared protocol declaration reference. Declared eligibility is retained except for row-specific exceptions recorded in eligibility_exceptions, which keep conservative non-granting classifications where no matching eligibility row exists. Condition, side-effect and text-capacity facts retain their declared unknowns; local budgets and peer/procedure availability are not OEM maxima or permissions.",
+    "unknown_policy": "Null capacities, review-only/unresolved classifications, explicit eligibility exceptions and unverified termination details are retained explicitly. No unknown is converted into a protocol maximum, permission or silently available operation.",
+    "eligibility_exceptions": [
+      {
+        "profile": "comfoair",
+        "unit": 32,
+        "property": 13,
+        "subunit_scope": {
+          "kind": "range",
+          "first": 1,
+          "last": 1
+        },
+        "selector": 1,
+        "tsv_row": "comfoair/unit-32/property-13/subunit-1",
+        "catalogue_eligibility_row": "absent",
+        "retained_eligibility": "review-only",
+        "retained_from": "retained conservative classification",
+        "provenance": "The retained property reference supplies selector 0x01 evidence for unit 32 subunit 1 property 13, but no matching endpoint eligibility row exists. The conservative review-only classification is retained and grants no operation or permission."
+      }
+    ],
+    "retained_records": {
+      "units": 27,
+      "properties": 169,
+      "peer_queries": 96,
+      "read_constructors": 21
+    },
+    "adopted_issue": "Declared typed protocol foundation; 169/96/21 are knowledge-accounting counts, not supported-operation counts."
+  },
+  "units": [
+    {
+      "unit": 1,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "unit": 3,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "unit": 21,
+      "max_subunit": 10,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "unit": 22,
+      "max_subunit": 2,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "unit": 23,
+      "max_subunit": 2,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "unit": 24,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "unit": 25,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "unit": 26,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "unit": 27,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "unit": 28,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "unit": 29,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "unit": 30,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "unit": 32,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "unit": 33,
+      "max_subunit": 6,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "unit": 34,
+      "max_subunit": 6,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "unit": 35,
+      "max_subunit": 2,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "unit": 36,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "unit": 37,
+      "max_subunit": 4,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "unit": 39,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "unit": 43,
+      "max_subunit": 8,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "unit": 2,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "common"
+    },
+    {
+      "unit": 38,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "common"
+    },
+    {
+      "unit": 40,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "common"
+    },
+    {
+      "unit": 41,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "conditional",
+        "gate": "logging-status-enabled",
+        "note": "registered only when the logging status flag is enabled"
+      },
+      "profile": "common"
+    },
+    {
+      "unit": 42,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "common"
+    },
+    {
+      "unit": 44,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "conditional-actions",
+        "gate": "application-mode-7",
+        "note": "unit is registered unconditionally; every opcode requires application mode 7"
+      },
+      "profile": "common"
+    },
+    {
+      "unit": 57,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "common"
+    }
+  ],
+  "properties": [
+    {
+      "property": 1,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "eligibility": "observe",
+      "text": null,
+      "unit": 1,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 2,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": null,
+      "eligibility": "observe",
+      "text": null,
+      "unit": 1,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 3,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": null,
+      "eligibility": "observe",
+      "text": null,
+      "unit": 1,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 4,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 9,
+      "type": "text",
+      "width": null,
+      "signedness": "text",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "not-rangeable",
+        "side_effects": "none-proven"
+      },
+      "gate": null,
+      "eligibility": "observe",
+      "text": {
+        "oem_input_capacity_bytes": null,
+        "capacity_source": "caller-local",
+        "nul_terminated": true,
+        "nul_in_capacity": "unverified",
+        "read_decode": {
+          "mode": "caller-local",
+          "max_bytes": null
+        },
+        "write_bound": null,
+        "multi_get": false,
+        "local_encoded_capacity_incl_nul": null
+      },
+      "unit": 1,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 5,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": null,
+      "eligibility": "observe",
+      "text": null,
+      "unit": 1,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 6,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 11,
+      "type": "cn_version",
+      "width": 4,
+      "signedness": "unsigned",
+      "endianness": "little",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": null,
+      "eligibility": "observe",
+      "text": null,
+      "unit": 1,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 7,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 11,
+      "type": "cn_version",
+      "width": 4,
+      "signedness": "unsigned",
+      "endianness": "little",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": null,
+      "eligibility": "observe",
+      "text": null,
+      "unit": 1,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 8,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 9,
+      "type": "text",
+      "width": null,
+      "signedness": "text",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "not-rangeable",
+        "side_effects": "none-proven"
+      },
+      "gate": {
+        "kind": "application-mode-4-5",
+        "detail": ": state in {4,5} >8 asserts"
+      },
+      "eligibility": "review-only",
+      "text": {
+        "oem_input_capacity_bytes": 32,
+        "capacity_source": "accepted-oem-input",
+        "nul_terminated": true,
+        "nul_in_capacity": "unverified",
+        "read_decode": {
+          "mode": "oem-capacity",
+          "max_bytes": 32
+        },
+        "write_bound": {
+          "max_bytes": 32
+        },
+        "multi_get": true,
+        "local_encoded_capacity_incl_nul": 32
+      },
+      "unit": 1,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 9,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 11,
+      "type": "cn_version",
+      "width": 4,
+      "signedness": "unsigned",
+      "endianness": "little",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": null,
+      "eligibility": "observe",
+      "text": null,
+      "unit": 1,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 10,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 11,
+      "type": "cn_version",
+      "width": 4,
+      "signedness": "unsigned",
+      "endianness": "little",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": null,
+      "eligibility": "observe",
+      "text": null,
+      "unit": 1,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 11,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 9,
+      "type": "text",
+      "width": null,
+      "signedness": "text",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "not-rangeable",
+        "side_effects": "none-proven"
+      },
+      "gate": {
+        "kind": "application-mode-4-5",
+        "detail": ": state in {4,5} >8 asserts"
+      },
+      "eligibility": "review-only",
+      "text": {
+        "oem_input_capacity_bytes": 32,
+        "capacity_source": "accepted-oem-input",
+        "nul_terminated": true,
+        "nul_in_capacity": "unverified",
+        "read_decode": {
+          "mode": "oem-capacity",
+          "max_bytes": 32
+        },
+        "write_bound": {
+          "max_bytes": 32
+        },
+        "multi_get": true,
+        "local_encoded_capacity_incl_nul": 32
+      },
+      "unit": 1,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 12,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 9,
+      "type": "text",
+      "width": null,
+      "signedness": "text",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "not-rangeable",
+        "side_effects": "none-proven"
+      },
+      "gate": {
+        "kind": "application-mode-4-5",
+        "detail": ": state in {4,5} >8 asserts"
+      },
+      "eligibility": "review-only",
+      "text": {
+        "oem_input_capacity_bytes": 32,
+        "capacity_source": "accepted-oem-input",
+        "nul_terminated": true,
+        "nul_in_capacity": "unverified",
+        "read_decode": {
+          "mode": "oem-capacity",
+          "max_bytes": 32
+        },
+        "write_bound": {
+          "max_bytes": 32
+        },
+        "multi_get": true,
+        "local_encoded_capacity_incl_nul": 32
+      },
+      "unit": 1,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 13,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 9,
+      "type": "text",
+      "width": null,
+      "signedness": "text",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "not-rangeable",
+        "side_effects": "none-proven"
+      },
+      "gate": {
+        "kind": "application-mode-4-5",
+        "detail": ": state in {4,5} >8 asserts"
+      },
+      "eligibility": "review-only",
+      "text": {
+        "oem_input_capacity_bytes": 3,
+        "capacity_source": "accepted-oem-input",
+        "nul_terminated": true,
+        "nul_in_capacity": "unverified",
+        "read_decode": {
+          "mode": "oem-capacity",
+          "max_bytes": 3
+        },
+        "write_bound": {
+          "max_bytes": 3
+        },
+        "multi_get": true,
+        "local_encoded_capacity_incl_nul": 3
+      },
+      "unit": 1,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 20,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 9,
+      "type": "text",
+      "width": null,
+      "signedness": "text",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "not-rangeable",
+        "side_effects": "none-proven"
+      },
+      "gate": {
+        "kind": "unresolved-or-conditional",
+        "detail": "NO gate; empty text ->"
+      },
+      "eligibility": "review-only",
+      "text": {
+        "oem_input_capacity_bytes": 32,
+        "capacity_source": "accepted-oem-input",
+        "nul_terminated": true,
+        "nul_in_capacity": "unverified",
+        "read_decode": {
+          "mode": "oem-capacity",
+          "max_bytes": 32
+        },
+        "write_bound": {
+          "max_bytes": 32
+        },
+        "multi_get": true,
+        "local_encoded_capacity_incl_nul": 32
+      },
+      "unit": 1,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 1,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": null,
+      "eligibility": "observe",
+      "text": null,
+      "unit": 3,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 1,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 10
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": null,
+      "eligibility": "review-only",
+      "text": null,
+      "unit": 21,
+      "max_subunit": 10,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 1,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 2
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": null,
+      "eligibility": "observe",
+      "text": null,
+      "unit": 22,
+      "max_subunit": 2,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 2,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 2
+      },
+      "selector": 2,
+      "type": "uint16",
+      "width": 2,
+      "signedness": "unsigned",
+      "endianness": "little",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": {
+        "kind": "application-mode-4-5",
+        "detail": "state 4/5 raw>1000 -> no-return assert"
+      },
+      "eligibility": "review-only",
+      "text": null,
+      "unit": 22,
+      "max_subunit": 2,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 3,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 2
+      },
+      "selector": 9,
+      "type": "text",
+      "width": null,
+      "signedness": "text",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "not-rangeable",
+        "side_effects": "none-proven"
+      },
+      "gate": null,
+      "eligibility": "observe",
+      "text": {
+        "oem_input_capacity_bytes": null,
+        "capacity_source": "caller-local",
+        "nul_terminated": true,
+        "nul_in_capacity": "unverified",
+        "read_decode": {
+          "mode": "caller-local",
+          "max_bytes": null
+        },
+        "write_bound": null,
+        "multi_get": false,
+        "local_encoded_capacity_incl_nul": null
+      },
+      "unit": 22,
+      "max_subunit": 2,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 1,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 2
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": null,
+      "eligibility": "observe",
+      "text": null,
+      "unit": 23,
+      "max_subunit": 2,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 2,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 2
+      },
+      "selector": 0,
+      "type": "bool",
+      "width": 1,
+      "signedness": "boolean",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step-asymmetric",
+        "side_effects": "none-proven"
+      },
+      "gate": null,
+      "eligibility": "observe",
+      "text": null,
+      "unit": 23,
+      "max_subunit": 2,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 1,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": null,
+      "eligibility": "observe",
+      "text": null,
+      "unit": 24,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 1,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": null,
+      "eligibility": "observe",
+      "text": null,
+      "unit": 25,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 2,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 0,
+      "type": "bool",
+      "width": 1,
+      "signedness": "boolean",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step-asymmetric",
+        "side_effects": "device-reset-possible"
+      },
+      "gate": null,
+      "eligibility": "review-only",
+      "text": null,
+      "unit": 25,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 3,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": null,
+      "eligibility": "observe",
+      "text": null,
+      "unit": 25,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 4,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 2,
+      "type": "uint16",
+      "width": 2,
+      "signedness": "unsigned",
+      "endianness": "little",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": {
+        "kind": "application-mode-4-5",
+        "detail": "state 4/5"
+      },
+      "eligibility": "review-only",
+      "text": null,
+      "unit": 25,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 5,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": {
+        "kind": "application-mode-4-5",
+        "detail": "state 4/5"
+      },
+      "eligibility": "review-only",
+      "text": null,
+      "unit": 25,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 1,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": null,
+      "eligibility": "observe",
+      "text": null,
+      "unit": 26,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 2,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": null,
+      "eligibility": "observe",
+      "text": null,
+      "unit": 26,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 3,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "eligibility": "control",
+      "text": null,
+      "unit": 26,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 4,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 9,
+      "type": "text",
+      "width": null,
+      "signedness": "text",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "not-rangeable",
+        "side_effects": "none-proven"
+      },
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "eligibility": "control",
+      "text": {
+        "oem_input_capacity_bytes": 32,
+        "capacity_source": "accepted-oem-input",
+        "nul_terminated": true,
+        "nul_in_capacity": "unverified",
+        "read_decode": {
+          "mode": "oem-capacity",
+          "max_bytes": 32
+        },
+        "write_bound": {
+          "max_bytes": 32
+        },
+        "multi_get": true,
+        "local_encoded_capacity_incl_nul": 32
+      },
+      "unit": 26,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 5,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 0,
+      "type": "bool",
+      "width": 1,
+      "signedness": "boolean",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step-asymmetric",
+        "side_effects": "none-proven"
+      },
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "eligibility": "control",
+      "text": null,
+      "unit": 26,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 6,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 0,
+      "type": "bool",
+      "width": 1,
+      "signedness": "boolean",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step-asymmetric",
+        "side_effects": "none-proven"
+      },
+      "gate": null,
+      "eligibility": "observe",
+      "text": null,
+      "unit": 26,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 7,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": null,
+      "eligibility": "observe",
+      "text": null,
+      "unit": 26,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 8,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 0,
+      "type": "bool",
+      "width": 1,
+      "signedness": "boolean",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step-asymmetric",
+        "side_effects": "none-proven"
+      },
+      "gate": null,
+      "eligibility": "observe",
+      "text": null,
+      "unit": 26,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 1,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": null,
+      "eligibility": "observe",
+      "text": null,
+      "unit": 27,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 2,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 0,
+      "type": "bool",
+      "width": 1,
+      "signedness": "boolean",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step-asymmetric",
+        "side_effects": "none-proven"
+      },
+      "gate": null,
+      "eligibility": "observe",
+      "text": null,
+      "unit": 27,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 3,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 0,
+      "type": "bool",
+      "width": 1,
+      "signedness": "boolean",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step-asymmetric",
+        "side_effects": "none-proven"
+      },
+      "gate": null,
+      "eligibility": "observe",
+      "text": null,
+      "unit": 27,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 4,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "eligibility": "control",
+      "text": null,
+      "unit": 27,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 5,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "eligibility": "control",
+      "text": null,
+      "unit": 27,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 6,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "eligibility": "control",
+      "text": null,
+      "unit": 27,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 1,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": null,
+      "eligibility": "observe",
+      "text": null,
+      "unit": 28,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 2,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 2,
+      "type": "uint16",
+      "width": 2,
+      "signedness": "unsigned",
+      "endianness": "little",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "eligibility": "observe",
+      "text": null,
+      "unit": 28,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 3,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 2,
+      "type": "uint16",
+      "width": 2,
+      "signedness": "unsigned",
+      "endianness": "little",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "eligibility": "observe",
+      "text": null,
+      "unit": 28,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 1,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": null,
+      "eligibility": "observe",
+      "text": null,
+      "unit": 29,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 2,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 6,
+      "type": "int16",
+      "width": 2,
+      "signedness": "signed",
+      "endianness": "little",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "eligibility": "control",
+      "text": null,
+      "unit": 29,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 3,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 6,
+      "type": "int16",
+      "width": 2,
+      "signedness": "signed",
+      "endianness": "little",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "eligibility": "control",
+      "text": null,
+      "unit": 29,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 4,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "eligibility": "control",
+      "text": null,
+      "unit": 29,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 5,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "eligibility": "control",
+      "text": null,
+      "unit": 29,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 6,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "eligibility": "control",
+      "text": null,
+      "unit": 29,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 7,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "eligibility": "control",
+      "text": null,
+      "unit": 29,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 8,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "eligibility": "control",
+      "text": null,
+      "unit": 29,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 10,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 6,
+      "type": "int16",
+      "width": 2,
+      "signedness": "signed",
+      "endianness": "little",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "eligibility": "control",
+      "text": null,
+      "unit": 29,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 11,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 6,
+      "type": "int16",
+      "width": 2,
+      "signedness": "signed",
+      "endianness": "little",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "eligibility": "control",
+      "text": null,
+      "unit": 29,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 12,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 6,
+      "type": "int16",
+      "width": 2,
+      "signedness": "signed",
+      "endianness": "little",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "eligibility": "control",
+      "text": null,
+      "unit": 29,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 13,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "eligibility": "control",
+      "text": null,
+      "unit": 29,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 14,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "eligibility": "control",
+      "text": null,
+      "unit": 29,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 1,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": null,
+      "eligibility": "observe",
+      "text": null,
+      "unit": 30,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 2,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": null,
+      "eligibility": "observe",
+      "text": null,
+      "unit": 30,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 3,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 2,
+      "type": "uint16",
+      "width": 2,
+      "signedness": "unsigned",
+      "endianness": "little",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "eligibility": "control",
+      "text": null,
+      "unit": 30,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 4,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 2,
+      "type": "uint16",
+      "width": 2,
+      "signedness": "unsigned",
+      "endianness": "little",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "eligibility": "control",
+      "text": null,
+      "unit": 30,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 5,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 2,
+      "type": "uint16",
+      "width": 2,
+      "signedness": "unsigned",
+      "endianness": "little",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "eligibility": "control",
+      "text": null,
+      "unit": 30,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 6,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 2,
+      "type": "uint16",
+      "width": 2,
+      "signedness": "unsigned",
+      "endianness": "little",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "eligibility": "control",
+      "text": null,
+      "unit": 30,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 7,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "eligibility": "control",
+      "text": null,
+      "unit": 30,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 8,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 2,
+      "type": "uint16",
+      "width": 2,
+      "signedness": "unsigned",
+      "endianness": "little",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": null,
+      "eligibility": "observe",
+      "text": null,
+      "unit": 30,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 9,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "eligibility": "control",
+      "text": null,
+      "unit": 30,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 10,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 6,
+      "type": "int16",
+      "width": 2,
+      "signedness": "signed",
+      "endianness": "little",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": {
+        "kind": "unresolved-or-conditional",
+        "detail": ""
+      },
+      "eligibility": "control",
+      "text": null,
+      "unit": 30,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 11,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 2,
+      "type": "uint16",
+      "width": 2,
+      "signedness": "unsigned",
+      "endianness": "little",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "eligibility": "control",
+      "text": null,
+      "unit": 30,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 12,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "eligibility": "control",
+      "text": null,
+      "unit": 30,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 13,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "eligibility": "control",
+      "text": null,
+      "unit": 30,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 14,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "eligibility": "control",
+      "text": null,
+      "unit": 30,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 15,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 0,
+      "type": "bool",
+      "width": 1,
+      "signedness": "boolean",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step-asymmetric",
+        "side_effects": "none-proven"
+      },
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "eligibility": "control",
+      "text": null,
+      "unit": 30,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 17,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 2,
+      "type": "uint16",
+      "width": 2,
+      "signedness": "unsigned",
+      "endianness": "little",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": {
+        "kind": "unresolved-or-conditional",
+        "detail": ""
+      },
+      "eligibility": "control",
+      "text": null,
+      "unit": 30,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 18,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 6,
+      "type": "int16",
+      "width": 2,
+      "signedness": "signed",
+      "endianness": "little",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "eligibility": "control",
+      "text": null,
+      "unit": 30,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 19,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 2,
+      "type": "uint16",
+      "width": 2,
+      "signedness": "unsigned",
+      "endianness": "little",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": null,
+      "eligibility": "observe",
+      "text": null,
+      "unit": 30,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 20,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 2,
+      "type": "uint16",
+      "width": 2,
+      "signedness": "unsigned",
+      "endianness": "little",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": null,
+      "eligibility": "observe",
+      "text": null,
+      "unit": 30,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 21,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 2,
+      "type": "uint16",
+      "width": 2,
+      "signedness": "unsigned",
+      "endianness": "little",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": null,
+      "eligibility": "observe",
+      "text": null,
+      "unit": 30,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 22,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 2,
+      "type": "uint16",
+      "width": 2,
+      "signedness": "unsigned",
+      "endianness": "little",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": null,
+      "eligibility": "observe",
+      "text": null,
+      "unit": 30,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 23,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 2,
+      "type": "uint16",
+      "width": 2,
+      "signedness": "unsigned",
+      "endianness": "little",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": null,
+      "eligibility": "observe",
+      "text": null,
+      "unit": 30,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 24,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 2,
+      "type": "uint16",
+      "width": 2,
+      "signedness": "unsigned",
+      "endianness": "little",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": null,
+      "eligibility": "observe",
+      "text": null,
+      "unit": 30,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 25,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 2,
+      "type": "uint16",
+      "width": 2,
+      "signedness": "unsigned",
+      "endianness": "little",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": null,
+      "eligibility": "observe",
+      "text": null,
+      "unit": 30,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 26,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 2,
+      "type": "uint16",
+      "width": 2,
+      "signedness": "unsigned",
+      "endianness": "little",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": null,
+      "eligibility": "observe",
+      "text": null,
+      "unit": 30,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 27,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 2,
+      "type": "uint16",
+      "width": 2,
+      "signedness": "unsigned",
+      "endianness": "little",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": null,
+      "eligibility": "observe",
+      "text": null,
+      "unit": 30,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 28,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 2,
+      "type": "uint16",
+      "width": 2,
+      "signedness": "unsigned",
+      "endianness": "little",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": null,
+      "eligibility": "observe",
+      "text": null,
+      "unit": 30,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 29,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 2,
+      "type": "uint16",
+      "width": 2,
+      "signedness": "unsigned",
+      "endianness": "little",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": null,
+      "eligibility": "observe",
+      "text": null,
+      "unit": 30,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 30,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 2,
+      "type": "uint16",
+      "width": 2,
+      "signedness": "unsigned",
+      "endianness": "little",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": null,
+      "eligibility": "observe",
+      "text": null,
+      "unit": 30,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 31,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 2,
+      "type": "uint16",
+      "width": 2,
+      "signedness": "unsigned",
+      "endianness": "little",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": null,
+      "eligibility": "observe",
+      "text": null,
+      "unit": 30,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 32,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "eligibility": "control",
+      "text": null,
+      "unit": 30,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 1,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": null,
+      "eligibility": "observe",
+      "text": null,
+      "unit": 32,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 3,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 9,
+      "type": "text",
+      "width": null,
+      "signedness": "text",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "not-rangeable",
+        "side_effects": "none-proven"
+      },
+      "gate": null,
+      "eligibility": "observe",
+      "text": {
+        "oem_input_capacity_bytes": null,
+        "capacity_source": "caller-local",
+        "nul_terminated": true,
+        "nul_in_capacity": "unverified",
+        "read_decode": {
+          "mode": "caller-local",
+          "max_bytes": null
+        },
+        "write_bound": null,
+        "multi_get": false,
+        "local_encoded_capacity_incl_nul": null
+      },
+      "unit": 32,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 4,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 0,
+      "type": "bool",
+      "width": 1,
+      "signedness": "boolean",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step-asymmetric",
+        "side_effects": "none-proven"
+      },
+      "gate": null,
+      "eligibility": "observe",
+      "text": null,
+      "unit": 32,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 5,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 0,
+      "type": "bool",
+      "width": 1,
+      "signedness": "boolean",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step-asymmetric",
+        "side_effects": "none-proven"
+      },
+      "gate": null,
+      "eligibility": "observe",
+      "text": null,
+      "unit": 32,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 6,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "eligibility": "review-only",
+      "text": null,
+      "unit": 32,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 7,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "eligibility": "review-only",
+      "text": null,
+      "unit": 32,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 8,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 0,
+      "type": "bool",
+      "width": 1,
+      "signedness": "boolean",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step-asymmetric",
+        "side_effects": "none-proven"
+      },
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "eligibility": "review-only",
+      "text": null,
+      "unit": 32,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 10,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "eligibility": "review-only",
+      "text": null,
+      "unit": 32,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 11,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "eligibility": "review-only",
+      "text": null,
+      "unit": 32,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 12,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 0,
+      "type": "bool",
+      "width": 1,
+      "signedness": "boolean",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step-asymmetric",
+        "side_effects": "none-proven"
+      },
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "eligibility": "review-only",
+      "text": null,
+      "unit": 32,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 13,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "eligibility": "review-only",
+      "text": null,
+      "unit": 32,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 1,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 6
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": null,
+      "eligibility": "observe",
+      "text": null,
+      "unit": 33,
+      "max_subunit": 6,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 2,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 6
+      },
+      "selector": 0,
+      "type": "bool",
+      "width": 1,
+      "signedness": "boolean",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step-asymmetric",
+        "side_effects": "none-proven"
+      },
+      "gate": null,
+      "eligibility": "observe",
+      "text": null,
+      "unit": 33,
+      "max_subunit": 6,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 1,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 6
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": null,
+      "eligibility": "observe",
+      "text": null,
+      "unit": 34,
+      "max_subunit": 6,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 2,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 6
+      },
+      "selector": 0,
+      "type": "bool",
+      "width": 1,
+      "signedness": "boolean",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step-asymmetric",
+        "side_effects": "none-proven"
+      },
+      "gate": null,
+      "eligibility": "observe",
+      "text": null,
+      "unit": 34,
+      "max_subunit": 6,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 1,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 2
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": null,
+      "eligibility": "observe",
+      "text": null,
+      "unit": 35,
+      "max_subunit": 2,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 2,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 2
+      },
+      "selector": 0,
+      "type": "bool",
+      "width": 1,
+      "signedness": "boolean",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step-asymmetric",
+        "side_effects": "none-proven"
+      },
+      "gate": null,
+      "eligibility": "observe",
+      "text": null,
+      "unit": 35,
+      "max_subunit": 2,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 1,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": null,
+      "eligibility": "observe",
+      "text": null,
+      "unit": 36,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 2,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": null,
+      "eligibility": "observe",
+      "text": null,
+      "unit": 36,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 3,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": null,
+      "eligibility": "observe",
+      "text": null,
+      "unit": 36,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 4,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": null,
+      "eligibility": "observe",
+      "text": null,
+      "unit": 36,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 5,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": null,
+      "eligibility": "observe",
+      "text": null,
+      "unit": 36,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 6,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": null,
+      "eligibility": "observe",
+      "text": null,
+      "unit": 36,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 7,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": null,
+      "eligibility": "observe",
+      "text": null,
+      "unit": 36,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 8,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": null,
+      "eligibility": "observe",
+      "text": null,
+      "unit": 36,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 9,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": null,
+      "eligibility": "observe",
+      "text": null,
+      "unit": 36,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 10,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": null,
+      "eligibility": "observe",
+      "text": null,
+      "unit": 36,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 11,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": null,
+      "eligibility": "observe",
+      "text": null,
+      "unit": 36,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 1,
+      "subunit_scope": {
+        "kind": "subunit-0"
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "eligibility": "review-only",
+      "text": null,
+      "unit": 37,
+      "max_subunit": 4,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 2,
+      "subunit_scope": {
+        "kind": "subunit-0"
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "eligibility": "review-only",
+      "text": null,
+      "unit": 37,
+      "max_subunit": 4,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 3,
+      "subunit_scope": {
+        "kind": "subunit-0"
+      },
+      "selector": 0,
+      "type": "bool",
+      "width": 1,
+      "signedness": "boolean",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step-asymmetric",
+        "side_effects": "none-proven"
+      },
+      "gate": null,
+      "eligibility": "observe",
+      "text": null,
+      "unit": 37,
+      "max_subunit": 4,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 1,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 4
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": null,
+      "eligibility": "observe",
+      "text": null,
+      "unit": 37,
+      "max_subunit": 4,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 2,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 4
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "eligibility": "review-only",
+      "text": null,
+      "unit": 37,
+      "max_subunit": 4,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 3,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 4
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "eligibility": "review-only",
+      "text": null,
+      "unit": 37,
+      "max_subunit": 4,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 4,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 4
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "eligibility": "review-only",
+      "text": null,
+      "unit": 37,
+      "max_subunit": 4,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 5,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 4
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "eligibility": "review-only",
+      "text": null,
+      "unit": 37,
+      "max_subunit": 4,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 6,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 4
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "eligibility": "review-only",
+      "text": null,
+      "unit": 37,
+      "max_subunit": 4,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 7,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 4
+      },
+      "selector": 2,
+      "type": "uint16",
+      "width": 2,
+      "signedness": "unsigned",
+      "endianness": "little",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "eligibility": "review-only",
+      "text": null,
+      "unit": 37,
+      "max_subunit": 4,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 8,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 4
+      },
+      "selector": 0,
+      "type": "bool",
+      "width": 1,
+      "signedness": "boolean",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step-asymmetric",
+        "side_effects": "none-proven"
+      },
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "eligibility": "review-only",
+      "text": null,
+      "unit": 37,
+      "max_subunit": 4,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 1,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": null,
+      "eligibility": "observe",
+      "text": null,
+      "unit": 39,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 3,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 6,
+      "type": "int16",
+      "width": 2,
+      "signedness": "signed",
+      "endianness": "little",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "eligibility": "review-only",
+      "text": null,
+      "unit": 39,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 4,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 2,
+      "type": "uint16",
+      "width": 2,
+      "signedness": "unsigned",
+      "endianness": "little",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "eligibility": "review-only",
+      "text": null,
+      "unit": 39,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 5,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 6,
+      "type": "int16",
+      "width": 2,
+      "signedness": "signed",
+      "endianness": "little",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "eligibility": "review-only",
+      "text": null,
+      "unit": 39,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 1,
+      "subunit_scope": {
+        "kind": "subunit-0"
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "eligibility": "review-only",
+      "text": null,
+      "unit": 43,
+      "max_subunit": 8,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 2,
+      "subunit_scope": {
+        "kind": "subunit-0"
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "eligibility": "review-only",
+      "text": null,
+      "unit": 43,
+      "max_subunit": 8,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 1,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 8
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": null,
+      "eligibility": "observe",
+      "text": null,
+      "unit": 43,
+      "max_subunit": 8,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 2,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 8
+      },
+      "selector": 2,
+      "type": "uint16",
+      "width": 2,
+      "signedness": "unsigned",
+      "endianness": "little",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "eligibility": "review-only",
+      "text": null,
+      "unit": 43,
+      "max_subunit": 8,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 3,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 8
+      },
+      "selector": 2,
+      "type": "uint16",
+      "width": 2,
+      "signedness": "unsigned",
+      "endianness": "little",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "eligibility": "review-only",
+      "text": null,
+      "unit": 43,
+      "max_subunit": 8,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 5,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 8
+      },
+      "selector": 2,
+      "type": "uint16",
+      "width": 2,
+      "signedness": "unsigned",
+      "endianness": "little",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "eligibility": "review-only",
+      "text": null,
+      "unit": 43,
+      "max_subunit": 8,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 6,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 8
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "eligibility": "review-only",
+      "text": null,
+      "unit": 43,
+      "max_subunit": 8,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 7,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 8
+      },
+      "selector": 2,
+      "type": "uint16",
+      "width": 2,
+      "signedness": "unsigned",
+      "endianness": "little",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "eligibility": "review-only",
+      "text": null,
+      "unit": 43,
+      "max_subunit": 8,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 8,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 8
+      },
+      "selector": 0,
+      "type": "bool",
+      "width": 1,
+      "signedness": "boolean",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step-asymmetric",
+        "side_effects": "none-proven"
+      },
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "eligibility": "review-only",
+      "text": null,
+      "unit": 43,
+      "max_subunit": 8,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 9,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 8
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": null,
+      "eligibility": "observe",
+      "text": null,
+      "unit": 43,
+      "max_subunit": 8,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "comfoair"
+    },
+    {
+      "property": 1,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": null,
+      "eligibility": "observe",
+      "text": null,
+      "unit": 2,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "common"
+    },
+    {
+      "property": 2,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": null,
+      "eligibility": "observe",
+      "text": null,
+      "unit": 2,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "common"
+    },
+    {
+      "property": 3,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": null,
+      "eligibility": "observe",
+      "text": null,
+      "unit": 2,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "common"
+    },
+    {
+      "property": 4,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": null,
+      "eligibility": "observe",
+      "text": null,
+      "unit": 2,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "common"
+    },
+    {
+      "property": 5,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 11,
+      "type": "cn_version",
+      "width": 4,
+      "signedness": "unsigned",
+      "endianness": "little",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": null,
+      "eligibility": "observe",
+      "text": null,
+      "unit": 2,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "common"
+    },
+    {
+      "property": 1,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": null,
+      "eligibility": "observe",
+      "text": null,
+      "unit": 38,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "common"
+    },
+    {
+      "property": 1,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": null,
+      "eligibility": "observe",
+      "text": null,
+      "unit": 40,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "common"
+    },
+    {
+      "property": 1,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": null,
+      "eligibility": "observe",
+      "text": null,
+      "unit": 41,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "conditional",
+        "gate": "logging-status-enabled",
+        "note": "registered only when the logging status flag is enabled"
+      },
+      "profile": "common"
+    },
+    {
+      "property": 1,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": null,
+      "eligibility": "observe",
+      "text": null,
+      "unit": 42,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "common"
+    },
+    {
+      "property": 2,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": null,
+      "eligibility": "observe",
+      "text": null,
+      "unit": 42,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "common"
+    },
+    {
+      "property": 3,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": null,
+      "eligibility": "observe",
+      "text": null,
+      "unit": 42,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "common"
+    },
+    {
+      "property": 4,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": null,
+      "eligibility": "observe",
+      "text": null,
+      "unit": 42,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "common"
+    },
+    {
+      "property": 5,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 2,
+      "type": "uint16",
+      "width": 2,
+      "signedness": "unsigned",
+      "endianness": "little",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": null,
+      "eligibility": "observe",
+      "text": null,
+      "unit": 42,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "common"
+    },
+    {
+      "property": 6,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 2,
+      "type": "uint16",
+      "width": 2,
+      "signedness": "unsigned",
+      "endianness": "little",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": null,
+      "eligibility": "observe",
+      "text": null,
+      "unit": 42,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "common"
+    },
+    {
+      "property": 7,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 2,
+      "type": "uint16",
+      "width": 2,
+      "signedness": "unsigned",
+      "endianness": "little",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": null,
+      "eligibility": "observe",
+      "text": null,
+      "unit": 42,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "common"
+    },
+    {
+      "property": 8,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 2,
+      "type": "uint16",
+      "width": 2,
+      "signedness": "unsigned",
+      "endianness": "little",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": null,
+      "eligibility": "observe",
+      "text": null,
+      "unit": 42,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "common"
+    },
+    {
+      "property": 9,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 6,
+      "type": "int16",
+      "width": 2,
+      "signedness": "signed",
+      "endianness": "little",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": null,
+      "eligibility": "observe",
+      "text": null,
+      "unit": 42,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "common"
+    },
+    {
+      "property": 10,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 6,
+      "type": "int16",
+      "width": 2,
+      "signedness": "signed",
+      "endianness": "little",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": null,
+      "eligibility": "observe",
+      "text": null,
+      "unit": 42,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "common"
+    },
+    {
+      "property": 11,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 6,
+      "type": "int16",
+      "width": 2,
+      "signedness": "signed",
+      "endianness": "little",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": null,
+      "eligibility": "observe",
+      "text": null,
+      "unit": 42,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "common"
+    },
+    {
+      "property": 12,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 6,
+      "type": "int16",
+      "width": 2,
+      "signedness": "signed",
+      "endianness": "little",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": null,
+      "eligibility": "observe",
+      "text": null,
+      "unit": 42,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "common"
+    },
+    {
+      "property": 13,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 6,
+      "type": "int16",
+      "width": 2,
+      "signedness": "signed",
+      "endianness": "little",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": null,
+      "eligibility": "observe",
+      "text": null,
+      "unit": 42,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "common"
+    },
+    {
+      "property": 14,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 6,
+      "type": "int16",
+      "width": 2,
+      "signedness": "signed",
+      "endianness": "little",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": null,
+      "eligibility": "observe",
+      "text": null,
+      "unit": 42,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "common"
+    },
+    {
+      "property": 15,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 6,
+      "type": "int16",
+      "width": 2,
+      "signedness": "signed",
+      "endianness": "little",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": null,
+      "eligibility": "observe",
+      "text": null,
+      "unit": 42,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "common"
+    },
+    {
+      "property": 16,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 6,
+      "type": "int16",
+      "width": 2,
+      "signedness": "signed",
+      "endianness": "little",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": null,
+      "eligibility": "observe",
+      "text": null,
+      "unit": 42,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "common"
+    },
+    {
+      "property": 17,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 6,
+      "type": "int16",
+      "width": 2,
+      "signedness": "signed",
+      "endianness": "little",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": null,
+      "eligibility": "observe",
+      "text": null,
+      "unit": 42,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "common"
+    },
+    {
+      "property": 18,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 6,
+      "type": "int16",
+      "width": 2,
+      "signedness": "signed",
+      "endianness": "little",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": null,
+      "eligibility": "observe",
+      "text": null,
+      "unit": 42,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "common"
+    },
+    {
+      "property": 1,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": null,
+      "eligibility": "observe",
+      "text": null,
+      "unit": 44,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "conditional-actions",
+        "gate": "application-mode-7",
+        "note": "unit is registered unconditionally; every opcode requires application mode 7"
+      },
+      "profile": "common"
+    },
+    {
+      "property": 1,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "read": {
+        "supported": true,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven"
+      },
+      "gate": null,
+      "eligibility": "observe",
+      "text": null,
+      "unit": 57,
+      "max_subunit": 1,
+      "presence": {
+        "kind": "unconditional"
+      },
+      "profile": "common"
+    }
+  ],
+  "peer_queries": [
+    {
+      "index": 0,
+      "unit": 1,
+      "property": 8,
+      "selector": 9,
+      "type": "text",
+      "width": null,
+      "endianness": "not-applicable",
+      "request_type_byte": 16,
+      "classification": "observe",
+      "gate": "caller-armed; destination handle required; no automatic polling; review-only",
+      "send_authorized": false,
+      "text": {
+        "oem_peer_capacity": null,
+        "capacity_source": "local-ui-buffer",
+        "nul_terminated": true,
+        "nul_in_capacity": "unverified",
+        "read_decode": {
+          "mode": "local-ui-buffer",
+          "max_bytes": 32
+        },
+        "multi_get": false,
+        "local_encoded_capacity_incl_nul": 32
+      },
+      "profile": "common"
+    },
+    {
+      "index": 1,
+      "unit": 1,
+      "property": 6,
+      "selector": 11,
+      "type": "cn_version",
+      "width": 4,
+      "endianness": "little",
+      "request_type_byte": 16,
+      "classification": "observe",
+      "gate": "caller-armed; destination handle required; no automatic polling; review-only",
+      "send_authorized": false,
+      "text": null,
+      "profile": "common"
+    },
+    {
+      "index": 2,
+      "unit": 1,
+      "property": 4,
+      "selector": 9,
+      "type": "text",
+      "width": null,
+      "endianness": "not-applicable",
+      "request_type_byte": 16,
+      "classification": "observe",
+      "gate": "caller-armed; destination handle required; no automatic polling; review-only",
+      "send_authorized": false,
+      "text": {
+        "oem_peer_capacity": null,
+        "capacity_source": "local-ui-buffer",
+        "nul_terminated": true,
+        "nul_in_capacity": "unverified",
+        "read_decode": {
+          "mode": "local-ui-buffer",
+          "max_bytes": 32
+        },
+        "multi_get": false,
+        "local_encoded_capacity_incl_nul": 32
+      },
+      "profile": "common"
+    },
+    {
+      "index": 3,
+      "unit": 1,
+      "property": 4,
+      "selector": 9,
+      "type": "text",
+      "width": null,
+      "endianness": "not-applicable",
+      "request_type_byte": 16,
+      "classification": "observe",
+      "gate": "caller-armed; destination handle required; no automatic polling; review-only",
+      "send_authorized": false,
+      "text": {
+        "oem_peer_capacity": null,
+        "capacity_source": "caller-local",
+        "nul_terminated": true,
+        "nul_in_capacity": "unverified",
+        "read_decode": {
+          "mode": "caller-local",
+          "max_bytes": null
+        },
+        "multi_get": false,
+        "local_encoded_capacity_incl_nul": null
+      },
+      "profile": "common"
+    },
+    {
+      "index": 4,
+      "unit": 29,
+      "property": 5,
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "endianness": "not-applicable",
+      "request_type_byte": 16,
+      "classification": "observe",
+      "gate": "caller-armed; destination handle required; no automatic polling; review-only",
+      "send_authorized": false,
+      "text": null,
+      "profile": "common"
+    },
+    {
+      "index": 5,
+      "unit": 29,
+      "property": 4,
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "endianness": "not-applicable",
+      "request_type_byte": 16,
+      "classification": "observe",
+      "gate": "caller-armed; destination handle required; no automatic polling; review-only",
+      "send_authorized": false,
+      "text": null,
+      "profile": "common"
+    },
+    {
+      "index": 6,
+      "unit": 29,
+      "property": 6,
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "endianness": "not-applicable",
+      "request_type_byte": 16,
+      "classification": "observe",
+      "gate": "caller-armed; destination handle required; no automatic polling; review-only",
+      "send_authorized": false,
+      "text": null,
+      "profile": "common"
+    },
+    {
+      "index": 7,
+      "unit": 29,
+      "property": 7,
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "endianness": "not-applicable",
+      "request_type_byte": 16,
+      "classification": "observe",
+      "gate": "caller-armed; destination handle required; no automatic polling; review-only",
+      "send_authorized": false,
+      "text": null,
+      "profile": "common"
+    },
+    {
+      "index": 8,
+      "unit": 57,
+      "property": 4,
+      "selector": 0,
+      "type": "bool",
+      "width": 1,
+      "endianness": "not-applicable",
+      "request_type_byte": 16,
+      "classification": "observe",
+      "gate": "caller-armed; destination handle required; no automatic polling; review-only",
+      "send_authorized": false,
+      "text": null,
+      "profile": "common"
+    },
+    {
+      "index": 9,
+      "unit": 57,
+      "property": 5,
+      "selector": 0,
+      "type": "bool",
+      "width": 1,
+      "endianness": "not-applicable",
+      "request_type_byte": 16,
+      "classification": "observe",
+      "gate": "caller-armed; destination handle required; no automatic polling; review-only",
+      "send_authorized": false,
+      "text": null,
+      "profile": "common"
+    },
+    {
+      "index": 10,
+      "unit": 30,
+      "property": 2,
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "endianness": "not-applicable",
+      "request_type_byte": 16,
+      "classification": "observe",
+      "gate": "caller-armed; destination handle required; no automatic polling; review-only",
+      "send_authorized": false,
+      "text": null,
+      "profile": "common"
+    },
+    {
+      "index": 11,
+      "unit": 29,
+      "property": 3,
+      "selector": 6,
+      "type": "int16",
+      "width": 2,
+      "endianness": "little",
+      "request_type_byte": 16,
+      "classification": "observe",
+      "gate": "caller-armed; destination handle required; no automatic polling; review-only",
+      "send_authorized": false,
+      "text": null,
+      "profile": "common"
+    },
+    {
+      "index": 12,
+      "unit": 29,
+      "property": 2,
+      "selector": 6,
+      "type": "int16",
+      "width": 2,
+      "endianness": "little",
+      "request_type_byte": 16,
+      "classification": "observe",
+      "gate": "caller-armed; destination handle required; no automatic polling; review-only",
+      "send_authorized": false,
+      "text": null,
+      "profile": "common"
+    },
+    {
+      "index": 13,
+      "unit": 29,
+      "property": 12,
+      "selector": 6,
+      "type": "int16",
+      "width": 2,
+      "endianness": "little",
+      "request_type_byte": 16,
+      "classification": "observe",
+      "gate": "caller-armed; destination handle required; no automatic polling; review-only",
+      "send_authorized": false,
+      "text": null,
+      "profile": "common"
+    },
+    {
+      "index": 14,
+      "unit": 29,
+      "property": 11,
+      "selector": 6,
+      "type": "int16",
+      "width": 2,
+      "endianness": "little",
+      "request_type_byte": 16,
+      "classification": "observe",
+      "gate": "caller-armed; destination handle required; no automatic polling; review-only",
+      "send_authorized": false,
+      "text": null,
+      "profile": "common"
+    },
+    {
+      "index": 15,
+      "unit": 29,
+      "property": 10,
+      "selector": 6,
+      "type": "int16",
+      "width": 2,
+      "endianness": "little",
+      "request_type_byte": 16,
+      "classification": "observe",
+      "gate": "caller-armed; destination handle required; no automatic polling; review-only",
+      "send_authorized": false,
+      "text": null,
+      "profile": "common"
+    },
+    {
+      "index": 16,
+      "unit": 29,
+      "property": 13,
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "endianness": "not-applicable",
+      "request_type_byte": 16,
+      "classification": "observe",
+      "gate": "caller-armed; destination handle required; no automatic polling; review-only",
+      "send_authorized": false,
+      "text": null,
+      "profile": "common"
+    },
+    {
+      "index": 17,
+      "unit": 30,
+      "property": 7,
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "endianness": "not-applicable",
+      "request_type_byte": 16,
+      "classification": "observe",
+      "gate": "caller-armed; destination handle required; no automatic polling; review-only",
+      "send_authorized": false,
+      "text": null,
+      "profile": "common"
+    },
+    {
+      "index": 18,
+      "unit": 32,
+      "property": 8,
+      "selector": 0,
+      "type": "bool",
+      "width": 1,
+      "endianness": "not-applicable",
+      "request_type_byte": 16,
+      "classification": "observe",
+      "gate": "caller-armed; destination handle required; no automatic polling; review-only",
+      "send_authorized": false,
+      "text": null,
+      "profile": "common"
+    },
+    {
+      "index": 19,
+      "unit": 30,
+      "property": 3,
+      "selector": 2,
+      "type": "uint16",
+      "width": 2,
+      "endianness": "little",
+      "request_type_byte": 16,
+      "classification": "observe",
+      "gate": "caller-armed; destination handle required; no automatic polling; review-only",
+      "send_authorized": false,
+      "text": null,
+      "profile": "common"
+    },
+    {
+      "index": 20,
+      "unit": 30,
+      "property": 4,
+      "selector": 2,
+      "type": "uint16",
+      "width": 2,
+      "endianness": "little",
+      "request_type_byte": 16,
+      "classification": "observe",
+      "gate": "caller-armed; destination handle required; no automatic polling; review-only",
+      "send_authorized": false,
+      "text": null,
+      "profile": "common"
+    },
+    {
+      "index": 21,
+      "unit": 30,
+      "property": 5,
+      "selector": 2,
+      "type": "uint16",
+      "width": 2,
+      "endianness": "little",
+      "request_type_byte": 16,
+      "classification": "observe",
+      "gate": "caller-armed; destination handle required; no automatic polling; review-only",
+      "send_authorized": false,
+      "text": null,
+      "profile": "common"
+    },
+    {
+      "index": 22,
+      "unit": 30,
+      "property": 6,
+      "selector": 2,
+      "type": "uint16",
+      "width": 2,
+      "endianness": "little",
+      "request_type_byte": 16,
+      "classification": "observe",
+      "gate": "caller-armed; destination handle required; no automatic polling; review-only",
+      "send_authorized": false,
+      "text": null,
+      "profile": "common"
+    },
+    {
+      "index": 23,
+      "unit": 30,
+      "property": 31,
+      "selector": 2,
+      "type": "uint16",
+      "width": 2,
+      "endianness": "little",
+      "request_type_byte": 16,
+      "classification": "observe",
+      "gate": "caller-armed; destination handle required; no automatic polling; review-only",
+      "send_authorized": false,
+      "text": null,
+      "profile": "common"
+    },
+    {
+      "index": 24,
+      "unit": 28,
+      "property": 2,
+      "selector": 2,
+      "type": "uint16",
+      "width": 2,
+      "endianness": "little",
+      "request_type_byte": 16,
+      "classification": "observe",
+      "gate": "caller-armed; destination handle required; no automatic polling; review-only",
+      "send_authorized": false,
+      "text": null,
+      "profile": "common"
+    },
+    {
+      "index": 25,
+      "unit": 28,
+      "property": 3,
+      "selector": 2,
+      "type": "uint16",
+      "width": 2,
+      "endianness": "little",
+      "request_type_byte": 16,
+      "classification": "observe",
+      "gate": "caller-armed; destination handle required; no automatic polling; review-only",
+      "send_authorized": false,
+      "text": null,
+      "profile": "common"
+    },
+    {
+      "index": 26,
+      "unit": 32,
+      "property": 7,
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "endianness": "not-applicable",
+      "request_type_byte": 16,
+      "classification": "observe",
+      "gate": "caller-armed; destination handle required; no automatic polling; review-only",
+      "send_authorized": false,
+      "text": null,
+      "profile": "common"
+    },
+    {
+      "index": 27,
+      "unit": 30,
+      "property": 9,
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "endianness": "not-applicable",
+      "request_type_byte": 16,
+      "classification": "observe",
+      "gate": "caller-armed; destination handle required; no automatic polling; review-only",
+      "send_authorized": false,
+      "text": null,
+      "profile": "common"
+    },
+    {
+      "index": 28,
+      "unit": 30,
+      "property": 11,
+      "selector": 2,
+      "type": "uint16",
+      "width": 2,
+      "endianness": "little",
+      "request_type_byte": 16,
+      "classification": "observe",
+      "gate": "caller-armed; destination handle required; no automatic polling; review-only",
+      "send_authorized": false,
+      "text": null,
+      "profile": "common"
+    },
+    {
+      "index": 29,
+      "unit": 30,
+      "property": 12,
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "endianness": "not-applicable",
+      "request_type_byte": 16,
+      "classification": "observe",
+      "gate": "caller-armed; destination handle required; no automatic polling; review-only",
+      "send_authorized": false,
+      "text": null,
+      "profile": "common"
+    },
+    {
+      "index": 30,
+      "unit": 30,
+      "property": 13,
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "endianness": "not-applicable",
+      "request_type_byte": 16,
+      "classification": "observe",
+      "gate": "caller-armed; destination handle required; no automatic polling; review-only",
+      "send_authorized": false,
+      "text": null,
+      "profile": "common"
+    },
+    {
+      "index": 31,
+      "unit": 30,
+      "property": 32,
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "endianness": "not-applicable",
+      "request_type_byte": 16,
+      "classification": "observe",
+      "gate": "caller-armed; destination handle required; no automatic polling; review-only",
+      "send_authorized": false,
+      "text": null,
+      "profile": "common"
+    },
+    {
+      "index": 32,
+      "unit": 32,
+      "property": 6,
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "endianness": "not-applicable",
+      "request_type_byte": 16,
+      "classification": "observe",
+      "gate": "caller-armed; destination handle required; no automatic polling; review-only",
+      "send_authorized": false,
+      "text": null,
+      "profile": "common"
+    },
+    {
+      "index": 33,
+      "unit": 32,
+      "property": 13,
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "endianness": "not-applicable",
+      "request_type_byte": 16,
+      "classification": "observe",
+      "gate": "caller-armed; destination handle required; no automatic polling; review-only",
+      "send_authorized": false,
+      "text": null,
+      "profile": "common"
+    },
+    {
+      "index": 34,
+      "unit": 30,
+      "property": 18,
+      "selector": 6,
+      "type": "int16",
+      "width": 2,
+      "endianness": "little",
+      "request_type_byte": 16,
+      "classification": "observe",
+      "gate": "caller-armed; destination handle required; no automatic polling; review-only",
+      "send_authorized": false,
+      "text": null,
+      "profile": "common"
+    },
+    {
+      "index": 35,
+      "unit": 30,
+      "property": 8,
+      "selector": 2,
+      "type": "uint16",
+      "width": 2,
+      "endianness": "little",
+      "request_type_byte": 16,
+      "classification": "observe",
+      "gate": "caller-armed; destination handle required; no automatic polling; review-only",
+      "send_authorized": false,
+      "text": null,
+      "profile": "common"
+    },
+    {
+      "index": 36,
+      "unit": 29,
+      "property": 8,
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "endianness": "not-applicable",
+      "request_type_byte": 16,
+      "classification": "observe",
+      "gate": "caller-armed; destination handle required; no automatic polling; review-only",
+      "send_authorized": false,
+      "text": null,
+      "profile": "common"
+    },
+    {
+      "index": 37,
+      "unit": 29,
+      "property": 5,
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "endianness": "not-applicable",
+      "request_type_byte": 16,
+      "classification": "observe",
+      "gate": "caller-armed; destination handle required; no automatic polling; review-only",
+      "send_authorized": false,
+      "text": null,
+      "profile": "common"
+    },
+    {
+      "index": 38,
+      "unit": 29,
+      "property": 4,
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "endianness": "not-applicable",
+      "request_type_byte": 16,
+      "classification": "observe",
+      "gate": "caller-armed; destination handle required; no automatic polling; review-only",
+      "send_authorized": false,
+      "text": null,
+      "profile": "common"
+    },
+    {
+      "index": 39,
+      "unit": 29,
+      "property": 6,
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "endianness": "not-applicable",
+      "request_type_byte": 16,
+      "classification": "observe",
+      "gate": "caller-armed; destination handle required; no automatic polling; review-only",
+      "send_authorized": false,
+      "text": null,
+      "profile": "common"
+    },
+    {
+      "index": 40,
+      "unit": 29,
+      "property": 7,
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "endianness": "not-applicable",
+      "request_type_byte": 16,
+      "classification": "observe",
+      "gate": "caller-armed; destination handle required; no automatic polling; review-only",
+      "send_authorized": false,
+      "text": null,
+      "profile": "common"
+    },
+    {
+      "index": 41,
+      "unit": 29,
+      "property": 14,
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "endianness": "not-applicable",
+      "request_type_byte": 16,
+      "classification": "observe",
+      "gate": "caller-armed; destination handle required; no automatic polling; review-only",
+      "send_authorized": false,
+      "text": null,
+      "profile": "common"
+    },
+    {
+      "index": 42,
+      "unit": 32,
+      "property": 8,
+      "selector": 0,
+      "type": "bool",
+      "width": 1,
+      "endianness": "not-applicable",
+      "request_type_byte": 16,
+      "classification": "observe+client-write",
+      "gate": "caller-armed; destination handle required; no automatic polling; review-only; explicit client-write path is review-only",
+      "send_authorized": false,
+      "text": null,
+      "profile": "common"
+    },
+    {
+      "index": 43,
+      "unit": 32,
+      "property": 6,
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "endianness": "not-applicable",
+      "request_type_byte": 16,
+      "classification": "observe",
+      "gate": "caller-armed; destination handle required; no automatic polling; review-only",
+      "send_authorized": false,
+      "text": null,
+      "profile": "common"
+    },
+    {
+      "index": 44,
+      "unit": 32,
+      "property": 11,
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "endianness": "not-applicable",
+      "request_type_byte": 16,
+      "classification": "observe",
+      "gate": "caller-armed; destination handle required; no automatic polling; review-only",
+      "send_authorized": false,
+      "text": null,
+      "profile": "common"
+    },
+    {
+      "index": 45,
+      "unit": 30,
+      "property": 14,
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "endianness": "not-applicable",
+      "request_type_byte": 16,
+      "classification": "observe",
+      "gate": "caller-armed; destination handle required; no automatic polling; review-only",
+      "send_authorized": false,
+      "text": null,
+      "profile": "common"
+    },
+    {
+      "index": 46,
+      "unit": 32,
+      "property": 10,
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "endianness": "not-applicable",
+      "request_type_byte": 16,
+      "classification": "observe",
+      "gate": "caller-armed; destination handle required; no automatic polling; review-only",
+      "send_authorized": false,
+      "text": null,
+      "profile": "common"
+    },
+    {
+      "index": 47,
+      "unit": 26,
+      "property": 5,
+      "selector": 0,
+      "type": "bool",
+      "width": 1,
+      "endianness": "not-applicable",
+      "request_type_byte": 16,
+      "classification": "observe+client-write",
+      "gate": "caller-armed; destination handle required; no automatic polling; review-only; explicit client-write path is review-only",
+      "send_authorized": false,
+      "text": null,
+      "profile": "common"
+    },
+    {
+      "index": 48,
+      "unit": 32,
+      "property": 3,
+      "selector": 9,
+      "type": "text",
+      "width": null,
+      "endianness": "not-applicable",
+      "request_type_byte": 16,
+      "classification": "observe",
+      "gate": "caller-armed; destination handle required; no automatic polling; review-only",
+      "send_authorized": false,
+      "text": {
+        "oem_peer_capacity": null,
+        "capacity_source": "caller-local",
+        "nul_terminated": true,
+        "nul_in_capacity": "unverified",
+        "read_decode": {
+          "mode": "caller-local",
+          "max_bytes": null
+        },
+        "multi_get": false,
+        "local_encoded_capacity_incl_nul": null
+      },
+      "profile": "common"
+    },
+    {
+      "index": 49,
+      "unit": 26,
+      "property": 3,
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "endianness": "not-applicable",
+      "request_type_byte": 16,
+      "classification": "observe",
+      "gate": "caller-armed; destination handle required; no automatic polling; review-only",
+      "send_authorized": false,
+      "text": null,
+      "profile": "common"
+    },
+    {
+      "index": 50,
+      "unit": 26,
+      "property": 4,
+      "selector": 9,
+      "type": "text",
+      "width": null,
+      "endianness": "not-applicable",
+      "request_type_byte": 16,
+      "classification": "observe+client-write",
+      "gate": "caller-armed; destination handle required; no automatic polling; review-only; explicit client-write path is review-only",
+      "send_authorized": false,
+      "text": {
+        "oem_peer_capacity": null,
+        "capacity_source": "local-server-capacity",
+        "nul_terminated": true,
+        "nul_in_capacity": "unverified",
+        "read_decode": {
+          "mode": "local-server-capacity",
+          "max_bytes": 32
+        },
+        "multi_get": false,
+        "local_encoded_capacity_incl_nul": 32
+      },
+      "profile": "common"
+    },
+    {
+      "index": 51,
+      "unit": 30,
+      "property": 15,
+      "selector": 0,
+      "type": "bool",
+      "width": 1,
+      "endianness": "not-applicable",
+      "request_type_byte": 16,
+      "classification": "observe+client-write",
+      "gate": "caller-armed; destination handle required; no automatic polling; review-only; explicit client-write path is review-only",
+      "send_authorized": false,
+      "text": null,
+      "profile": "common"
+    },
+    {
+      "index": 52,
+      "unit": 30,
+      "property": 17,
+      "selector": 2,
+      "type": "uint16",
+      "width": 2,
+      "endianness": "little",
+      "request_type_byte": 16,
+      "classification": "observe+client-write",
+      "gate": "caller-armed; destination handle required; no automatic polling; review-only; explicit client-write path is review-only",
+      "send_authorized": false,
+      "text": null,
+      "profile": "common"
+    },
+    {
+      "index": 53,
+      "unit": 30,
+      "property": 10,
+      "selector": 6,
+      "type": "int16",
+      "width": 2,
+      "endianness": "little",
+      "request_type_byte": 16,
+      "classification": "observe",
+      "gate": "caller-armed; destination handle required; no automatic polling; review-only",
+      "send_authorized": false,
+      "text": null,
+      "profile": "common"
+    },
+    {
+      "index": 54,
+      "unit": 27,
+      "property": 2,
+      "selector": 0,
+      "type": "bool",
+      "width": 1,
+      "endianness": "not-applicable",
+      "request_type_byte": 16,
+      "classification": "observe",
+      "gate": "caller-armed; destination handle required; no automatic polling; review-only",
+      "send_authorized": false,
+      "text": null,
+      "profile": "common"
+    },
+    {
+      "index": 55,
+      "unit": 27,
+      "property": 3,
+      "selector": 0,
+      "type": "bool",
+      "width": 1,
+      "endianness": "not-applicable",
+      "request_type_byte": 16,
+      "classification": "observe",
+      "gate": "caller-armed; destination handle required; no automatic polling; review-only",
+      "send_authorized": false,
+      "text": null,
+      "profile": "common"
+    },
+    {
+      "index": 56,
+      "unit": 27,
+      "property": 4,
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "endianness": "not-applicable",
+      "request_type_byte": 16,
+      "classification": "observe",
+      "gate": "caller-armed; destination handle required; no automatic polling; review-only",
+      "send_authorized": false,
+      "text": null,
+      "profile": "common"
+    },
+    {
+      "index": 57,
+      "unit": 27,
+      "property": 5,
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "endianness": "not-applicable",
+      "request_type_byte": 16,
+      "classification": "observe",
+      "gate": "caller-armed; destination handle required; no automatic polling; review-only",
+      "send_authorized": false,
+      "text": null,
+      "profile": "common"
+    },
+    {
+      "index": 58,
+      "unit": 23,
+      "property": 2,
+      "selector": 0,
+      "type": "bool",
+      "width": 1,
+      "endianness": "not-applicable",
+      "request_type_byte": 16,
+      "classification": "observe",
+      "gate": "caller-armed; destination handle required; no automatic polling; review-only",
+      "send_authorized": false,
+      "text": null,
+      "profile": "common"
+    },
+    {
+      "index": 59,
+      "unit": 25,
+      "property": 2,
+      "selector": 0,
+      "type": "bool",
+      "width": 1,
+      "endianness": "not-applicable",
+      "request_type_byte": 16,
+      "classification": "observe",
+      "gate": "caller-armed; destination handle required; no automatic polling; review-only",
+      "send_authorized": false,
+      "text": null,
+      "profile": "common"
+    },
+    {
+      "index": 60,
+      "unit": 25,
+      "property": 3,
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "endianness": "not-applicable",
+      "request_type_byte": 16,
+      "classification": "observe",
+      "gate": "caller-armed; destination handle required; no automatic polling; review-only",
+      "send_authorized": false,
+      "text": null,
+      "profile": "common"
+    },
+    {
+      "index": 61,
+      "unit": 25,
+      "property": 4,
+      "selector": 2,
+      "type": "uint16",
+      "width": 2,
+      "endianness": "little",
+      "request_type_byte": 16,
+      "classification": "observe",
+      "gate": "caller-armed; destination handle required; no automatic polling; review-only",
+      "send_authorized": false,
+      "text": null,
+      "profile": "common"
+    },
+    {
+      "index": 62,
+      "unit": 25,
+      "property": 5,
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "endianness": "not-applicable",
+      "request_type_byte": 16,
+      "classification": "observe",
+      "gate": "caller-armed; destination handle required; no automatic polling; review-only",
+      "send_authorized": false,
+      "text": null,
+      "profile": "common"
+    },
+    {
+      "index": 63,
+      "unit": 37,
+      "property": 1,
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "endianness": "not-applicable",
+      "request_type_byte": 16,
+      "classification": "observe",
+      "gate": "caller-armed; destination handle required; no automatic polling; review-only",
+      "send_authorized": false,
+      "text": null,
+      "profile": "common"
+    },
+    {
+      "index": 64,
+      "unit": 37,
+      "property": 2,
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "endianness": "not-applicable",
+      "request_type_byte": 16,
+      "classification": "observe",
+      "gate": "caller-armed; destination handle required; no automatic polling; review-only",
+      "send_authorized": false,
+      "text": null,
+      "profile": "common"
+    },
+    {
+      "index": 65,
+      "unit": 37,
+      "property": 3,
+      "selector": 0,
+      "type": "bool",
+      "width": 1,
+      "endianness": "not-applicable",
+      "request_type_byte": 16,
+      "classification": "observe",
+      "gate": "caller-armed; destination handle required; no automatic polling; review-only",
+      "send_authorized": false,
+      "text": null,
+      "profile": "common"
+    },
+    {
+      "index": 66,
+      "unit": 37,
+      "property": 2,
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "endianness": "not-applicable",
+      "request_type_byte": 16,
+      "classification": "observe",
+      "gate": "caller-armed; destination handle required; no automatic polling; review-only",
+      "send_authorized": false,
+      "text": null,
+      "profile": "common"
+    },
+    {
+      "index": 67,
+      "unit": 37,
+      "property": 3,
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "endianness": "not-applicable",
+      "request_type_byte": 16,
+      "classification": "observe",
+      "gate": "caller-armed; destination handle required; no automatic polling; review-only",
+      "send_authorized": false,
+      "text": null,
+      "profile": "common"
+    },
+    {
+      "index": 68,
+      "unit": 37,
+      "property": 4,
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "endianness": "not-applicable",
+      "request_type_byte": 16,
+      "classification": "observe",
+      "gate": "caller-armed; destination handle required; no automatic polling; review-only",
+      "send_authorized": false,
+      "text": null,
+      "profile": "common"
+    },
+    {
+      "index": 69,
+      "unit": 37,
+      "property": 5,
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "endianness": "not-applicable",
+      "request_type_byte": 16,
+      "classification": "observe",
+      "gate": "caller-armed; destination handle required; no automatic polling; review-only",
+      "send_authorized": false,
+      "text": null,
+      "profile": "common"
+    },
+    {
+      "index": 70,
+      "unit": 37,
+      "property": 6,
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "endianness": "not-applicable",
+      "request_type_byte": 16,
+      "classification": "observe",
+      "gate": "caller-armed; destination handle required; no automatic polling; review-only",
+      "send_authorized": false,
+      "text": null,
+      "profile": "common"
+    },
+    {
+      "index": 71,
+      "unit": 37,
+      "property": 7,
+      "selector": 2,
+      "type": "uint16",
+      "width": 2,
+      "endianness": "little",
+      "request_type_byte": 16,
+      "classification": "observe",
+      "gate": "caller-armed; destination handle required; no automatic polling; review-only",
+      "send_authorized": false,
+      "text": null,
+      "profile": "common"
+    },
+    {
+      "index": 72,
+      "unit": 37,
+      "property": 8,
+      "selector": 0,
+      "type": "bool",
+      "width": 1,
+      "endianness": "not-applicable",
+      "request_type_byte": 16,
+      "classification": "observe+client-write",
+      "gate": "caller-armed; destination handle required; no automatic polling; review-only; explicit client-write path is review-only",
+      "send_authorized": false,
+      "text": null,
+      "profile": "common"
+    },
+    {
+      "index": 73,
+      "unit": 39,
+      "property": 3,
+      "selector": 6,
+      "type": "int16",
+      "width": 2,
+      "endianness": "little",
+      "request_type_byte": 16,
+      "classification": "observe",
+      "gate": "caller-armed; destination handle required; no automatic polling; review-only",
+      "send_authorized": false,
+      "text": null,
+      "profile": "common"
+    },
+    {
+      "index": 74,
+      "unit": 39,
+      "property": 4,
+      "selector": 2,
+      "type": "uint16",
+      "width": 2,
+      "endianness": "little",
+      "request_type_byte": 16,
+      "classification": "observe",
+      "gate": "caller-armed; destination handle required; no automatic polling; review-only",
+      "send_authorized": false,
+      "text": null,
+      "profile": "common"
+    },
+    {
+      "index": 75,
+      "unit": 39,
+      "property": 5,
+      "selector": 6,
+      "type": "int16",
+      "width": 2,
+      "endianness": "little",
+      "request_type_byte": 16,
+      "classification": "observe",
+      "gate": "caller-armed; destination handle required; no automatic polling; review-only",
+      "send_authorized": false,
+      "text": null,
+      "profile": "common"
+    },
+    {
+      "index": 76,
+      "unit": 30,
+      "property": 33,
+      "selector": 6,
+      "type": "int16",
+      "width": 2,
+      "endianness": "little",
+      "request_type_byte": 16,
+      "classification": "observe",
+      "gate": "caller-armed; destination handle required; no automatic polling; review-only",
+      "send_authorized": false,
+      "text": null,
+      "profile": "common"
+    },
+    {
+      "index": 77,
+      "unit": 22,
+      "property": 2,
+      "selector": 2,
+      "type": "uint16",
+      "width": 2,
+      "endianness": "little",
+      "request_type_byte": 16,
+      "classification": "observe",
+      "gate": "caller-armed; destination handle required; no automatic polling; review-only",
+      "send_authorized": false,
+      "text": null,
+      "profile": "common"
+    },
+    {
+      "index": 78,
+      "unit": 22,
+      "property": 3,
+      "selector": 9,
+      "type": "text",
+      "width": null,
+      "endianness": "not-applicable",
+      "request_type_byte": 16,
+      "classification": "observe",
+      "gate": "caller-armed; destination handle required; no automatic polling; review-only",
+      "send_authorized": false,
+      "text": {
+        "oem_peer_capacity": null,
+        "capacity_source": "caller-local",
+        "nul_terminated": true,
+        "nul_in_capacity": "unverified",
+        "read_decode": {
+          "mode": "caller-local",
+          "max_bytes": null
+        },
+        "multi_get": false,
+        "local_encoded_capacity_incl_nul": null
+      },
+      "profile": "common"
+    },
+    {
+      "index": 79,
+      "unit": 42,
+      "property": 2,
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "endianness": "not-applicable",
+      "request_type_byte": 16,
+      "classification": "observe",
+      "gate": "caller-armed; destination handle required; no automatic polling; review-only",
+      "send_authorized": false,
+      "text": null,
+      "profile": "common"
+    },
+    {
+      "index": 80,
+      "unit": 42,
+      "property": 3,
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "endianness": "not-applicable",
+      "request_type_byte": 16,
+      "classification": "observe",
+      "gate": "caller-armed; destination handle required; no automatic polling; review-only",
+      "send_authorized": false,
+      "text": null,
+      "profile": "common"
+    },
+    {
+      "index": 81,
+      "unit": 42,
+      "property": 4,
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "endianness": "not-applicable",
+      "request_type_byte": 16,
+      "classification": "observe",
+      "gate": "caller-armed; destination handle required; no automatic polling; review-only",
+      "send_authorized": false,
+      "text": null,
+      "profile": "common"
+    },
+    {
+      "index": 82,
+      "unit": 42,
+      "property": 5,
+      "selector": 2,
+      "type": "uint16",
+      "width": 2,
+      "endianness": "little",
+      "request_type_byte": 16,
+      "classification": "observe",
+      "gate": "caller-armed; destination handle required; no automatic polling; review-only",
+      "send_authorized": false,
+      "text": null,
+      "profile": "common"
+    },
+    {
+      "index": 83,
+      "unit": 42,
+      "property": 6,
+      "selector": 2,
+      "type": "uint16",
+      "width": 2,
+      "endianness": "little",
+      "request_type_byte": 16,
+      "classification": "observe",
+      "gate": "caller-armed; destination handle required; no automatic polling; review-only",
+      "send_authorized": false,
+      "text": null,
+      "profile": "common"
+    },
+    {
+      "index": 84,
+      "unit": 42,
+      "property": 8,
+      "selector": 2,
+      "type": "uint16",
+      "width": 2,
+      "endianness": "little",
+      "request_type_byte": 16,
+      "classification": "observe",
+      "gate": "caller-armed; destination handle required; no automatic polling; review-only",
+      "send_authorized": false,
+      "text": null,
+      "profile": "common"
+    },
+    {
+      "index": 85,
+      "unit": 42,
+      "property": 7,
+      "selector": 2,
+      "type": "uint16",
+      "width": 2,
+      "endianness": "little",
+      "request_type_byte": 16,
+      "classification": "observe",
+      "gate": "caller-armed; destination handle required; no automatic polling; review-only",
+      "send_authorized": false,
+      "text": null,
+      "profile": "common"
+    },
+    {
+      "index": 86,
+      "unit": 42,
+      "property": 9,
+      "selector": 6,
+      "type": "int16",
+      "width": 2,
+      "endianness": "little",
+      "request_type_byte": 16,
+      "classification": "observe",
+      "gate": "caller-armed; destination handle required; no automatic polling; review-only",
+      "send_authorized": false,
+      "text": null,
+      "profile": "common"
+    },
+    {
+      "index": 87,
+      "unit": 42,
+      "property": 10,
+      "selector": 6,
+      "type": "int16",
+      "width": 2,
+      "endianness": "little",
+      "request_type_byte": 16,
+      "classification": "observe",
+      "gate": "caller-armed; destination handle required; no automatic polling; review-only",
+      "send_authorized": false,
+      "text": null,
+      "profile": "common"
+    },
+    {
+      "index": 88,
+      "unit": 42,
+      "property": 11,
+      "selector": 6,
+      "type": "int16",
+      "width": 2,
+      "endianness": "little",
+      "request_type_byte": 16,
+      "classification": "observe",
+      "gate": "caller-armed; destination handle required; no automatic polling; review-only",
+      "send_authorized": false,
+      "text": null,
+      "profile": "common"
+    },
+    {
+      "index": 89,
+      "unit": 42,
+      "property": 12,
+      "selector": 6,
+      "type": "int16",
+      "width": 2,
+      "endianness": "little",
+      "request_type_byte": 16,
+      "classification": "observe",
+      "gate": "caller-armed; destination handle required; no automatic polling; review-only",
+      "send_authorized": false,
+      "text": null,
+      "profile": "common"
+    },
+    {
+      "index": 90,
+      "unit": 42,
+      "property": 13,
+      "selector": 6,
+      "type": "int16",
+      "width": 2,
+      "endianness": "little",
+      "request_type_byte": 16,
+      "classification": "observe",
+      "gate": "caller-armed; destination handle required; no automatic polling; review-only",
+      "send_authorized": false,
+      "text": null,
+      "profile": "common"
+    },
+    {
+      "index": 91,
+      "unit": 42,
+      "property": 14,
+      "selector": 6,
+      "type": "int16",
+      "width": 2,
+      "endianness": "little",
+      "request_type_byte": 16,
+      "classification": "observe",
+      "gate": "caller-armed; destination handle required; no automatic polling; review-only",
+      "send_authorized": false,
+      "text": null,
+      "profile": "common"
+    },
+    {
+      "index": 92,
+      "unit": 42,
+      "property": 15,
+      "selector": 6,
+      "type": "int16",
+      "width": 2,
+      "endianness": "little",
+      "request_type_byte": 16,
+      "classification": "observe",
+      "gate": "caller-armed; destination handle required; no automatic polling; review-only",
+      "send_authorized": false,
+      "text": null,
+      "profile": "common"
+    },
+    {
+      "index": 93,
+      "unit": 42,
+      "property": 16,
+      "selector": 6,
+      "type": "int16",
+      "width": 2,
+      "endianness": "little",
+      "request_type_byte": 16,
+      "classification": "observe",
+      "gate": "caller-armed; destination handle required; no automatic polling; review-only",
+      "send_authorized": false,
+      "text": null,
+      "profile": "common"
+    },
+    {
+      "index": 94,
+      "unit": 42,
+      "property": 17,
+      "selector": 6,
+      "type": "int16",
+      "width": 2,
+      "endianness": "little",
+      "request_type_byte": 16,
+      "classification": "observe",
+      "gate": "caller-armed; destination handle required; no automatic polling; review-only",
+      "send_authorized": false,
+      "text": null,
+      "profile": "common"
+    },
+    {
+      "index": 95,
+      "unit": 42,
+      "property": 18,
+      "selector": 6,
+      "type": "int16",
+      "width": 2,
+      "endianness": "little",
+      "request_type_byte": 16,
+      "classification": "observe",
+      "gate": "caller-armed; destination handle required; no automatic polling; review-only",
+      "send_authorized": false,
+      "text": null,
+      "profile": "common"
+    }
+  ],
+  "read_constructors": [
+    {
+      "key": "client:unit29-getcount",
+      "unit": 41,
+      "opcode": 128,
+      "family": "action",
+      "request_fields": [],
+      "reply_kind": "typed",
+      "classification": "diagnostic/service read",
+      "safety": "unresolved",
+      "gate": "caller-armed; no automatic polling; review-only",
+      "send_authorized": false,
+      "local_reply_text_max_bytes": null
+    },
+    {
+      "key": "client:unit29-getentry",
+      "unit": 41,
+      "opcode": 129,
+      "family": "action",
+      "request_fields": [
+        {
+          "name": "index",
+          "type": "uint16",
+          "width": 2
+        }
+      ],
+      "reply_kind": "typed",
+      "classification": "diagnostic/service read",
+      "safety": "unresolved",
+      "gate": "caller-armed; no automatic polling; review-only",
+      "send_authorized": false,
+      "local_reply_text_max_bytes": 16
+    },
+    {
+      "key": "client:unit03-sync-getactiveerrors",
+      "unit": 3,
+      "opcode": 128,
+      "family": "action",
+      "request_fields": [],
+      "reply_kind": "bitmap",
+      "classification": "diagnostic read",
+      "safety": "unresolved",
+      "gate": "caller-armed; no automatic polling; review-only",
+      "send_authorized": false,
+      "local_reply_text_max_bytes": null
+    },
+    {
+      "key": "client:unit15-getscheduleentry",
+      "unit": 21,
+      "opcode": 128,
+      "family": "constructor_request",
+      "request_fields": [
+        {
+          "name": "subunit",
+          "type": "uint8",
+          "width": 1,
+          "domain": {
+            "min": 1,
+            "max": 10
+          }
+        },
+        {
+          "name": "index",
+          "type": "uint8",
+          "width": 1,
+          "domain": {
+            "min": 0,
+            "max": 9
+          }
+        }
+      ],
+      "reply_kind": "typed",
+      "classification": "config read",
+      "safety": "unresolved",
+      "gate": "caller-armed; no automatic polling; review-only",
+      "send_authorized": false,
+      "local_reply_text_max_bytes": null
+    },
+    {
+      "key": "client:unit15-gettimerentry",
+      "unit": 21,
+      "opcode": 131,
+      "family": "constructor_request",
+      "request_fields": [
+        {
+          "name": "subunit",
+          "type": "uint8",
+          "width": 1,
+          "domain": {
+            "min": 1,
+            "max": 10
+          }
+        },
+        {
+          "name": "index",
+          "type": "uint8",
+          "width": 1,
+          "domain": {
+            "kind": "per-subunit-timer-index",
+            "field_base": "caller",
+            "caller_to_wire": "wire = caller + 1",
+            "special": 255,
+            "special_semantics": "wire-index-pass-through",
+            "by_subunit": [
+              {
+                "subunit": 1,
+                "caller_min": 0,
+                "caller_max": 10,
+                "wire_min": 1,
+                "wire_max": 11
+              },
+              {
+                "subunit": 2,
+                "caller_min": 0,
+                "caller_max": 0,
+                "wire_min": 1,
+                "wire_max": 1
+              },
+              {
+                "subunit": 3,
+                "caller_min": 0,
+                "caller_max": 0,
+                "wire_min": 1,
+                "wire_max": 1
+              },
+              {
+                "subunit": 4,
+                "caller_min": 0,
+                "caller_max": 0,
+                "wire_min": 1,
+                "wire_max": 1
+              },
+              {
+                "subunit": 5,
+                "caller_min": 0,
+                "caller_max": 0,
+                "wire_min": 1,
+                "wire_max": 1
+              },
+              {
+                "subunit": 6,
+                "caller_min": 0,
+                "caller_max": 0,
+                "wire_min": 1,
+                "wire_max": 1
+              },
+              {
+                "subunit": 7,
+                "caller_min": 0,
+                "caller_max": 0,
+                "wire_min": 1,
+                "wire_max": 1
+              },
+              {
+                "subunit": 8,
+                "caller_min": 0,
+                "caller_max": 0,
+                "wire_min": 1,
+                "wire_max": 1
+              },
+              {
+                "subunit": 9,
+                "caller_min": 0,
+                "caller_max": 1,
+                "wire_min": 1,
+                "wire_max": 2
+              },
+              {
+                "subunit": 10,
+                "caller_min": 0,
+                "caller_max": 0,
+                "wire_min": 1,
+                "wire_max": 1
+              }
+            ]
+          }
+        }
+      ],
+      "reply_kind": "typed",
+      "classification": "config read",
+      "safety": "unresolved",
+      "gate": "caller-armed; no automatic polling; review-only",
+      "send_authorized": false,
+      "local_reply_text_max_bytes": null
+    },
+    {
+      "key": "client:unit2c-op7e",
+      "unit": 44,
+      "opcode": 126,
+      "family": "action",
+      "request_fields": [],
+      "reply_kind": "typed",
+      "classification": "service text/list read",
+      "safety": "unresolved",
+      "gate": "caller-armed; no automatic polling; review-only",
+      "send_authorized": false,
+      "local_reply_text_max_bytes": null
+    },
+    {
+      "key": "client:unit2c-op7f",
+      "unit": 44,
+      "opcode": 127,
+      "family": "action",
+      "request_fields": [
+        {
+          "name": "index",
+          "type": "uint8",
+          "width": 1
+        }
+      ],
+      "reply_kind": "text",
+      "classification": "service text read",
+      "safety": "unresolved",
+      "gate": "caller-armed; no automatic polling; review-only",
+      "send_authorized": false,
+      "local_reply_text_max_bytes": 64
+    },
+    {
+      "key": "client:unit2c-op80",
+      "unit": 44,
+      "opcode": 128,
+      "family": "action",
+      "request_fields": [
+        {
+          "name": "text",
+          "type": "text",
+          "max_length": 64,
+          "terminator": "nul"
+        }
+      ],
+      "reply_kind": "typed",
+      "classification": "service text read",
+      "safety": "unresolved",
+      "gate": "caller-armed; no automatic polling; review-only",
+      "send_authorized": false,
+      "local_reply_text_max_bytes": null
+    },
+    {
+      "key": "client:unit2c-op81",
+      "unit": 44,
+      "opcode": 129,
+      "family": "action",
+      "request_fields": [
+        {
+          "name": "text",
+          "type": "text",
+          "max_length": 64,
+          "terminator": "nul"
+        },
+        {
+          "name": "index",
+          "type": "uint8",
+          "width": 1
+        }
+      ],
+      "reply_kind": "text",
+      "classification": "service text read",
+      "safety": "unresolved",
+      "gate": "caller-armed; no automatic polling; review-only",
+      "send_authorized": false,
+      "local_reply_text_max_bytes": 64
+    },
+    {
+      "key": "client:u18-getpowersensor",
+      "unit": 24,
+      "opcode": 128,
+      "family": "action",
+      "request_fields": [],
+      "reply_kind": "none",
+      "classification": "service read",
+      "safety": "unresolved",
+      "gate": "caller-armed; no automatic polling; review-only",
+      "send_authorized": false,
+      "local_reply_text_max_bytes": null
+    },
+    {
+      "key": "client:u1c-getfilter83",
+      "unit": 28,
+      "opcode": 131,
+      "family": "action",
+      "request_fields": [],
+      "reply_kind": "none",
+      "classification": "service read",
+      "safety": "unresolved",
+      "gate": "caller-armed; no automatic polling; review-only",
+      "send_authorized": false,
+      "local_reply_text_max_bytes": null
+    },
+    {
+      "key": "client:u24-getperipherals",
+      "unit": 36,
+      "opcode": 128,
+      "family": "action",
+      "request_fields": [],
+      "reply_kind": "none",
+      "classification": "service read",
+      "safety": "unresolved",
+      "gate": "caller-armed; no automatic polling; review-only",
+      "send_authorized": false,
+      "local_reply_text_max_bytes": null
+    },
+    {
+      "key": "client:u1b-getrf80",
+      "unit": 27,
+      "opcode": 128,
+      "family": "action",
+      "request_fields": [],
+      "reply_kind": "none",
+      "classification": "service read (RF communication)",
+      "safety": "unresolved",
+      "gate": "caller-armed; no automatic polling; review-only",
+      "send_authorized": false,
+      "local_reply_text_max_bytes": null
+    },
+    {
+      "key": "client:u1b-getrf81",
+      "unit": 27,
+      "opcode": 129,
+      "family": "action",
+      "request_fields": [],
+      "reply_kind": "none",
+      "classification": "service read (RF communication)",
+      "safety": "unresolved",
+      "gate": "caller-armed; no automatic polling; review-only",
+      "send_authorized": false,
+      "local_reply_text_max_bytes": null
+    },
+    {
+      "key": "client:u1c-getfilter80",
+      "unit": 28,
+      "opcode": 128,
+      "family": "action",
+      "request_fields": [],
+      "reply_kind": "none",
+      "classification": "service read (FILTER)",
+      "safety": "unresolved",
+      "gate": "caller-armed; no automatic polling; review-only",
+      "send_authorized": false,
+      "local_reply_text_max_bytes": null
+    },
+    {
+      "key": "client:u1c-getfilter81",
+      "unit": 28,
+      "opcode": 129,
+      "family": "action",
+      "request_fields": [],
+      "reply_kind": "none",
+      "classification": "service read (FILTER)",
+      "safety": "unresolved",
+      "gate": "caller-armed; no automatic polling; review-only",
+      "send_authorized": false,
+      "local_reply_text_max_bytes": null
+    },
+    {
+      "key": "client:u2a-get81",
+      "unit": 42,
+      "opcode": 129,
+      "family": "action",
+      "request_fields": [],
+      "reply_kind": "none",
+      "classification": "service read (unknown unit)",
+      "safety": "unresolved",
+      "gate": "caller-armed; no automatic polling; review-only",
+      "send_authorized": false,
+      "local_reply_text_max_bytes": null
+    },
+    {
+      "key": "client:u29-get1",
+      "unit": 41,
+      "opcode": null,
+      "family": "property_get",
+      "request_fields": [],
+      "reply_kind": "typed",
+      "classification": "diagnostic presence read",
+      "safety": "unresolved",
+      "gate": "caller-armed; no automatic polling; review-only",
+      "send_authorized": false,
+      "local_reply_text_max_bytes": null
+    },
+    {
+      "key": "client:u01-get14",
+      "unit": 1,
+      "opcode": null,
+      "family": "property_get",
+      "request_fields": [],
+      "reply_kind": "text",
+      "classification": "NODE info read (unit-name text)",
+      "safety": "unresolved",
+      "gate": "caller-armed; no automatic polling; review-only",
+      "send_authorized": false,
+      "local_reply_text_max_bytes": 32
+    },
+    {
+      "key": "client:u2b-get9",
+      "unit": 43,
+      "opcode": null,
+      "family": "property_get",
+      "request_fields": [
+        {
+          "name": "subunit",
+          "type": "uint8",
+          "width": 1,
+          "domain": {
+            "min": 1,
+            "max": 8
+          }
+        }
+      ],
+      "reply_kind": "typed",
+      "classification": "info read (unknown unit)",
+      "safety": "unresolved",
+      "gate": "caller-armed; no automatic polling; review-only",
+      "send_authorized": false,
+      "local_reply_text_max_bytes": null
+    },
+    {
+      "key": "client:unit03-getactiveerrors-direct",
+      "unit": 3,
+      "opcode": 128,
+      "family": "action",
+      "request_fields": [],
+      "reply_kind": "bitmap",
+      "classification": "diagnostic client read that transmits",
+      "safety": "review-only",
+      "gate": "caller-armed; no automatic polling; review-only",
+      "send_authorized": false,
+      "local_reply_text_max_bytes": null
+    }
+  ]
+}
