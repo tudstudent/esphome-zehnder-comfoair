@@ -69,6 +69,36 @@ rules. Payload length never determines a type.
   there is no real typed-value outbound caller in this cut. This foundation grants
   no write permission or bus traffic.
 
+The shared persistent-source store consumes this representation contract
+directly: it retains canonical `WireValue`/`RepresentationValue` values and
+copies exact encoded bytes for fixed-width and bounded `TEXT` results; see
+`docs/raw-state-store.md`.
+
+`ZehnderComfoAirQ::receive_duration_state()` (PDO 81/82) previously lived in a
+private four-byte little-endian byte loop inside the serving function. It now
+calls `decode_representation(Representation::UINT32, ...)` once, then commits the
+decoded `RepresentationValue`, original encoded bytes, origin and receipt time to
+the shared raw state store. It returns the store outcome and requires no entity
+or processing component.
+
+`ZehnderComfoAirQ::publish_duration_state()` is the optional serving wrapper used
+by the production duration entities when `sensor` and `text_sensor` components
+are compiled. It calls `receive_duration_state()` and publishes from the accepted
+stored sample; a rejected frame falls through to no publication. Observable
+behavior is unchanged:
+
+- only four-byte payloads are accepted; every other width is ignored;
+- the raw `sensor` still receives the decoded seconds as a float;
+- the formatted `text_sensor` still receives the existing human-readable text;
+- `0xffffffff` still means "no scheduled change" (`n/a`).
+
+Every duration event has exactly one authoritative decoder; there is no shadow or
+old/new dual decode. The raw decoder value is exact, but the published raw sensor
+is an ESPHome `float`, so values above 2^24 can round. This slice does not claim
+the entity is a raw datastore or that HA floats retain `UINT32` precision. The
+raw-state store slice keeps the exact integer, encoded frame and accepted
+commit identity independently of the entity; see `docs/raw-state-store.md`.
+
 ## Declared protocol catalogue
 
 `protocol_declarations.json` retains the shared RMI/read knowledge independent

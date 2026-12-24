@@ -211,7 +211,17 @@ def check_generated_bindings(config, expected):
     assert "canbus::CanbusTrigger" not in source, f"{config}: raw consumers still use canbus.on_frame"
     assert len(AUTOMATION_PATTERN.findall(source)) == len(expected)
     assert "comfoair_on_frame_case( 65, comfoair, fan_level_raw" in source
-    assert "publish_duration_state(next_fan_change_in_raw" in source
+    duration_call = re.compile(
+        r"publish_duration_state\(\s*next_fan_change_in_raw\s*,\s*"
+        r"next_fan_change_in\s*,\s*x\s*,\s*81\s*,\s*can_id\s*,\s*true\s*,\s*"
+        r"remote_transmission_request\s*\)"
+    )
+    assert duration_call.search(source), f"{config}: duration 81 must store then serve the raw sample"
+    assert re.search(
+        r"publish_duration_state\(\s*next_bypass_change_in_raw\s*,\s*next_bypass_change_in\s*,"
+        r"\s*x\s*,\s*82\s*,",
+        source,
+    ), f"{config}: duration 82 must use the component-owned store path"
     if "airflow_constraints" in config:
         assert "airflow_constraints_to_string(x)" in source
     else:

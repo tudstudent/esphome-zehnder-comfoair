@@ -167,6 +167,14 @@ and pure RMI wire contracts are described in
 [docs/protocol-declarations.md](docs/protocol-declarations.md) and
 [docs/rmi-wire-codecs.md](docs/rmi-wire-codecs.md).
 
+Exact, bounded raw device state for selected endpoints is described in
+[docs/raw-state-store.md](docs/raw-state-store.md). The shared persistent-source
+core retains canonical P2 representation values, exact encoded bytes,
+origin/time and accepted commit identity with explicit capacity, configure
+atomicity and partition-isolated identities. Selected samples are readable
+without HA entities or processing; entity serving is an optional consumer of the
+accepted stored state.
+
 ## Credits
 
 Based on the original repo: https://github.com/felixstorm/esphome-custom-components

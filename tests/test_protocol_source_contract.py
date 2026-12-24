@@ -2,8 +2,9 @@
 
 This script is not runtime or codec proof. It guards the structural removal and
 replacement requirements: one shared representation authority, migrated sender
-identifier construction, no legacy packer, and no transplanted read-execution or
-unused-helper implementation.
+identifier construction, the P3 shared store and duration receive path using the
+shared representation codec without the removed legacy decoder or packer, and no
+transplanted read-execution or unused-helper implementation.
 """
 
 from __future__ import annotations
@@ -19,17 +20,20 @@ def main() -> None:
     assert not (COMPONENT / "pdo_decode.h").exists(), "replaced private PDO decoder remains"
     header = (COMPONENT / "zehnder_comfoair_q.h").read_text(encoding="utf-8")
     source = (COMPONENT / "zehnder_comfoair_q.cpp").read_text(encoding="utf-8")
+    raw_store = (COMPONENT / "raw_state_store.h").read_text(encoding="utf-8")
     representation = (COMPONENT / "representation.h").read_text(encoding="utf-8")
     rmi = (COMPONENT / "rmi_codec.h").read_text(encoding="utf-8")
 
     for legacy in ("PdoType", "PdoValue", "decode_pdo_value", "pdo_type_size", "pdo_decode.h"):
         assert legacy not in header, f"legacy decoder symbol remains in component header: {legacy}"
         assert legacy not in source, f"legacy decoder symbol remains in component source: {legacy}"
+        assert legacy not in raw_store, f"legacy decoder symbol remains in raw state store: {legacy}"
     assert "get_command_can_id_" not in header, "removed command identifier packer declaration remains"
     assert "get_command_can_id_" not in source, "removed command identifier packer implementation remains"
 
     assert '#include "representation.h"' in header
-    assert "decode_representation(Representation::UINT32" in header
+    assert '#include "representation.h"' in raw_store
+    assert "decode_representation(Representation::UINT32" in source
     assert "get_command_next_sequence_number_()" in source
     assert "make_rmi_identifier(identifier, can_id)" in source
 
