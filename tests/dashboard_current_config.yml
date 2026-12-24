@@ -1,0 +1,39 @@
+# Mirrors the Device Builder package composition for the current checkout.
+#
+# The dashboard package still declares the production git component source. This
+# fixture adds an explicit local source in a package declared after it, so the
+# local components win and the current YAML/component pair is validated without
+# publishing a ref. The immutable adopted configuration is checked separately in
+# tests/dashboard_config.yml, which fetches both package and components from the
+# same released ref.
+substitutions:
+  name: zehnder-comfoair-checkout
+  friendly_name: Zehnder ComfoAir Checkout
+  ota_password: !secret test_ota_password
+  # Keep the dashboard package's production component source deterministic; the
+  # explicit local package below is declared later and supersedes it.
+  zehnder_comfoair_ref: a31a1efcbd5256dfcff223be792b9c342f0200ca
+
+packages:
+  zehnder_comfoair_q: !include ../zehnder-comfoair-q-m5stack-nanoc6.dashboard.yml
+  local_components:
+    external_components:
+      - source:
+          type: local
+          path: ../components
+        components: [zehnder_comfoair_q]
+
+esphome:
+  name: ${name}
+  name_add_mac_suffix: false
+  friendly_name: ${friendly_name}
+
+api:
+  encryption:
+    key: !secret test_api_encryption_key
+
+wifi:
+  ssid: !secret test_wifi_ssid
+  password: !secret test_wifi_password
+  ap:
+    password: !secret test_wifi_hotspot_password
