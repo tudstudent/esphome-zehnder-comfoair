@@ -2,8 +2,8 @@
 
 This test intentionally does not import or build ESPHome: the shared codec
 headers must stay standalone exact wire contracts. See tests/test_startup.py for
-the full ESPHome host runtime that exercises the migrated duration and command
-sender paths.
+the full ESPHome host runtime that exercises the migrated selected-PDO and
+command sender paths.
 """
 
 from __future__ import annotations

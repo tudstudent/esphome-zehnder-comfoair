@@ -18,6 +18,8 @@ jobs:
         run: python -B tests/test_listener_source_contract.py
       - name: Run CAN transport host and code generation checks
         run: uv run --with esphome==$(grep '^esphome==' requirements.txt | cut -d'=' -f3) python tests/test_can_transport.py
+      - name: Run exact UINT64 prerequisite checks
+        run: python tests/test_uint64.py
       - name: Run pure representation and RMI wire codec checks
         run: python -B tests/test_pdo_decode.py
       - name: Validate shared protocol declarations
@@ -26,10 +28,31 @@ jobs:
         run: python -B tests/test_protocol_source_contract.py
       - name: Run pure raw-state store checks
         run: python tests/test_raw_state.py
+      - name: Run pure selected-PDO pipeline checks
+        run: python tests/test_pdo_pipeline.py
+      - name: Run pure exact commit identity checks
+        run: python tests/test_commit_identity.py
+      - name: Run PDO-only selection and raw entity-free host checks
+        run: |
+          uv run --with esphome==$(grep '^esphome==' requirements.txt | cut -d'=' -f3) python tests/test_pdo_selection.py
+          uv run --with esphome==$(grep '^esphome==' requirements.txt | cut -d'=' -f3) python tests/test_selected_host.py
+          uv run --with esphome==$(grep '^esphome==' requirements.txt | cut -d'=' -f3) python tests/test_entity_free.py
+          uv run --with esphome==$(grep '^esphome==' requirements.txt | cut -d'=' -f3) python tests/test_commit_events.py
+          uv run --with esphome==$(grep '^esphome==' requirements.txt | cut -d'=' -f3) python tests/test_duration_reentry.py
       - name: Run host tests with ASan and UBSan
-        run: ESPHOME_TEST_SANITIZE=1 make test
+        run: |
+          ESPHOME_TEST_SANITIZE=1 make test
+          SCOPE_TEST_MODE=asan uv run --with esphome==$(grep '^esphome==' requirements.txt | cut -d'=' -f3) python tests/test_selected_host.py
+          ESPHOME_TEST_SANITIZE=1 uv run --with esphome==$(grep '^esphome==' requirements.txt | cut -d'=' -f3) python tests/test_entity_free.py
+          SCOPE_TEST_MODE=asan uv run --with esphome==$(grep '^esphome==' requirements.txt | cut -d'=' -f3) python tests/test_commit_events.py
+          SCOPE_TEST_MODE=asan uv run --with esphome==$(grep '^esphome==' requirements.txt | cut -d'=' -f3) python tests/test_duration_reentry.py
       - name: Check iterator bounds
-        run: ESPHOME_TEST_BOUNDS=1 make test
+        run: |
+          ESPHOME_TEST_BOUNDS=1 make test
+          SCOPE_TEST_MODE=bounds uv run --with esphome==$(grep '^esphome==' requirements.txt | cut -d'=' -f3) python tests/test_selected_host.py
+          ESPHOME_TEST_BOUNDS=1 uv run --with esphome==$(grep '^esphome==' requirements.txt | cut -d'=' -f3) python tests/test_entity_free.py
+          SCOPE_TEST_MODE=bounds uv run --with esphome==$(grep '^esphome==' requirements.txt | cut -d'=' -f3) python tests/test_commit_events.py
+          SCOPE_TEST_MODE=bounds uv run --with esphome==$(grep '^esphome==' requirements.txt | cut -d'=' -f3) python tests/test_duration_reentry.py
 
   ci:
     name: Building ${{ matrix.file }}

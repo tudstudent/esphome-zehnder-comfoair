@@ -1,19 +1,14 @@
 #pragma once
 
 #include <cinttypes>
+#include <cstdint>
 #include <cstdio>
 #include <string>
-#include <vector>
 
 namespace zehnder_comfoair_q
 {
-    inline std::string airflow_constraints_to_string(const std::vector<uint8_t> &data)
+    inline std::string airflow_constraints_to_string(uint64_t value)
     {
-        if (data.size() != 8)
-            return {};
-        uint64_t value = 0;
-        for (size_t i = 0; i < 8; i++)
-            value |= uint64_t(data[i]) << (8 * i);
         char raw[19];
         std::snprintf(raw, sizeof(raw), "0x%016" PRIx64, value);
         std::string output = std::string(raw) + ": ";

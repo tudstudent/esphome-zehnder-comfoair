@@ -290,7 +290,7 @@ def expect_accepted(validation: ValidationModule, document: object, label: str) 
 
 
 def main() -> None:
-    """Validate the retained catalogue plus A01/A02/A03 positive and negative cases."""
+    """Validate the retained catalogue plus positive and negative cases."""
     validation = load_validation_module()
     document = validation.load_protocol_declarations(DECLARATION_PATH)
     assert document["schema"] == "zehnder-protocol-declarations/1"
@@ -452,15 +452,14 @@ def main() -> None:
         "property": 13,
         "subunit_scope": {"kind": "range", "first": 1, "last": 1},
         "selector": 1,
-        "tsv_row": "rmi-prop:20:listB:0d",
+        "tsv_row": "comfoair/unit-32/property-13/subunit-1",
         "catalogue_eligibility_row": "absent",
         "retained_eligibility": "review-only",
-        "retained_from": "P5 reusable input",
+        "retained_from": "retained conservative classification",
         "provenance": (
-            "Current reference TSV row rmi-prop:20:listB:0d supplies selector 0x01 evidence; the current reference "
-            "CATALOGUE has no matching rmi-property endpoint eligibility row for unit 32 subunit 1 property 13. The "
-            "conservative review-only classification is retained from the P5 reusable input and grants no operation or "
-            "permission."
+            "The retained property reference supplies selector 0x01 evidence for unit 32 subunit 1 property 13, but "
+            "no matching endpoint eligibility row exists. The conservative review-only classification is retained and "
+            "grants no operation or permission."
         ),
     }
     unit32_row = next(

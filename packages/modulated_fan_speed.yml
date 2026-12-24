@@ -1,15 +1,18 @@
 # Independently opt-in; the base package does not include this diagnostic.
 zehnder_comfoair_q:
   request_ids: [226]
-  on_frame:
-    - can_id: 0x388040 # PDO 226
-      can_id_mask: 0x1fffffc0
-      use_extended_id: true
-      remote_transmission_request: false
-      then:
+  pdo_selection:
+    - {endpoint: 226, receive: wildcard, cache: true, expose: true}
+  on_pdo:
+    - then:
         - lambda: |-
-            if (x.size() == 2)
-              id(comfoair)->publish_state(id(modulated_fan_speed), x, true);
+            if (endpoint != 226)
+              return;
+            zehnder_comfoair_q::StateIdentity selection;
+            selection.endpoint = endpoint;
+            selection.any_node = selection_any_node;
+            selection.node = selection_node;
+            zehnder_comfoair_q::serve_pdo_sensor(id(comfoair), id(modulated_fan_speed), selection, received_ms, commit_id);
 
 sensor:
   - platform: template

@@ -16,7 +16,24 @@ Scope: production `ZehnderComfoAirQ` public methods, CAN dispatch and YAML entit
 
 Retain the existing cases. Repeated fan cases vary actual level/transition/order rather than duplicating an implementation predicate. The fake only owns physical I/O and does not implement ESPHome state, callbacks, timing or restore. No tests or production seams were removed: there is no evidence that deleting them improves confidence. No test-only production export is added.
 
-Remaining risks belong in their fix/feature PRs: unsigned PDO bindings, safe byte reads, full 64-bit constraints, typed property writes and Auto override cancellation. Regression cases must fail before their fix for the intended observable reason. Do not land known product failures in this test-only branch.
+Unsigned PDO bindings, safe integer reads, full 64-bit constraints and typed PDO
+migration for all 46 existing default/opt-in bindings are implemented by the
+accepted P2 codec and P4 selected-PDO pipeline; `test_pdo_decode.py`,
+`test_pdo_selection.py`, `test_commit_events.py`, `test_startup.py` and
+`test_can_transport.py` cover those contracts. `test_startup.py` additionally
+executes explicit per-row production serving/filter proof for all 46 rows
+(`startup_serving_pre/mid/post.cpp`): receive-value raw store/provenance,
+configured entity/filter/map presentation, malformed retention/no-republish,
+result/expose gating and no TX. The per-row separation of wire contracts,
+device conditions and application presentation is in
+`docs/pdo-bindings.md`. Remaining explicit-control work
+(such as typed property-write/control-intent migration where still outstanding)
+belongs to the responsible P6 increment, and remaining established
+catalogue/endpoint breadth belongs to P7 rather than deferred P4 migration debt;
+existing explicit controls and Auto override cancellation regressions in
+`startup_checks.cpp` remain protected meanwhile. Regression cases must fail before
+their fix for the intended observable reason. Do not land known product failures
+in this test-only branch.
 
 Run `make test`. Set `ESPHOME_TEST_SANITIZE=1 make test` to build/run the real host code under ASan/UBSan. This checks executed paths, not every iterator precondition or strict-aliasing rule. Remote CI and physical ventilation-unit behavior are not claimed by a local pass.
 
@@ -35,9 +52,9 @@ This disables fixture noise, not production scheduling or the real delayed callb
 | Bounded listener budget, reserve-before-add, zero/exact/overflow, null/duplicate rejection without slot/order loss | Same host checks; `test_can_transport.py` generated reservation assertions include zero and optional bindings |
 | Successful and failed connect lock listener registration; repeated connect keeps one native callback | Same host checks and real host startup checks in `test_startup.py` |
 | Retained listener payload copy lifetime and refusal of registration during dispatch | `can_transport_checks.cpp` runtime assertions |
-| Raw trigger registers in construction and marks failed on missing parent or refused registration | `test_startup.py` real ESPHome host construction checks; `test_listener_source_contract.py` supplementary source check |
-| Production receive bindings use the component transport and exact reserved listener count | `test_can_transport.py` generated-code assertions from the actual package YAML and zero-listener config; `test_startup.py` merged-config and generated-main assertions |
-| Zero-listener and multiple-listener production composition | `test_startup.py` real host zero-listener config plus merged four-trigger production config; `test_can_transport.py` generated bindings |
+| Raw trigger registers in construction and marks failed on missing parent or refused registration; internal PDO root registers pre-connect and reserves one slot | `test_startup.py` real ESPHome host construction/configuration checks; `test_listener_source_contract.py` supplementary source check |
+| Root listener plus raw trigger registration through the accepted pre-connect lifecycle and exact reserved count | `test_listener_source_contract.py` supplementary source check; `test_startup.py` real host construction/config-failure checks; `test_can_transport.py` generated-code assertions |
+| Zero/one/multiple raw-trigger production composition | `test_startup.py` real host zero-raw-trigger config (internal root listener only) plus merged root+diagnostic all46/three-callback config; `test_can_transport.py` generated bindings including multiple raw triggers |
 | Current-checkout dashboard composition | `tests/dashboard_current_config.yml` with an explicit local component source; CI config validation |
 | Adopted dashboard package/component refs stay linked and pinned | `tests/dashboard_config.yml` at one immutable ref; `test_can_transport.py` fixture/plumbing assertions |
 
@@ -54,7 +71,7 @@ or an ESPHome runtime test. Full host startup/feedback/command cases remain in
 | Identifier field validation, exact sender bits and legacy packer removal | `rmi_codec_checks.cpp`; literal command IDs in `startup_checks.cpp`; supplementary `test_protocol_source_contract.py` |
 | GET/multi-GET wire shapes, ordering, offsets, error-code table and unknown raw codes | `rmi_codec_checks.cpp` |
 | Declared catalogue identity/representation consistency and explicit unknowns | `test_protocol_declarations.py` |
-| Duration decode through the shared representation codec | Existing `startup_checks.cpp` duration boundary/wrong-width cases |
+| Selected PDO decode through the shared representation codec | `test_pdo_pipeline.py`, `test_selected_host.py`, `startup_checks.cpp` duration/boundary/wrong-width cases; supplementary `test_protocol_source_contract.py` |
 
 The source-contract script does not replace codec or host runtime checks. Read
 execution, selection/admission, outcomes and serving remain later-layer
@@ -65,9 +82,9 @@ persistent-source core is covered below.
 
 | Contract | Primary owner / credible regression |
 | --- | --- |
-| Canonical P2 representation adoption, exact bits/bytes, BOOL normalization and original wire bytes | `raw_state_checks.cpp` via `test_raw_state.py`; `pdo_decode_checks.cpp`; generated duration boundary cases in `startup_checks.cpp` |
-| Explicit bounded selection, atomic configure/reconfigure and accepted-ID high-water lifecycle | `raw_state_checks.cpp`; pure configure/reconfigure cases |
+| Canonical P2 representation adoption, exact bits/bytes, BOOL normalization and original wire bytes | `raw_state_checks.cpp` via `test_raw_state.py`; `pdo_decode_checks.cpp`; `pdo_pipeline_checks.cpp`; selected PDO boundary cases in `startup_checks.cpp` |
+| Explicit bounded selection, atomic configure/reconfigure, PdoStatePolicy wildcard/exact/group-provenance policy and accepted-ID high-water lifecycle | `raw_state_checks.cpp` P3 core plus migrated P4 PDO policy cases; `pdo_pipeline_checks.cpp`; pure configure/reconfigure cases |
 | Accepted commit identity, rejection atomicity/non-consumption, exhaustion boundary, copies and borrowed lifetime | `raw_state_checks.cpp`; real reentry case in `startup_checks.cpp` |
 | Bounded larger/TEXT retention, malformed/over-bound rejection and result-partition isolation | `raw_state_checks.cpp`; pure literal expectations |
-| Real duration receive/store/serve and entity-free raw access without shadow decode or TX | `startup_checks.cpp`, `entity_free_checks.cpp` via `test_startup.py` and `test_entity_free.py`; generated binding assertions in `test_can_transport.py` |
-| Removal of legacy decoder symbols and real P2 decode call on the receive path | Supplementary structural `test_protocol_source_contract.py` |
+| Real selected PDO receive/store/serve (duration plus all46 bindings) and entity-free raw access without shadow decode or TX | `startup_checks.cpp`, `startup_serving_pre/mid/post.cpp`, `entity_free_checks.cpp` via `test_startup.py` and `test_entity_free.py`; generated binding assertions in `test_can_transport.py` |
+| Removal of legacy decoder symbols, shared P2 declaration validation in selection codegen and one real P2 decode call on the selected receive path | Supplementary structural `test_protocol_source_contract.py`; `test_pdo_selection.py` |

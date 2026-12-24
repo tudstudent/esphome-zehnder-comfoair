@@ -202,22 +202,22 @@ int main() {
             ++failures;
         }
     }
-    // Named accepted current contract vectors (TRANSPORT.md selector 0; VECTORS.json).
+    // Named BOOL wire cases across the registered receive rows.
     struct BoolVector {
         const char *id;
         uint8_t wire;
         uint64_t raw;
     };
     const BoolVector current_vectors[] = {
-        {"ACC-D20-P08-R1-T-1297-B", 0xff, 1}, {"ACC-D20-P08-R1-T-1298-B", 0xff, 1},
-        {"ACC-D20-P08-R1-T-1299-B", 0xff, 1}, {"ACC-D20-P08-R1-T-1300-B", 0xff, 1},
-        {"ACC-D20-P08-R1-T-1301-B", 0xff, 1}, {"ACC-D20-P08-R1-T-1302-B", 0xff, 1},
-        {"ACC-D20-P08-R1-T-1303-B", 0xff, 1}, {"ACC-D20-P08-R1-T-1304-B", 0xff, 1},
-        {"ACC-D20-P01-R2-T-17-SENTINEL", 0xff, 1}, {"ACC-D20-P04-R1-T-210-SENTINEL", 0xff, 1},
-        {"ACC-D20-P04-R1-T-211-SENTINEL", 0xff, 1}, {"ACC-D20-P09-R1-T-222-B", 0xff, 1},
-        {"ACC-D20-P03-R1-T-229-NONZERO", 0x02, 1}, {"ACC-D20-P04-R1-T-386-SENTINEL", 0xff, 1},
-        {"ACC-D20-P06-R1-T-402-MAX", 0xff, 1}, {"ACC-D20-P06-R1-T-402-SENTINEL", 0xff, 1},
-        {"ACC-D20-P05-R1-T-419-NONZERO", 0x02, 1},
+        {"BOOL PDO 1297 wire ff", 0xff, 1}, {"BOOL PDO 1298 wire ff", 0xff, 1},
+        {"BOOL PDO 1299 wire ff", 0xff, 1}, {"BOOL PDO 1300 wire ff", 0xff, 1},
+        {"BOOL PDO 1301 wire ff", 0xff, 1}, {"BOOL PDO 1302 wire ff", 0xff, 1},
+        {"BOOL PDO 1303 wire ff", 0xff, 1}, {"BOOL PDO 1304 wire ff", 0xff, 1},
+        {"BOOL PDO 17 wire ff", 0xff, 1}, {"BOOL PDO 210 wire ff", 0xff, 1},
+        {"BOOL PDO 211 wire ff", 0xff, 1}, {"BOOL PDO 222 wire ff", 0xff, 1},
+        {"BOOL PDO 229 wire 02", 0x02, 1}, {"BOOL PDO 386 wire ff", 0xff, 1},
+        {"BOOL PDO 402 wire ff", 0xff, 1}, {"BOOL PDO 402 wire ff sentinel", 0xff, 1},
+        {"BOOL PDO 419 wire 02", 0x02, 1},
     };
     for (const auto &entry : current_vectors) {
         const std::vector<uint8_t> data{entry.wire};

@@ -1,9 +1,9 @@
 {
   "schema": "zehnder-protocol-declarations/1",
   "provenance": {
-    "authority": "Selected consolidated R1.10.0 application reference (direct-firmware revision r5 with bound erratum)",
+    "authority": "Retained shared Zehnder ComfoAir Q protocol declaration reference for this project",
     "scope": "Shared declared RMI unit/property wire identities, representations and retained capability facts. Knowledge is independent of installation selection; no row grants traffic, control permission, GET permission, multi_get admission or a validated operation; operation-specific facts are qualifications only.",
-    "reconciliation": "Row identities, selectors, widths, signedness/layout and maximum subunits were reconciled with the current reference catalogue. Declared eligibility was reconciled except for row-specific exceptions recorded in eligibility_exceptions, which retain conservative non-granting classifications where the current reference catalogue has no matching eligibility row. Operation-specific GET/SET gates, empty-text handling and text bounds are qualified explicitly where established; text read/decode capacity is distinct from SET write bounds, and multi_get/capacity metadata is not operation admission permission. Condition, side-effect and text-capacity facts retain their declared unknowns; local budgets and peer/procedure availability are not OEM maxima or permissions.",
+    "reconciliation": "Row identities, selectors, widths, signedness/layout and maximum subunits are retained from the shared protocol declaration reference. Declared eligibility is retained except for row-specific exceptions recorded in eligibility_exceptions, which keep conservative non-granting classifications where no matching eligibility row exists. Operation-specific GET/SET gates, empty-text handling and text bounds are qualified explicitly where established; text read/decode capacity is distinct from SET write bounds, and multi_get/capacity metadata is not operation admission permission. Condition, side-effect and text-capacity facts retain their declared unknowns; local budgets and peer/procedure availability are not OEM maxima or permissions.",
     "unknown_policy": "Null capacities, review-only/unresolved classifications, explicit eligibility exceptions, unknown universal GET maxima, unresolved GET gate distinctions, retained non-none side-effect facts and unverified termination details are retained explicitly. No unknown is converted into a protocol maximum, permission or silently available operation; no SET-only fact is promoted to a GET gate.",
     "eligibility_exceptions": [
       {
@@ -16,11 +16,11 @@
           "last": 1
         },
         "selector": 1,
-        "tsv_row": "rmi-prop:20:listB:0d",
+        "tsv_row": "comfoair/unit-32/property-13/subunit-1",
         "catalogue_eligibility_row": "absent",
         "retained_eligibility": "review-only",
-        "retained_from": "P5 reusable input",
-        "provenance": "Current reference TSV row rmi-prop:20:listB:0d supplies selector 0x01 evidence; the current reference CATALOGUE has no matching rmi-property endpoint eligibility row for unit 32 subunit 1 property 13. The conservative review-only classification is retained from the P5 reusable input and grants no operation or permission."
+        "retained_from": "retained conservative classification",
+        "provenance": "The retained property reference supplies selector 0x01 evidence for unit 32 subunit 1 property 13, but no matching endpoint eligibility row exists. The conservative review-only classification is retained and grants no operation or permission."
       }
     ],
     "retained_records": {
@@ -29,7 +29,7 @@
       "peer_queries": 96,
       "read_constructors": 21
     },
-    "adopted_issue": "P2 declared typed protocol foundation; 169/96/21 are knowledge-accounting counts, not supported-operation counts."
+    "adopted_issue": "Declared typed protocol foundation; 169/96/21 are knowledge-accounting counts, not supported-operation counts."
   },
   "units": [
     {

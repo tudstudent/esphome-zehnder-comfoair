@@ -12,19 +12,18 @@ side-effect facts must not be redefined independently by each read consumer.
 The P2 document adopts the complete retained set with explicit unknowns and a
 single validation contract against the shared representation table.
 
-Authority is the selected consolidated R1.10.0 application reference (revision
-r5 with its bound evidence erratum), whose direct evidence remains private
-outside this repository. The JSON row identities, selectors, widths,
-signedness/layout and unit maximum subunits were reconciled with that
-reference. Declared eligibility was reconciled except for explicit row-specific
-exceptions recorded in `provenance.eligibility_exceptions`; such a row keeps a
-conservative non-granting classification where the reference catalogue has no
-matching eligibility row. Operation-specific GET/SET gates, empty-text handling
-and text bounds are qualified explicitly where established; text read/decode
-capacity is distinct from SET write bounds, and `multi_get`/capacity metadata is
-not operation admission permission. Condition, side-effect and text-capacity
-facts retain their declared unknowns; private research paths are not part of
-public source.
+The file records the retained shared protocol declaration facts and their
+declared unknowns. Row identities, selectors, widths, signedness/layout and unit
+maximum subunits are shared public declarations. Declared eligibility is
+retained except for explicit row-specific exceptions recorded in
+`provenance.eligibility_exceptions`; such a row keeps a conservative
+non-granting classification where no matching eligibility row exists.
+Operation-specific GET/SET gates, empty-text handling and text bounds are
+qualified explicitly where established; text read/decode capacity is distinct
+from SET write bounds, and `multi_get`/capacity metadata is not operation
+admission permission. Condition, side-effect and text-capacity facts retain
+their declared unknowns; local budgets and peer/procedure availability are not
+OEM maxima or permissions.
 
 ## Schema
 
@@ -40,18 +39,19 @@ Schema identifier: `zehnder-protocol-declarations/1`.
 
 The 27/169/96/21 counts are knowledge accounting. They are not supported-read
 counts, admission totals, validated firmware permissions or approved operations.
-All `app_ready`/`live_authorization` style flags from research are not capability
-grants; public declarations retain explicit unavailable/unknown classifications
-rather than promoting them.
+All `app_ready`/`live_authorization` style flags are not capability grants;
+public declarations retain explicit unavailable/unknown classifications rather
+than promoting them.
 
 Each `provenance.eligibility_exceptions` record identifies one declared property
 by `profile`, `unit`, `property`, `subunit_scope` and `selector`. It records
-`tsv_row`, `catalogue_eligibility_row: "absent"`, the retained
-`retained_eligibility` (restricted to non-granting `review-only` or
-`unresolved` and required to match the property row), `retained_from` and
-`provenance` text. Validation rejects unmatched rows, selector/scope or
-eligibility disagreement, duplicate exceptions, a non-absent catalogue claim
-and any attempt to record a granting eligibility as an exception.
+`tsv_row` (the retained reference-row label),
+`catalogue_eligibility_row: "absent"`, the retained `retained_eligibility`
+(restricted to non-granting `review-only` or `unresolved` and required to match
+the property row), `retained_from` and `provenance` text. Validation rejects
+unmatched rows, selector/scope or eligibility disagreement, duplicate
+exceptions, a non-absent eligibility claim and any attempt to record a granting
+eligibility as an exception.
 
 ### Property representation fields
 
@@ -240,11 +240,11 @@ foundation does not perform that selection or placement.
   peer/procedure `send_authorized: false` are preserved, not guessed or
   promoted.
 - Unit 32 property 13 (`profile: "comfoair"`, subunit scope 1..1, selector
-  `0x01`) is the explicit eligibility exception: the current reference TSV row
-  `rmi-prop:20:listB:0d` supplies selector evidence, but the current reference
-  CATALOGUE has no matching endpoint eligibility row for that unit/property. The
-  row retains the conservative non-granting `review-only` classification from
-  the P5 reusable input; no r5 eligibility, operation or permission is invented.
+  `0x01`) is the explicit eligibility exception: the retained property reference
+  supplies selector evidence, but no matching endpoint eligibility row exists
+  for that unit/property. The row retains the conservative non-granting
+  `review-only` classification; no eligibility, operation or permission is
+  invented.
 - Retained non-`none-proven` side-effect facts remain visible rather than being
   flattened into `none-proven`: `device-reset-possible` and the conditional
   `lazy-state-initialization-possible` RF-state GET fact. The latter does not

@@ -1,22 +1,13 @@
 #pragma once
 
-#include <esphome.h>
-#include "esphome/core/defines.h"
-#ifdef USE_BINARY_SENSOR
-#include "esphome/components/binary_sensor/binary_sensor.h"
-#endif
-#ifdef USE_SENSOR
-#include "esphome/components/sensor/sensor.h"
-#endif
-#ifdef USE_TEXT_SENSOR
-#include "esphome/components/text_sensor/text_sensor.h"
-#endif
-#include "airflow_constraints.h"
+#include "esphome/core/component.h"
+#include "esphome/core/hal.h"
+#include "esphome/core/helpers.h"
+#include "esphome/core/log.h"
 #include "can_transport.h"
-#include "representation.h"
-#include "raw_state_store.h"
+#include "pdo_pipeline.h"
+#include "pdo_commit_trigger.h"
 #include <cmath>
-#include <type_traits>
 
 using namespace esphome; // needed for ESP_LOGx to work
 using namespace esphome::canbus;
@@ -24,33 +15,6 @@ using namespace esphome::canbus;
 namespace zehnder_comfoair_q
 {
     static const char *const TAG = "comfoairq";
-
-    namespace detail
-    {
-        // Entity publication helpers exist only for compiled entity kinds.
-        template <class T>
-        struct is_publishable_numeric_entity
-            : std::bool_constant<
-#ifdef USE_SENSOR
-                  std::is_base_of<sensor::Sensor, T>::value ||
-#endif
-#ifdef USE_BINARY_SENSOR
-                  std::is_base_of<binary_sensor::BinarySensor, T>::value ||
-#endif
-                  false>
-        {
-        };
-
-        template <class T>
-        struct is_publishable_text_entity
-            : std::bool_constant<
-#ifdef USE_TEXT_SENSOR
-                  std::is_base_of<text_sensor::TextSensor, T>::value ||
-#endif
-                  false>
-        {
-        };
-    } // namespace detail
 
     enum VentilationLevel : uint8_t
     {
@@ -87,30 +51,42 @@ namespace zehnder_comfoair_q
         BALANCE_MODE_EXHAUST_ONLY = 2,
     };
 
-    // PR3 explicitly selects exactly the two existing duration sources. This is
-    // not a general endpoint table; broader source selection belongs to later work.
-    // The shared store core is keyed by explicit uint16 endpoint identity with the
-    // classic CAN eight-byte encoded bound; PDO identity policy and larger source
-    // capacities belong to their consuming layers.
-    using DurationRawStateStore = RawStateStore<uint16_t, 2, 8>;
-    using DurationRawStateSample = RawStateSample<uint16_t, 8>;
-    inline constexpr std::array<DurationRawStateStore::Selection, 2> DURATION_RAW_STATE_SELECTIONS{{
-        {81, Representation::UINT32, 0},
-        {82, Representation::UINT32, 0},
-    }};
+#ifndef ZEHNDER_PDO_RX_CAPACITY
+#define ZEHNDER_PDO_RX_CAPACITY 0
+#endif
+#ifndef ZEHNDER_PDO_CACHE_CAPACITY
+#define ZEHNDER_PDO_CACHE_CAPACITY 0
+#endif
+#ifndef ZEHNDER_PDO_COMMIT_CALLBACK_CAPACITY
+#define ZEHNDER_PDO_COMMIT_CALLBACK_CAPACITY 0
+#endif
 
-    class ZehnderComfoAirQ : public PollingComponent
+    class ZehnderComfoAirQ : public PollingComponent, public CanFrameListener
     {
+    private:
+        struct PdoEventSnapshot {
+            StateIdentity selector{};
+            PdoStateSample sample{};
+        };
+
     public:
         void setup() override;
         void update() override;
 
         void set_parent(Canbus *parent) { transport_.set_parent(parent); }
         CanTransport *get_transport() { return &transport_; }
-        /// Reserve the listener budget before raw triggers construct and register.
-        /// P1 accounts only for configured on_frame triggers; the root itself is not
-        /// a listener.
-        bool configure_frame_listeners(std::size_t capacity) { return this->transport_.reserve_frame_listeners(capacity); }
+        /// Configure the complete transport listener budget and register this
+        /// selected-PDO root before connect. listener_count includes this root's
+        /// unconditional one slot plus the configured raw on_frame diagnostics.
+        /// Refused reservation/registration returns false without silently
+        /// presenting a working root.
+        bool configure_frame_listeners(std::size_t listener_count) {
+            if (listener_count == 0 || this->root_listener_registered_) return false;
+            if (!this->transport_.reserve_frame_listeners(listener_count)) return false;
+            if (!this->transport_.add_frame_listener(this)) return false;
+            this->root_listener_registered_ = true;
+            return true;
+        }
         void set_request_ids(const std::vector<uint16_t> &request_ids) { request_ids_ = request_ids; }
         void set_request_delay(uint32_t request_delay) { request_delay_ = request_delay; }
         void set_local_node_id(uint8_t local_node_id) { local_node_id_ = local_node_id; }
@@ -171,76 +147,57 @@ namespace zehnder_comfoair_q
         }
         void send_command(const std::vector<uint8_t> &command);
 
-        // keep template functions in here to make sure they get implemented for all required types by being used from lambdas inside yaml
-
-        template <class T, typename U,
-                  typename std::enable_if<detail::is_publishable_numeric_entity<T>::value, bool>::type = true>
-        static void publish_state(T *state_id, U state_value)
-        {
-            id(state_id).publish_state(state_value);
+        using PdoCommitCallback = void (*)(void *, uint16_t, bool, uint8_t, uint8_t, uint8_t, uint32_t, uint64_t);
+        bool set_pdo_selection(const std::vector<PdoSelection> &selection) {
+            return !configured_ && !started_ &&
+                (configured_ = pdo_pipeline_.configure(selection.data(), selection.size()));
         }
-        template <class T, typename U,
-                  typename std::enable_if<detail::is_publishable_text_entity<T>::value, bool>::type = true>
-        static void publish_state(T *state_id, U state_value)
-        {
-            id(state_id).publish_state(to_string(state_value));
+        bool add_pdo_commit_callback(PdoCommitCallback callback, void *context) {
+            if (started_ || callback == nullptr || callback_count_ == callbacks_.size()) return false;
+            callbacks_[callback_count_++] = {callback, context};
+            return true;
         }
-
-        template <class T>
-        static void publish_state(T state_id, const std::vector<uint8_t> &can_message, bool is_unsigned = false)
-        {
-            const auto size = can_message.size();
-            if (size != 1 && size != 2 && size != 4)
-            {
-                ESP_LOGW("comfoair", "Unable to infer type from can message size: %zu", size);
-                return;
-            }
-            uint32_t value = 0;
-            for (size_t i = 0; i < size; i++)
-                value |= uint32_t(can_message[i]) << (8 * i);
-            if (size == 1 || is_unsigned)
-                publish_state(state_id, value);
-            else
-            {
-                int64_t signed_value = value;
-                if (value & (uint32_t(1) << (size * 8 - 1)))
-                    signed_value -= int64_t(1) << (size * 8);
-                publish_state(state_id, signed_value);
-            }
+        // Borrowed read of the latest committed sample in the store slot selected
+        // by `selector`. The pointer is valid until the next successful commit to
+        // that selector, a successful store reconfigure (set_pdo_selection is
+        // setup-only here), or component destruction. Copy PdoStateSample
+        // immediately for retained use; do not retain this pointer across
+        // callbacks or commits.
+        const PdoStateSample *get_raw_state(const StateIdentity &selector) const {
+            return pdo_pipeline_.get_raw_state(selector);
         }
-
-        static __attribute((always_inline)) inline uint16_t get_pdo_id_from_can_id(uint32_t can_id)
-        {
-            return can_id >> 14;
+        // Result-gated serving access for an exact accepted event. Pointer
+        // lifetime has two distinct modes:
+        // 1. Inside synchronous on_pdo/commit callback dispatch (including a
+        //    nested receive_pdo dispatch), this returns a pointer to the copied
+        //    PdoEventSnapshot owned by the current receive_pdo stack frame. It is
+        //    valid ONLY until that receive_pdo call returns, even if no later
+        //    commit occurs. Nested dispatch restores the outer frame's snapshot
+        //    for remaining outer callbacks. Copy PdoStateSample immediately before
+        //    crossing dispatch or retaining it.
+        // 2. Outside synchronous dispatch, this returns the mutable store-slot
+        //    borrow from get_raw_state(selector) after enforcing expose, nonzero
+        //    commit id, exact timestamp and retained commit match. That borrow is
+        //    valid until the next successful commit/configure/component
+        //    destruction. Copy before callbacks or retention.
+        // Optional serving helpers copy the accepted sample before publication;
+        // delayed consumers pass value metadata/commit_id and never retain a
+        // sample pointer.
+        const PdoStateSample *sample_for_serve(const StateIdentity &selector, uint32_t received_ms, uint64_t commit_id) const {
+            if (!pdo_pipeline_.is_exposed(selector) || commit_id == 0) return nullptr;
+            if (active_event_ != nullptr &&
+                state_key_equal(active_event_->selector, selector) &&
+                active_event_->sample.commit_id == commit_id &&
+                active_event_->sample.received_ms == received_ms)
+                return &active_event_->sample;
+            const auto *sample = get_raw_state(selector);
+            return sample && sample->commit_id == commit_id && sample->received_ms == received_ms ? sample : nullptr;
         }
-
-        // Real consumer read API for the exact raw store. Returns nullptr when
-        // the endpoint is unselected or no valid sample has arrived yet.
-        const DurationRawStateSample *get_raw_state(uint16_t endpoint_id) const
-        {
-            return raw_state_store_.get_raw_state(endpoint_id);
+        PdoReceiveResult receive_pdo(uint16_t endpoint_id, const std::vector<uint8_t> &encoded,
+            uint32_t can_id, bool extended, bool remote_transmission_request);
+        void on_can_frame(uint32_t can_id, bool extended, bool rtr, const std::vector<uint8_t> &data) override {
+            receive_pdo(pdo_id_from_can_id(can_id), data, can_id, extended, rtr);
         }
-
-        // Entity-free duration receive path. The frame is decoded once through
-        // the shared P2 representation codec as the declared four-byte
-        // little-endian UINT32, then committed to the selected raw store with
-        // its origin and bridge receipt time. Returns the store outcome; only
-        // STORED changes stored state. No serving entity or processing component
-        // is required or referenced.
-        RawStateCommit receive_duration_state(const std::vector<uint8_t> &message, uint16_t endpoint_id,
-                                             uint32_t can_id, bool extended,
-                                             bool remote_transmission_request);
-
-#if defined(USE_SENSOR) && defined(USE_TEXT_SENSOR)
-        // Optional serving consumer of the accepted stored sample. Available
-        // only when sensor and text_sensor components are compiled; entity-free
-        // configurations call receive_duration_state() and read get_raw_state().
-        // Both entity pointers must be non-null.
-        void publish_duration_state(sensor::Sensor *raw, text_sensor::TextSensor *formatted,
-                                    const std::vector<uint8_t> &message, uint16_t endpoint_id,
-                                    uint32_t can_id, bool extended, bool remote_transmission_request);
-#endif
-
         static std::string seconds_to_human_readable(int64_t seconds)
         {
             if (seconds < 0 || seconds == 0xffffffffLL)
@@ -273,11 +230,14 @@ namespace zehnder_comfoair_q
     protected:
         CanTransport transport_;
 
-        DurationRawStateStore raw_state_store_{};
-#if defined(USE_SENSOR) && defined(USE_TEXT_SENSOR)
-        void publish_stored_duration_(uint16_t endpoint_id, sensor::Sensor *raw,
-                                      text_sensor::TextSensor *formatted);
-#endif
+        PdoPipeline<ZEHNDER_PDO_RX_CAPACITY, ZEHNDER_PDO_CACHE_CAPACITY> pdo_pipeline_{};
+        struct Callback { PdoCommitCallback callback = nullptr; void *context = nullptr; };
+        std::array<Callback, ZEHNDER_PDO_COMMIT_CALLBACK_CAPACITY> callbacks_{};
+        std::size_t callback_count_ = 0;
+        const PdoEventSnapshot *active_event_ = nullptr;
+        bool root_listener_registered_ = false;
+        bool configured_ = false;
+        bool started_ = false;
 
         std::vector<uint16_t> request_ids_{};
         uint32_t request_delay_;
@@ -292,8 +252,3 @@ namespace zehnder_comfoair_q
         void send_can_message_(uint32_t can_id, bool remote_transmission_request, const std::vector<uint8_t> &data = {});
     };
 }
-
-#define comfoair_on_frame_case(pdo_id, comfoair_component, sensor_id, unsigned) \
-    case pdo_id:                                                                \
-        comfoair_component->publish_state(sensor_id, x, unsigned);              \
-        break;

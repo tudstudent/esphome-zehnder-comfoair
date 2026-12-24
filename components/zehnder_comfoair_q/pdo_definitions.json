@@ -1,0 +1,4290 @@
+{
+  "comfoair": {
+    "pdo_definitions": []
+  },
+  "comfocool": {
+    "pdo_definitions": [
+      {
+        "key": "pdo:784",
+        "id": 784,
+        "oem_direction": "rpdo",
+        "bridge_roles": [
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 1,
+          "type": "uint8",
+          "width": 1,
+          "signedness": "unsigned",
+          "endianness": "not-applicable"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": null,
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": true,
+        "default_enabled": false,
+        "send_authorized": false,
+        "condition_fact": "registered during ComfoCool startup connection state 1; absence at other states does not prove ComfoCool absent; physical meaning/unit unresolved; P7 input admission owns execution"
+      },
+      {
+        "key": "pdo:785",
+        "id": 785,
+        "oem_direction": "rpdo",
+        "bridge_roles": [
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 1,
+          "type": "uint8",
+          "width": 1,
+          "signedness": "unsigned",
+          "endianness": "not-applicable"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": null,
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": true,
+        "default_enabled": false,
+        "send_authorized": false,
+        "condition_fact": "registered during ComfoCool startup connection state 2; absence at other states does not prove ComfoCool absent; physical unit and state-2 meaning unresolved; P7 input admission owns execution"
+      },
+      {
+        "key": "pdo:801",
+        "id": 801,
+        "oem_direction": "rpdo",
+        "bridge_roles": [
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 6,
+          "type": "int16",
+          "width": 2,
+          "signedness": "signed",
+          "endianness": "little"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": null,
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": true,
+        "default_enabled": false,
+        "send_authorized": false,
+        "condition_fact": "registered during ComfoCool startup connection state 1; absence at other states does not prove ComfoCool absent; remote producer, unit/scale and side unresolved; P7 input admission owns execution"
+      },
+      {
+        "key": "pdo:802",
+        "id": 802,
+        "oem_direction": "rpdo",
+        "bridge_roles": [
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 6,
+          "type": "int16",
+          "width": 2,
+          "signedness": "signed",
+          "endianness": "little"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": null,
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": true,
+        "default_enabled": false,
+        "send_authorized": false,
+        "condition_fact": "registered during ComfoCool startup connection state 1; absence at other states does not prove ComfoCool absent; remote producer, unit/scale and side unresolved; P7 input admission owns execution"
+      },
+      {
+        "key": "pdo:803",
+        "id": 803,
+        "oem_direction": "rpdo",
+        "bridge_roles": [
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 6,
+          "type": "int16",
+          "width": 2,
+          "signedness": "signed",
+          "endianness": "little"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": null,
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": true,
+        "default_enabled": false,
+        "send_authorized": false,
+        "condition_fact": "registered during ComfoCool startup connection state 1; absence at other states does not prove ComfoCool absent; remote producer, unit/scale and side unresolved; P7 input admission owns execution"
+      }
+    ]
+  },
+  "comfofond": {
+    "pdo_definitions": []
+  },
+  "comfohood": {
+    "pdo_definitions": []
+  },
+  "common": {
+    "pdo_definitions": [
+      {
+        "key": "pdo:16",
+        "id": 16,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 1,
+          "type": "uint8",
+          "width": 1,
+          "signedness": "unsigned",
+          "endianness": "not-applicable"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:17",
+        "id": 17,
+        "oem_direction": "tpdo",
+        "bridge_roles": [
+          "receive"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 0,
+          "type": "bool",
+          "width": 1,
+          "signedness": "boolean",
+          "endianness": "not-applicable"
+        },
+        "safety": "read-only-proven-in-stated-scope",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": null,
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:18",
+        "id": 18,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 1,
+          "type": "uint8",
+          "width": 1,
+          "signedness": "unsigned",
+          "endianness": "not-applicable"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:33",
+        "id": 33,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 1,
+          "type": "uint8",
+          "width": 1,
+          "signedness": "unsigned",
+          "endianness": "not-applicable"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:34",
+        "id": 34,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 1,
+          "type": "uint8",
+          "width": 1,
+          "signedness": "unsigned",
+          "endianness": "not-applicable"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:35",
+        "id": 35,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 1,
+          "type": "uint8",
+          "width": 1,
+          "signedness": "unsigned",
+          "endianness": "not-applicable"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:36",
+        "id": 36,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 1,
+          "type": "uint8",
+          "width": 1,
+          "signedness": "unsigned",
+          "endianness": "not-applicable"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:37",
+        "id": 37,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 1,
+          "type": "uint8",
+          "width": 1,
+          "signedness": "unsigned",
+          "endianness": "not-applicable"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:38",
+        "id": 38,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 1,
+          "type": "uint8",
+          "width": 1,
+          "signedness": "unsigned",
+          "endianness": "not-applicable"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:39",
+        "id": 39,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 1,
+          "type": "uint8",
+          "width": 1,
+          "signedness": "unsigned",
+          "endianness": "not-applicable"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:40",
+        "id": 40,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 1,
+          "type": "uint8",
+          "width": 1,
+          "signedness": "unsigned",
+          "endianness": "not-applicable"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:41",
+        "id": 41,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 1,
+          "type": "uint8",
+          "width": 1,
+          "signedness": "unsigned",
+          "endianness": "not-applicable"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:42",
+        "id": 42,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 1,
+          "type": "uint8",
+          "width": 1,
+          "signedness": "unsigned",
+          "endianness": "not-applicable"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:49",
+        "id": 49,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 1,
+          "type": "uint8",
+          "width": 1,
+          "signedness": "unsigned",
+          "endianness": "not-applicable"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:50",
+        "id": 50,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 1,
+          "type": "uint8",
+          "width": 1,
+          "signedness": "unsigned",
+          "endianness": "not-applicable"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:51",
+        "id": 51,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 1,
+          "type": "uint8",
+          "width": 1,
+          "signedness": "unsigned",
+          "endianness": "not-applicable"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:52",
+        "id": 52,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 1,
+          "type": "uint8",
+          "width": 1,
+          "signedness": "unsigned",
+          "endianness": "not-applicable"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:53",
+        "id": 53,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 1,
+          "type": "uint8",
+          "width": 1,
+          "signedness": "unsigned",
+          "endianness": "not-applicable"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:54",
+        "id": 54,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 1,
+          "type": "uint8",
+          "width": 1,
+          "signedness": "unsigned",
+          "endianness": "not-applicable"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:55",
+        "id": 55,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 1,
+          "type": "uint8",
+          "width": 1,
+          "signedness": "unsigned",
+          "endianness": "not-applicable"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:56",
+        "id": 56,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 1,
+          "type": "uint8",
+          "width": 1,
+          "signedness": "unsigned",
+          "endianness": "not-applicable"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:57",
+        "id": 57,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 1,
+          "type": "uint8",
+          "width": 1,
+          "signedness": "unsigned",
+          "endianness": "not-applicable"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:58",
+        "id": 58,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 1,
+          "type": "uint8",
+          "width": 1,
+          "signedness": "unsigned",
+          "endianness": "not-applicable"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:65",
+        "id": 65,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 1,
+          "type": "uint8",
+          "width": 1,
+          "signedness": "unsigned",
+          "endianness": "not-applicable"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:66",
+        "id": 66,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 1,
+          "type": "uint8",
+          "width": 1,
+          "signedness": "unsigned",
+          "endianness": "not-applicable"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:67",
+        "id": 67,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 1,
+          "type": "uint8",
+          "width": 1,
+          "signedness": "unsigned",
+          "endianness": "not-applicable"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:68",
+        "id": 68,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 1,
+          "type": "uint8",
+          "width": 1,
+          "signedness": "unsigned",
+          "endianness": "not-applicable"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:69",
+        "id": 69,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 1,
+          "type": "uint8",
+          "width": 1,
+          "signedness": "unsigned",
+          "endianness": "not-applicable"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:70",
+        "id": 70,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 1,
+          "type": "uint8",
+          "width": 1,
+          "signedness": "unsigned",
+          "endianness": "not-applicable"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:71",
+        "id": 71,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 1,
+          "type": "uint8",
+          "width": 1,
+          "signedness": "unsigned",
+          "endianness": "not-applicable"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:72",
+        "id": 72,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 1,
+          "type": "uint8",
+          "width": 1,
+          "signedness": "unsigned",
+          "endianness": "not-applicable"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:73",
+        "id": 73,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 1,
+          "type": "uint8",
+          "width": 1,
+          "signedness": "unsigned",
+          "endianness": "not-applicable"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:74",
+        "id": 74,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 1,
+          "type": "uint8",
+          "width": 1,
+          "signedness": "unsigned",
+          "endianness": "not-applicable"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:81",
+        "id": 81,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 3,
+          "type": "uint32",
+          "width": 4,
+          "signedness": "unsigned",
+          "endianness": "little"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:82",
+        "id": 82,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 3,
+          "type": "uint32",
+          "width": 4,
+          "signedness": "unsigned",
+          "endianness": "little"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:83",
+        "id": 83,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 3,
+          "type": "uint32",
+          "width": 4,
+          "signedness": "unsigned",
+          "endianness": "little"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:84",
+        "id": 84,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 3,
+          "type": "uint32",
+          "width": 4,
+          "signedness": "unsigned",
+          "endianness": "little"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:85",
+        "id": 85,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 3,
+          "type": "uint32",
+          "width": 4,
+          "signedness": "unsigned",
+          "endianness": "little"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:86",
+        "id": 86,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 3,
+          "type": "uint32",
+          "width": 4,
+          "signedness": "unsigned",
+          "endianness": "little"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:87",
+        "id": 87,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 3,
+          "type": "uint32",
+          "width": 4,
+          "signedness": "unsigned",
+          "endianness": "little"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:88",
+        "id": 88,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 3,
+          "type": "uint32",
+          "width": 4,
+          "signedness": "unsigned",
+          "endianness": "little"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:89",
+        "id": 89,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 3,
+          "type": "uint32",
+          "width": 4,
+          "signedness": "unsigned",
+          "endianness": "little"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:90",
+        "id": 90,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 3,
+          "type": "uint32",
+          "width": 4,
+          "signedness": "unsigned",
+          "endianness": "little"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:96",
+        "id": 96,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 0,
+          "type": "bool",
+          "width": 1,
+          "signedness": "boolean",
+          "endianness": "not-applicable"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:97",
+        "id": 97,
+        "oem_direction": "tpdo",
+        "bridge_roles": [
+          "receive"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 2,
+          "type": "uint16",
+          "width": 2,
+          "signedness": "unsigned",
+          "endianness": "little"
+        },
+        "safety": "read-only-proven-in-stated-scope",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": null,
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:98",
+        "id": 98,
+        "oem_direction": "tpdo",
+        "bridge_roles": [
+          "receive"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 2,
+          "type": "uint16",
+          "width": 2,
+          "signedness": "unsigned",
+          "endianness": "little"
+        },
+        "safety": "read-only-proven-in-stated-scope",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": null,
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:115",
+        "id": 115,
+        "oem_direction": "tpdo",
+        "bridge_roles": [
+          "receive"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 0,
+          "type": "bool",
+          "width": 1,
+          "signedness": "boolean",
+          "endianness": "not-applicable"
+        },
+        "safety": "read-only-proven-in-stated-scope",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": null,
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:116",
+        "id": 116,
+        "oem_direction": "tpdo",
+        "bridge_roles": [
+          "receive"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 0,
+          "type": "bool",
+          "width": 1,
+          "signedness": "boolean",
+          "endianness": "not-applicable"
+        },
+        "safety": "read-only-proven-in-stated-scope",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": null,
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:117",
+        "id": 117,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 1,
+          "type": "uint8",
+          "width": 1,
+          "signedness": "unsigned",
+          "endianness": "not-applicable"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:118",
+        "id": 118,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 1,
+          "type": "uint8",
+          "width": 1,
+          "signedness": "unsigned",
+          "endianness": "not-applicable"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:119",
+        "id": 119,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 2,
+          "type": "uint16",
+          "width": 2,
+          "signedness": "unsigned",
+          "endianness": "little"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:120",
+        "id": 120,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 2,
+          "type": "uint16",
+          "width": 2,
+          "signedness": "unsigned",
+          "endianness": "little"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:121",
+        "id": 121,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 2,
+          "type": "uint16",
+          "width": 2,
+          "signedness": "unsigned",
+          "endianness": "little"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:122",
+        "id": 122,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 2,
+          "type": "uint16",
+          "width": 2,
+          "signedness": "unsigned",
+          "endianness": "little"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:128",
+        "id": 128,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 2,
+          "type": "uint16",
+          "width": 2,
+          "signedness": "unsigned",
+          "endianness": "little"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:129",
+        "id": 129,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 2,
+          "type": "uint16",
+          "width": 2,
+          "signedness": "unsigned",
+          "endianness": "little"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:130",
+        "id": 130,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 2,
+          "type": "uint16",
+          "width": 2,
+          "signedness": "unsigned",
+          "endianness": "little"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:144",
+        "id": 144,
+        "oem_direction": "tpdo",
+        "bridge_roles": [
+          "receive"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 2,
+          "type": "uint16",
+          "width": 2,
+          "signedness": "unsigned",
+          "endianness": "little"
+        },
+        "safety": "read-only-proven-in-stated-scope",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": null,
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:145",
+        "id": 145,
+        "oem_direction": "tpdo",
+        "bridge_roles": [
+          "receive"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 2,
+          "type": "uint16",
+          "width": 2,
+          "signedness": "unsigned",
+          "endianness": "little"
+        },
+        "safety": "read-only-proven-in-stated-scope",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": null,
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:146",
+        "id": 146,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 2,
+          "type": "uint16",
+          "width": 2,
+          "signedness": "unsigned",
+          "endianness": "little"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:176",
+        "id": 176,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 1,
+          "type": "uint8",
+          "width": 1,
+          "signedness": "unsigned",
+          "endianness": "not-applicable"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:192",
+        "id": 192,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 2,
+          "type": "uint16",
+          "width": 2,
+          "signedness": "unsigned",
+          "endianness": "little"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:208",
+        "id": 208,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 1,
+          "type": "uint8",
+          "width": 1,
+          "signedness": "unsigned",
+          "endianness": "not-applicable"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:209",
+        "id": 209,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 6,
+          "type": "int16",
+          "width": 2,
+          "signedness": "signed",
+          "endianness": "little"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:210",
+        "id": 210,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 0,
+          "type": "bool",
+          "width": 1,
+          "signedness": "boolean",
+          "endianness": "not-applicable"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:211",
+        "id": 211,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 0,
+          "type": "bool",
+          "width": 1,
+          "signedness": "boolean",
+          "endianness": "not-applicable"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:212",
+        "id": 212,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 6,
+          "type": "int16",
+          "width": 2,
+          "signedness": "signed",
+          "endianness": "little"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:213",
+        "id": 213,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 2,
+          "type": "uint16",
+          "width": 2,
+          "signedness": "unsigned",
+          "endianness": "little"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:214",
+        "id": 214,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 2,
+          "type": "uint16",
+          "width": 2,
+          "signedness": "unsigned",
+          "endianness": "little"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:215",
+        "id": 215,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 2,
+          "type": "uint16",
+          "width": 2,
+          "signedness": "unsigned",
+          "endianness": "little"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:216",
+        "id": 216,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 2,
+          "type": "uint16",
+          "width": 2,
+          "signedness": "unsigned",
+          "endianness": "little"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:217",
+        "id": 217,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 2,
+          "type": "uint16",
+          "width": 2,
+          "signedness": "unsigned",
+          "endianness": "little"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:218",
+        "id": 218,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 2,
+          "type": "uint16",
+          "width": 2,
+          "signedness": "unsigned",
+          "endianness": "little"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:219",
+        "id": 219,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 2,
+          "type": "uint16",
+          "width": 2,
+          "signedness": "unsigned",
+          "endianness": "little"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:220",
+        "id": 220,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 6,
+          "type": "int16",
+          "width": 2,
+          "signedness": "signed",
+          "endianness": "little"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:221",
+        "id": 221,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 6,
+          "type": "int16",
+          "width": 2,
+          "signedness": "signed",
+          "endianness": "little"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:222",
+        "id": 222,
+        "oem_direction": "tpdo",
+        "bridge_roles": [
+          "receive"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 0,
+          "type": "bool",
+          "width": 1,
+          "signedness": "boolean",
+          "endianness": "not-applicable"
+        },
+        "safety": "read-only-proven-in-stated-scope",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": null,
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:224",
+        "id": 224,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 1,
+          "type": "uint8",
+          "width": 1,
+          "signedness": "unsigned",
+          "endianness": "not-applicable"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:225",
+        "id": 225,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 1,
+          "type": "uint8",
+          "width": 1,
+          "signedness": "unsigned",
+          "endianness": "not-applicable"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:226",
+        "id": 226,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 2,
+          "type": "uint16",
+          "width": 2,
+          "signedness": "unsigned",
+          "endianness": "little"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:227",
+        "id": 227,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 1,
+          "type": "uint8",
+          "width": 1,
+          "signedness": "unsigned",
+          "endianness": "not-applicable"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:228",
+        "id": 228,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 1,
+          "type": "uint8",
+          "width": 1,
+          "signedness": "unsigned",
+          "endianness": "not-applicable"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:229",
+        "id": 229,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 0,
+          "type": "bool",
+          "width": 1,
+          "signedness": "boolean",
+          "endianness": "not-applicable"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:230",
+        "id": 230,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 4,
+          "type": "uint64",
+          "width": 8,
+          "signedness": "unsigned",
+          "endianness": "little"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:256",
+        "id": 256,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 1,
+          "type": "uint8",
+          "width": 1,
+          "signedness": "unsigned",
+          "endianness": "not-applicable"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:257",
+        "id": 257,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 1,
+          "type": "uint8",
+          "width": 1,
+          "signedness": "unsigned",
+          "endianness": "not-applicable"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:273",
+        "id": 273,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 6,
+          "type": "int16",
+          "width": 2,
+          "signedness": "signed",
+          "endianness": "little"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:274",
+        "id": 274,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 6,
+          "type": "int16",
+          "width": 2,
+          "signedness": "signed",
+          "endianness": "little"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:275",
+        "id": 275,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 6,
+          "type": "int16",
+          "width": 2,
+          "signedness": "signed",
+          "endianness": "little"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:276",
+        "id": 276,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 6,
+          "type": "int16",
+          "width": 2,
+          "signedness": "signed",
+          "endianness": "little"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:277",
+        "id": 277,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 6,
+          "type": "int16",
+          "width": 2,
+          "signedness": "signed",
+          "endianness": "little"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:278",
+        "id": 278,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 6,
+          "type": "int16",
+          "width": 2,
+          "signedness": "signed",
+          "endianness": "little"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:289",
+        "id": 289,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 1,
+          "type": "uint8",
+          "width": 1,
+          "signedness": "unsigned",
+          "endianness": "not-applicable"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:290",
+        "id": 290,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 1,
+          "type": "uint8",
+          "width": 1,
+          "signedness": "unsigned",
+          "endianness": "not-applicable"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:291",
+        "id": 291,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 1,
+          "type": "uint8",
+          "width": 1,
+          "signedness": "unsigned",
+          "endianness": "not-applicable"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:292",
+        "id": 292,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 1,
+          "type": "uint8",
+          "width": 1,
+          "signedness": "unsigned",
+          "endianness": "not-applicable"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:293",
+        "id": 293,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 1,
+          "type": "uint8",
+          "width": 1,
+          "signedness": "unsigned",
+          "endianness": "not-applicable"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:294",
+        "id": 294,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 1,
+          "type": "uint8",
+          "width": 1,
+          "signedness": "unsigned",
+          "endianness": "not-applicable"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:305",
+        "id": 305,
+        "oem_direction": "tpdo",
+        "bridge_roles": [
+          "receive"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 2,
+          "type": "uint16",
+          "width": 2,
+          "signedness": "unsigned",
+          "endianness": "little"
+        },
+        "safety": "read-only-proven-in-stated-scope",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": null,
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:306",
+        "id": 306,
+        "oem_direction": "tpdo",
+        "bridge_roles": [
+          "receive"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 2,
+          "type": "uint16",
+          "width": 2,
+          "signedness": "unsigned",
+          "endianness": "little"
+        },
+        "safety": "read-only-proven-in-stated-scope",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": null,
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:321",
+        "id": 321,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 2,
+          "type": "uint16",
+          "width": 2,
+          "signedness": "unsigned",
+          "endianness": "little"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:322",
+        "id": 322,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 2,
+          "type": "uint16",
+          "width": 2,
+          "signedness": "unsigned",
+          "endianness": "little"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:323",
+        "id": 323,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 2,
+          "type": "uint16",
+          "width": 2,
+          "signedness": "unsigned",
+          "endianness": "little"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:324",
+        "id": 324,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 2,
+          "type": "uint16",
+          "width": 2,
+          "signedness": "unsigned",
+          "endianness": "little"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:325",
+        "id": 325,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 2,
+          "type": "uint16",
+          "width": 2,
+          "signedness": "unsigned",
+          "endianness": "little"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:326",
+        "id": 326,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 2,
+          "type": "uint16",
+          "width": 2,
+          "signedness": "unsigned",
+          "endianness": "little"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:327",
+        "id": 327,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 2,
+          "type": "uint16",
+          "width": 2,
+          "signedness": "unsigned",
+          "endianness": "little"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:328",
+        "id": 328,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 2,
+          "type": "uint16",
+          "width": 2,
+          "signedness": "unsigned",
+          "endianness": "little"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:329",
+        "id": 329,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 2,
+          "type": "uint16",
+          "width": 2,
+          "signedness": "unsigned",
+          "endianness": "little"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:330",
+        "id": 330,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 2,
+          "type": "uint16",
+          "width": 2,
+          "signedness": "unsigned",
+          "endianness": "little"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:337",
+        "id": 337,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 3,
+          "type": "uint32",
+          "width": 4,
+          "signedness": "unsigned",
+          "endianness": "little"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:338",
+        "id": 338,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 3,
+          "type": "uint32",
+          "width": 4,
+          "signedness": "unsigned",
+          "endianness": "little"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:339",
+        "id": 339,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 3,
+          "type": "uint32",
+          "width": 4,
+          "signedness": "unsigned",
+          "endianness": "little"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:340",
+        "id": 340,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 3,
+          "type": "uint32",
+          "width": 4,
+          "signedness": "unsigned",
+          "endianness": "little"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:341",
+        "id": 341,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 3,
+          "type": "uint32",
+          "width": 4,
+          "signedness": "unsigned",
+          "endianness": "little"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:342",
+        "id": 342,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 3,
+          "type": "uint32",
+          "width": 4,
+          "signedness": "unsigned",
+          "endianness": "little"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:343",
+        "id": 343,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 3,
+          "type": "uint32",
+          "width": 4,
+          "signedness": "unsigned",
+          "endianness": "little"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:344",
+        "id": 344,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 3,
+          "type": "uint32",
+          "width": 4,
+          "signedness": "unsigned",
+          "endianness": "little"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:345",
+        "id": 345,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 3,
+          "type": "uint32",
+          "width": 4,
+          "signedness": "unsigned",
+          "endianness": "little"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:346",
+        "id": 346,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 3,
+          "type": "uint32",
+          "width": 4,
+          "signedness": "unsigned",
+          "endianness": "little"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:369",
+        "id": 369,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 1,
+          "type": "uint8",
+          "width": 1,
+          "signedness": "unsigned",
+          "endianness": "not-applicable"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:370",
+        "id": 370,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 1,
+          "type": "uint8",
+          "width": 1,
+          "signedness": "unsigned",
+          "endianness": "not-applicable"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:371",
+        "id": 371,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 1,
+          "type": "uint8",
+          "width": 1,
+          "signedness": "unsigned",
+          "endianness": "not-applicable"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:372",
+        "id": 372,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 1,
+          "type": "uint8",
+          "width": 1,
+          "signedness": "unsigned",
+          "endianness": "not-applicable"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:384",
+        "id": 384,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 6,
+          "type": "int16",
+          "width": 2,
+          "signedness": "signed",
+          "endianness": "little"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:385",
+        "id": 385,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 2,
+          "type": "uint16",
+          "width": 2,
+          "signedness": "unsigned",
+          "endianness": "little"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:386",
+        "id": 386,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 0,
+          "type": "bool",
+          "width": 1,
+          "signedness": "boolean",
+          "endianness": "not-applicable"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:400",
+        "id": 400,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 6,
+          "type": "int16",
+          "width": 2,
+          "signedness": "signed",
+          "endianness": "little"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:401",
+        "id": 401,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 1,
+          "type": "uint8",
+          "width": 1,
+          "signedness": "unsigned",
+          "endianness": "not-applicable"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:402",
+        "id": 402,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 0,
+          "type": "bool",
+          "width": 1,
+          "signedness": "boolean",
+          "endianness": "not-applicable"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:416",
+        "id": 416,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 6,
+          "type": "int16",
+          "width": 2,
+          "signedness": "signed",
+          "endianness": "little"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:417",
+        "id": 417,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 6,
+          "type": "int16",
+          "width": 2,
+          "signedness": "signed",
+          "endianness": "little"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:418",
+        "id": 418,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 1,
+          "type": "uint8",
+          "width": 1,
+          "signedness": "unsigned",
+          "endianness": "not-applicable"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:419",
+        "id": 419,
+        "oem_direction": "both",
+        "bridge_roles": [
+          "receive",
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 0,
+          "type": "bool",
+          "width": 1,
+          "signedness": "boolean",
+          "endianness": "not-applicable"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:513",
+        "id": 513,
+        "oem_direction": "rpdo",
+        "bridge_roles": [
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 2,
+          "type": "uint16",
+          "width": 2,
+          "signedness": "unsigned",
+          "endianness": "little"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": null,
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:514",
+        "id": 514,
+        "oem_direction": "rpdo",
+        "bridge_roles": [
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 2,
+          "type": "uint16",
+          "width": 2,
+          "signedness": "unsigned",
+          "endianness": "little"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": null,
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:515",
+        "id": 515,
+        "oem_direction": "rpdo",
+        "bridge_roles": [
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 2,
+          "type": "uint16",
+          "width": 2,
+          "signedness": "unsigned",
+          "endianness": "little"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": null,
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:516",
+        "id": 516,
+        "oem_direction": "rpdo",
+        "bridge_roles": [
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 2,
+          "type": "uint16",
+          "width": 2,
+          "signedness": "unsigned",
+          "endianness": "little"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": null,
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:517",
+        "id": 517,
+        "oem_direction": "rpdo",
+        "bridge_roles": [
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 0,
+          "type": "bool",
+          "width": 1,
+          "signedness": "boolean",
+          "endianness": "not-applicable"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": null,
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:518",
+        "id": 518,
+        "oem_direction": "rpdo",
+        "bridge_roles": [
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 0,
+          "type": "bool",
+          "width": 1,
+          "signedness": "boolean",
+          "endianness": "not-applicable"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": null,
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:519",
+        "id": 519,
+        "oem_direction": "rpdo",
+        "bridge_roles": [
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 0,
+          "type": "bool",
+          "width": 1,
+          "signedness": "boolean",
+          "endianness": "not-applicable"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": null,
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:520",
+        "id": 520,
+        "oem_direction": "rpdo",
+        "bridge_roles": [
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 0,
+          "type": "bool",
+          "width": 1,
+          "signedness": "boolean",
+          "endianness": "not-applicable"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": null,
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:521",
+        "id": 521,
+        "oem_direction": "rpdo",
+        "bridge_roles": [
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 6,
+          "type": "int16",
+          "width": 2,
+          "signedness": "signed",
+          "endianness": "little"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": null,
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:522",
+        "id": 522,
+        "oem_direction": "rpdo",
+        "bridge_roles": [
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 6,
+          "type": "int16",
+          "width": 2,
+          "signedness": "signed",
+          "endianness": "little"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": null,
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:523",
+        "id": 523,
+        "oem_direction": "rpdo",
+        "bridge_roles": [
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 6,
+          "type": "int16",
+          "width": 2,
+          "signedness": "signed",
+          "endianness": "little"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": null,
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:1024",
+        "id": 1024,
+        "oem_direction": "rpdo",
+        "bridge_roles": [
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 2,
+          "type": "uint16",
+          "width": 2,
+          "signedness": "unsigned",
+          "endianness": "little"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": null,
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false,
+        "condition_fact": "conditional per-group RPDO; message mapping depends on runtime group bit 0; exact group set and multiplicity unresolved; periodic outbound RTR poll with peer count > 0 (clamped 8) and DLC == 2; P7 input admission owns execution"
+      },
+      {
+        "key": "pdo:1025",
+        "id": 1025,
+        "oem_direction": "rpdo",
+        "bridge_roles": [
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 2,
+          "type": "uint16",
+          "width": 2,
+          "signedness": "unsigned",
+          "endianness": "little"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": null,
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false,
+        "condition_fact": "conditional per-group RPDO; message mapping depends on runtime group bit 1; exact group set and multiplicity unresolved; periodic outbound RTR poll with peer count > 1 (clamped 8) and DLC == 2; P7 input admission owns execution"
+      },
+      {
+        "key": "pdo:1026",
+        "id": 1026,
+        "oem_direction": "rpdo",
+        "bridge_roles": [
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 2,
+          "type": "uint16",
+          "width": 2,
+          "signedness": "unsigned",
+          "endianness": "little"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": null,
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false,
+        "condition_fact": "conditional per-group RPDO; message mapping depends on runtime group bit 2; exact group set and multiplicity unresolved; periodic outbound RTR poll with peer count > 2 (clamped 8) and DLC == 2; P7 input admission owns execution"
+      },
+      {
+        "key": "pdo:1027",
+        "id": 1027,
+        "oem_direction": "rpdo",
+        "bridge_roles": [
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 2,
+          "type": "uint16",
+          "width": 2,
+          "signedness": "unsigned",
+          "endianness": "little"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": null,
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false,
+        "condition_fact": "conditional per-group RPDO; message mapping depends on runtime group bit 3; exact group set and multiplicity unresolved; periodic outbound RTR poll with peer count > 3 (clamped 8) and DLC == 2; P7 input admission owns execution"
+      },
+      {
+        "key": "pdo:1028",
+        "id": 1028,
+        "oem_direction": "rpdo",
+        "bridge_roles": [
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 2,
+          "type": "uint16",
+          "width": 2,
+          "signedness": "unsigned",
+          "endianness": "little"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": null,
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false,
+        "condition_fact": "conditional per-group RPDO; message mapping depends on runtime group bit 4; exact group set and multiplicity unresolved; periodic outbound RTR poll with peer count > 4 (clamped 8) and DLC == 2; P7 input admission owns execution"
+      },
+      {
+        "key": "pdo:1029",
+        "id": 1029,
+        "oem_direction": "rpdo",
+        "bridge_roles": [
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 2,
+          "type": "uint16",
+          "width": 2,
+          "signedness": "unsigned",
+          "endianness": "little"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": null,
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false,
+        "condition_fact": "conditional per-group RPDO; message mapping depends on runtime group bit 5; exact group set and multiplicity unresolved; periodic outbound RTR poll with peer count > 5 (clamped 8) and DLC == 2; P7 input admission owns execution"
+      },
+      {
+        "key": "pdo:1030",
+        "id": 1030,
+        "oem_direction": "rpdo",
+        "bridge_roles": [
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 2,
+          "type": "uint16",
+          "width": 2,
+          "signedness": "unsigned",
+          "endianness": "little"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": null,
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false,
+        "condition_fact": "conditional per-group RPDO; message mapping depends on runtime group bit 6; exact group set and multiplicity unresolved; periodic outbound RTR poll with peer count > 6 (clamped 8) and DLC == 2; P7 input admission owns execution"
+      },
+      {
+        "key": "pdo:1031",
+        "id": 1031,
+        "oem_direction": "rpdo",
+        "bridge_roles": [
+          "input"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 2,
+          "type": "uint16",
+          "width": 2,
+          "signedness": "unsigned",
+          "endianness": "little"
+        },
+        "safety": "mutating",
+        "eligibility": "review-only",
+        "receive_gate": null,
+        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false,
+        "condition_fact": "conditional per-group RPDO; message mapping depends on runtime group bit 7; exact group set and multiplicity unresolved; periodic outbound RTR poll with peer count > 7 (clamped 8) and DLC == 2; P7 input admission owns execution"
+      },
+      {
+        "key": "pdo:1281",
+        "id": 1281,
+        "oem_direction": "tpdo",
+        "bridge_roles": [
+          "receive"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 2,
+          "type": "uint16",
+          "width": 2,
+          "signedness": "unsigned",
+          "endianness": "little"
+        },
+        "safety": "read-only-proven-in-stated-scope",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": null,
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:1282",
+        "id": 1282,
+        "oem_direction": "tpdo",
+        "bridge_roles": [
+          "receive"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 2,
+          "type": "uint16",
+          "width": 2,
+          "signedness": "unsigned",
+          "endianness": "little"
+        },
+        "safety": "read-only-proven-in-stated-scope",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": null,
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:1283",
+        "id": 1283,
+        "oem_direction": "tpdo",
+        "bridge_roles": [
+          "receive"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 2,
+          "type": "uint16",
+          "width": 2,
+          "signedness": "unsigned",
+          "endianness": "little"
+        },
+        "safety": "read-only-proven-in-stated-scope",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": null,
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:1284",
+        "id": 1284,
+        "oem_direction": "tpdo",
+        "bridge_roles": [
+          "receive"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 2,
+          "type": "uint16",
+          "width": 2,
+          "signedness": "unsigned",
+          "endianness": "little"
+        },
+        "safety": "read-only-proven-in-stated-scope",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": null,
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:1285",
+        "id": 1285,
+        "oem_direction": "tpdo",
+        "bridge_roles": [
+          "receive"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 2,
+          "type": "uint16",
+          "width": 2,
+          "signedness": "unsigned",
+          "endianness": "little"
+        },
+        "safety": "read-only-proven-in-stated-scope",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": null,
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:1286",
+        "id": 1286,
+        "oem_direction": "tpdo",
+        "bridge_roles": [
+          "receive"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 2,
+          "type": "uint16",
+          "width": 2,
+          "signedness": "unsigned",
+          "endianness": "little"
+        },
+        "safety": "read-only-proven-in-stated-scope",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": null,
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:1287",
+        "id": 1287,
+        "oem_direction": "tpdo",
+        "bridge_roles": [
+          "receive"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 2,
+          "type": "uint16",
+          "width": 2,
+          "signedness": "unsigned",
+          "endianness": "little"
+        },
+        "safety": "read-only-proven-in-stated-scope",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": null,
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:1288",
+        "id": 1288,
+        "oem_direction": "tpdo",
+        "bridge_roles": [
+          "receive"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 2,
+          "type": "uint16",
+          "width": 2,
+          "signedness": "unsigned",
+          "endianness": "little"
+        },
+        "safety": "read-only-proven-in-stated-scope",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": null,
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:1297",
+        "id": 1297,
+        "oem_direction": "tpdo",
+        "bridge_roles": [
+          "receive"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 0,
+          "type": "bool",
+          "width": 1,
+          "signedness": "boolean",
+          "endianness": "not-applicable"
+        },
+        "safety": "read-only-proven-in-stated-scope",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": null,
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:1298",
+        "id": 1298,
+        "oem_direction": "tpdo",
+        "bridge_roles": [
+          "receive"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 0,
+          "type": "bool",
+          "width": 1,
+          "signedness": "boolean",
+          "endianness": "not-applicable"
+        },
+        "safety": "read-only-proven-in-stated-scope",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": null,
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:1299",
+        "id": 1299,
+        "oem_direction": "tpdo",
+        "bridge_roles": [
+          "receive"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 0,
+          "type": "bool",
+          "width": 1,
+          "signedness": "boolean",
+          "endianness": "not-applicable"
+        },
+        "safety": "read-only-proven-in-stated-scope",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": null,
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:1300",
+        "id": 1300,
+        "oem_direction": "tpdo",
+        "bridge_roles": [
+          "receive"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 0,
+          "type": "bool",
+          "width": 1,
+          "signedness": "boolean",
+          "endianness": "not-applicable"
+        },
+        "safety": "read-only-proven-in-stated-scope",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": null,
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:1301",
+        "id": 1301,
+        "oem_direction": "tpdo",
+        "bridge_roles": [
+          "receive"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 0,
+          "type": "bool",
+          "width": 1,
+          "signedness": "boolean",
+          "endianness": "not-applicable"
+        },
+        "safety": "read-only-proven-in-stated-scope",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": null,
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:1302",
+        "id": 1302,
+        "oem_direction": "tpdo",
+        "bridge_roles": [
+          "receive"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 0,
+          "type": "bool",
+          "width": 1,
+          "signedness": "boolean",
+          "endianness": "not-applicable"
+        },
+        "safety": "read-only-proven-in-stated-scope",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": null,
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:1303",
+        "id": 1303,
+        "oem_direction": "tpdo",
+        "bridge_roles": [
+          "receive"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 0,
+          "type": "bool",
+          "width": 1,
+          "signedness": "boolean",
+          "endianness": "not-applicable"
+        },
+        "safety": "read-only-proven-in-stated-scope",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": null,
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:1304",
+        "id": 1304,
+        "oem_direction": "tpdo",
+        "bridge_roles": [
+          "receive"
+        ],
+        "registration": "registered",
+        "representation": {
+          "selector": 0,
+          "type": "bool",
+          "width": 1,
+          "signedness": "boolean",
+          "endianness": "not-applicable"
+        },
+        "safety": "read-only-proven-in-stated-scope",
+        "eligibility": "review-only",
+        "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
+        "input_gate": null,
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:524",
+        "id": 524,
+        "oem_direction": "none",
+        "bridge_roles": [],
+        "registration": "not-registered",
+        "representation": {
+          "selector": null,
+          "type": null,
+          "width": null,
+          "signedness": null,
+          "endianness": null,
+          "unresolved": true
+        },
+        "safety": "not-applicable",
+        "eligibility": "not-applicable",
+        "receive_gate": null,
+        "input_gate": null,
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:1056",
+        "id": 1056,
+        "oem_direction": "none",
+        "bridge_roles": [],
+        "registration": "not-registered",
+        "representation": {
+          "selector": null,
+          "type": null,
+          "width": null,
+          "signedness": null,
+          "endianness": null,
+          "unresolved": true
+        },
+        "safety": "not-applicable",
+        "eligibility": "not-applicable",
+        "receive_gate": null,
+        "input_gate": null,
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:1124",
+        "id": 1124,
+        "oem_direction": "none",
+        "bridge_roles": [],
+        "registration": "not-registered",
+        "representation": {
+          "selector": null,
+          "type": null,
+          "width": null,
+          "signedness": null,
+          "endianness": null,
+          "unresolved": true
+        },
+        "safety": "not-applicable",
+        "eligibility": "not-applicable",
+        "receive_gate": null,
+        "input_gate": null,
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:1125",
+        "id": 1125,
+        "oem_direction": "none",
+        "bridge_roles": [],
+        "registration": "not-registered",
+        "representation": {
+          "selector": null,
+          "type": null,
+          "width": null,
+          "signedness": null,
+          "endianness": null,
+          "unresolved": true
+        },
+        "safety": "not-applicable",
+        "eligibility": "not-applicable",
+        "receive_gate": null,
+        "input_gate": null,
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:1126",
+        "id": 1126,
+        "oem_direction": "none",
+        "bridge_roles": [],
+        "registration": "not-registered",
+        "representation": {
+          "selector": null,
+          "type": null,
+          "width": null,
+          "signedness": null,
+          "endianness": null,
+          "unresolved": true
+        },
+        "safety": "not-applicable",
+        "eligibility": "not-applicable",
+        "receive_gate": null,
+        "input_gate": null,
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      },
+      {
+        "key": "pdo:1127",
+        "id": 1127,
+        "oem_direction": "none",
+        "bridge_roles": [],
+        "registration": "not-registered",
+        "representation": {
+          "selector": null,
+          "type": null,
+          "width": null,
+          "signedness": null,
+          "endianness": null,
+          "unresolved": true
+        },
+        "safety": "not-applicable",
+        "eligibility": "not-applicable",
+        "receive_gate": null,
+        "input_gate": null,
+        "conditional": false,
+        "default_enabled": false,
+        "send_authorized": false
+      }
+    ]
+  }
+}

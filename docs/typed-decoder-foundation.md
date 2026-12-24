@@ -10,7 +10,7 @@ selection/admission framework, outcome state, serving adapter or command engine.
 
 The original numeric PDO decoder covered only a narrow slice and duplicated part
 of the protocol representation knowledge later needed by RMI reads. The shared
-contract now follows the established R1.10.0 selector, identifier, GET,
+contract follows the project's established selector, identifier, GET,
 multi-GET and wire-error definitions. Public source of truth in this branch:
 
 - `components/zehnder_comfoair_q/representation.h` — shared representation
@@ -24,8 +24,8 @@ multi-GET and wire-error definitions. Public source of truth in this branch:
 - `docs/rmi-wire-codecs.md` and `docs/protocol-declarations.md` — detailed
   contracts, edge cases and examples.
 
-The selected firmware reference evidence remains private outside this repository;
-this public documentation states the resulting wire contracts and their limits.
+The public source files and documentation state the wire contracts and their
+limits.
 
 ## Shared representation contract
 
@@ -74,30 +74,36 @@ directly: it retains canonical `WireValue`/`RepresentationValue` values and
 copies exact encoded bytes for fixed-width and bounded `TEXT` results; see
 `docs/raw-state-store.md`.
 
-`ZehnderComfoAirQ::receive_duration_state()` (PDO 81/82) previously lived in a
-private four-byte little-endian byte loop inside the serving function. It now
-calls `decode_representation(Representation::UINT32, ...)` once, then commits the
-decoded `RepresentationValue`, original encoded bytes, origin and receipt time to
-the shared raw state store. It returns the store outcome and requires no entity
-or processing component.
+In the cumulative P4 branch the duration-only `receive_duration_state()` /
+`publish_duration_state()` path was superseded by the selected-PDO pipeline.
+`PdoPipeline::receive()` (through `ZehnderComfoAirQ::receive_pdo()`, reached from
+the component's `CanFrameListener` root) validates the selected declared
+representation, calls `decode_representation()` once, and commits the decoded
+`RepresentationValue`, original encoded bytes, origin and receipt time to the
+shared persistent-source store. It returns an explicit `PdoReceiveResult` and
+requires no entity or processing component; receive-only selections decode
+without allocating store state.
 
-`ZehnderComfoAirQ::publish_duration_state()` is the optional serving wrapper used
-by the production duration entities when `sensor` and `text_sensor` components
-are compiled. It calls `receive_duration_state()` and publishes from the accepted
-stored sample; a rejected frame falls through to no publication. Observable
-behavior is unchanged:
+Optional stored-only serving is provided by `pdo_serving.h` helpers driven by
+`on_pdo` commit triggers when entities are compiled. Each helper reads only an
+accepted stored/event sample and publishes from a copied `PdoStateSample`; a
+rejected frame falls through to no publication. Observable duration behavior is
+unchanged:
 
-- only four-byte payloads are accepted; every other width is ignored;
-- the raw `sensor` still receives the decoded seconds as a float;
+- only four-byte `UINT32` payloads are accepted; every other width is rejected;
+- the raw `sensor` still receives the decoded value as a float;
 - the formatted `text_sensor` still receives the existing human-readable text;
-- `0xffffffff` still means "no scheduled change" (`n/a`).
+- `0xffffffff` is still rendered as application text `n/a` by the existing
+  duration presentation; the physical time unit and sentinel meaning remain
+  unknown.
 
-Every duration event has exactly one authoritative decoder; there is no shadow or
-old/new dual decode. The raw decoder value is exact, but the published raw sensor
-is an ESPHome `float`, so values above 2^24 can round. This slice does not claim
-the entity is a raw datastore or that HA floats retain `UINT32` precision. The
-raw-state store slice keeps the exact integer, encoded frame and accepted
-commit identity independently of the entity; see `docs/raw-state-store.md`.
+Every selected PDO event has exactly one authoritative decode; there is no
+shadow or old/new dual decode. The raw decoded value is exact, but the published
+raw sensor is an ESPHome `float`, so values above 2^24 can round. This foundation
+does not claim the entity is a raw datastore or that HA floats retain `UINT32`
+precision. The shared raw-state store keeps the exact integer, encoded frame and
+accepted commit identity independently of the entity; see
+`docs/raw-state-store.md` and `docs/selected-pdo-raw-boundary.md`.
 
 ## Declared protocol catalogue
 
@@ -136,12 +142,14 @@ the later shared read layer.
 
 ## Migrated production callers and removed code
 
-1. **Duration decode** (`ZehnderComfoAirQ::publish_duration_state()`, PDO 81/82)
-   now calls `decode_representation(Representation::UINT32, ...)` through its
-   message bytes. Observable behavior is unchanged: only four-byte payloads
-   publish; the raw sensor still publishes seconds as a float; the formatted text
-   still keeps its existing human-readable mapping and `0xffffffff` remains
-   `n/a`. Entity floats do not become the exact source authority.
+1. **Selected PDO decode** (`PdoPipeline::receive()`, reached by
+   `ZehnderComfoAirQ::receive_pdo()` for the selected PDO bindings including
+   duration 81/82) now calls `decode_representation()` exactly once with the
+   declared `Representation` through the selected pipeline. Observable duration
+   behavior is unchanged: only four-byte payloads are accepted; the raw sensor
+   still publishes value as a float; the formatted text still keeps its existing
+   human-readable mapping and `0xffffffff` remains `n/a`. Entity floats do not
+   become the exact source authority.
 2. **Command identifier construction** (`ZehnderComfoAirQ::send_command()`) now
    fills `RmiIdentifier` and calls `make_rmi_identifier()`. The replaced private
    `get_command_can_id_()` declaration and implementation are removed; there is
@@ -149,10 +157,10 @@ the later shared read layer.
    still supplies sequence values, and command payloads, order, fragmentation,
    RTR/data flags and sequence behavior are preserved.
 
-The legacy generic `publish_state(size, is_unsigned)` and
-`comfoair_on_frame_case` PDO paths still infer width from payload length and
-retain their old bindings. They are not silently claimed migrated: per-PDO
-declarations and the selected PDO pipeline belong to the later P4 increment.
+The earlier legacy generic `publish_state(size, is_unsigned)` and
+`comfoair_on_frame_case` PDO paths are removed in the cumulative P4 branch; the
+per-PDO selection compiler and selected pipeline replace them for all 44 default
+plus optional 226/230 bindings. No shadow decoder or width-inference route remains.
 
 ## Failure behavior and limits
 

@@ -11,19 +11,21 @@ component, ESPHome entities, and production YAML automations. No ESP32 or unit
 is needed. Only the physical CAN transport is fake: it supplies PDO frames and
 records transmitted command frames. Generated files stay in `tests/.esphome`.
 
-The host suite runs the merged four-trigger production composition (base two
-plus the optional airflow-constraints and modulated-fan-speed entries) and a
-zero-listener component configuration, each on a fresh boot and a saved-
-preference restart. The zero-listener fixture also proves the real control send
-path, native receive callback and refusal of later reservation/registration.
+The host suite runs the merged production composition (the internal selected-PDO
+root listener plus the one diagnostic raw trigger; all46 selections and three
+`on_pdo` callbacks add no listeners) and a zero raw-trigger component
+configuration (internal root listener only), each on a fresh boot and a saved-
+preference restart. The zero-raw-trigger fixture also proves the real control
+send path, native receive callback and refusal of later reservation/registration.
 
 ## Generic listener lifecycle checks
 
 `python -B tests/test_listener_source_contract.py` is a supplementary source/API
-check for the P1 generic listener boundary: bounded reservation, checked
-registration and construction-time trigger failure propagation, with no
-protocol-specific or phantom internal listener. Runtime and emitted-code proof
-live in the CAN transport and host checks; this script is not a runtime test.
+check for the generic listener boundary together with the cumulative P4 root
+consumer composition: bounded reservation, checked registration, construction-
+time raw trigger failure propagation, pre-connect root registration and codegen
+count `1 + on_frame`. Runtime and emitted-code proof live in the CAN transport
+and host checks; this script is not a runtime test.
 
 ## Pure representation and RMI wire codec checks
 
@@ -33,7 +35,7 @@ them without ESPHome.
 
 - The representation checks cover one BOOL authority for all 256 one-byte values
   normalized to canonical unsigned 0/1 with input bytes unchanged (including the
-  named current `02`/`ff` vectors), exact numeric widths and literal byte order
+  named `02`/`ff` wire cases), exact numeric widths and literal byte order
   (including unsigned `UINT64` bit 63), signed sign-extension and `INT64` limits,
   raw `VERSION`, bounded TEXT capacity/NUL/consumption rules, unknown and
   unadopted INT32/TIME rejection, canonical-value fitting and atomic failures.
@@ -66,20 +68,44 @@ snapshots, borrowed-slot replacement and exhaustion boundary), wrap-safe uint32
 ages with caller-owned staleness, exact nine-byte/full-capacity `TEXT` retention
 with explicit capacity and caller-buffer mutation, malformed/over-bound `TEXT`
 rejection, rejected cross-partition isolation, custom identity-policy
-validity/lookup/match/overlap behavior and no heap allocation per numeric or
-TEXT commit. See `docs/raw-state-store.md`; the real duration
+validity/lookup/match/overlap behavior, migrated P4 `PdoStatePolicy`
+wildcard/exact node isolation, group-provenance/equality, PDO reconfigure
+high-water and invalid/overlap rejection, and no heap allocation per numeric or
+TEXT commit. See `docs/raw-state-store.md`; the real selected PDO
 receive/store/serve path stays in `test_startup.py`.
 
 ## Entity-free raw-state host checks
 
 `python tests/test_entity_free.py` generates a real host configuration with only
-the component, CAN transport and a raw `on_frame` automation calling
-`receive_duration_state`; no sensor, binary_sensor or text_sensor component is
-configured. It compiles the firmware, verifies those entity defines are absent,
-then runs `tests/entity_free_checks.cpp` to exercise real PDO 81/82 RX, exact raw
-reads, commit identities, malformed/unselected rejection and no TX/solicitation.
-The same environment variables as `test_startup.py` select ASan/UBSan or iterator
-bounds builds.
+the component, CAN transport and selected `pdo_selection` cache entries; no
+sensor, binary_sensor or text_sensor component is configured. It compiles the
+firmware, verifies those entity defines and optional serving includes are absent,
+then runs `tests/entity_free_checks.cpp` to exercise real PDO 81/82 RX through the
+component listener, exact raw reads, source/selector identity, commit identities,
+malformed/unselected rejection and no TX/solicitation. The same environment
+variables as `test_startup.py` select ASan/UBSan or iterator bounds builds.
+
+## Pure selected-PDO pipeline checks
+
+`python tests/test_pdo_pipeline.py` compiles `tests/pdo_pipeline_checks.cpp` the
+same way and without ESPHome. It checks the real bounded pipeline: independent
+definition and selection sets, empty/missing/unknown/duplicate/conflicting
+resolutions, declared-but-unselected endpoints, exact synthetic `UINT32`/
+signed/64-bit/`BOOL` fixtures with literal bits, all 19 BOOL receive items with
+the 17 named wire cases and synthetic `02`/`ff`/`00` normalization,
+group-independent admission across all 256 group octets and all 150 declared
+receive rows with exact provenance, atomic malformed-width/class/scope rejection,
+endpoint/source separation, receipt/origin refresh, wrap-safe ages and no heap
+allocation per receive. A directly supplied noncanonical `RepresentationValue` is
+still rejected by the memory-domain store (see the raw-state store checks). The
+current selected-PDO contract is documented in
+`docs/selected-pdo-raw-boundary.md`; the historical foundation document is
+retained as history. The production receive/store/serve path stays in
+`test_startup.py`.
+
+The final selected API is documented in
+`docs/selected-pdo-raw-boundary.md`; the foundation document is retained as
+history.
 
 ## CAN transport checks
 
@@ -90,8 +116,9 @@ the emitted `CanFrameTrigger` bindings, filters and exact listener reservation/
 failure check. The host helper checks cover zero/exact/overflow budgets,
 reserve-before-add, null/duplicate rejection, successful and failed connect
 lockout, repeat connect, retained payload copies and registration attempts during
-dispatch. A generated zero-listener configuration is also checked for an emitted
-zero reservation and no trigger. It needs `g++` and a `tests/firmware/secrets.yaml`
+dispatch. Generated configurations are also checked for the root+raw reservation
+in zero raw triggers (internal root listener only), one raw diagnostic, multiple
+raw entries, and the merged all46/three-callback host. It needs `g++` and a `tests/firmware/secrets.yaml`
 copy (CI copies `secrets.yaml.example`). It is complementary to `test_startup.py`:
 it verifies the transport code and the actual generated receive bindings, not a
 full ESPHome host runtime.
@@ -139,3 +166,47 @@ configuration and CAN logs around boot are needed to resolve that discrepancy.
 Likewise, the host proves unwanted mode commands, not the physical unit's
 subsequent choice of Medium. Confirm final unit state on hardware before claiming
 all symptoms are resolved.
+
+Exact unsigned 64-bit regression: `python -B tests/test_uint64.py`.
+
+Current selected-PDO checks:
+
+```
+python -B tests/test_pdo_selection.py
+python -B tests/test_selected_host.py
+SCOPE_TEST_MODE=asan python -B tests/test_selected_host.py
+SCOPE_TEST_MODE=bounds python -B tests/test_selected_host.py
+```
+
+The raw host test has no sensor/binary_sensor/text_sensor or processing component.
+Only the physical CAN bus is mocked; component, codec, store and callbacks are
+production code. Production `test_startup.py` covers all46 existing bindings,
+filters, feedback and external controls, including explicit per-row production
+serving/filter proof in `startup_serving_pre.cpp`, `startup_serving_mid.cpp` and
+`startup_serving_post.cpp` (typical/boundary/sentinel inputs, actual
+listener->selection->shared decode/store->on_pdo->serving-helper->entity output,
+receive-value sweep, malformed last-good/no-republish, result/expose gating
+and no TX). The wire-contract versus application-presentation
+classification is in `docs/pdo-bindings.md`; inherited
+units/enum maps/bit labels are not asserted as proven physical facts.
+`test_can_transport.py` generates the host configuration (not a board's optional
+WiFi/Improv dependency path).
+
+Commit identity regression: `python -B tests/test_commit_identity.py` exercises
+same-ms/same-source commits, equal-value commits, reconfiguration, timestamp wrap
+and exact uint64 allocator exhaustion. `python -B tests/test_commit_events.py`
+builds and executes real entity-free and optional stored-serving configurations.
+It checks accepted nested receive during synchronous callback dispatch, that the
+outer event snapshot and all three outer callbacks still serve the original
+value/source/time/commit_id after the nested commit, that nested malformed/
+receive-only/unselected receive consumes no identity, real same-millisecond token
+separation, stale delayed automations, configured-selector isolation, filters/raw
+independence and no TX. Set `SCOPE_TEST_MODE=asan` or `bounds` for instrumented
+host variants. Raw pointers are borrowed; delayed actions carry value metadata
+and commit_id instead.
+`python -B tests/test_duration_reentry.py` reproduces the independent delayed
+`on_pdo` case: while the token1/value1 invocation publishes raw1, an external raw
+callback commits value2 into the same borrowed slot. The invocation must still
+publish raw1/text1s from its validated sample, the exact store must retain
+value2/new token, and no TX may be sent. Set `SCOPE_TEST_MODE=asan` or `bounds`
+for the instrumented variants.

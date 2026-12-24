@@ -1,10 +1,11 @@
 // Pure shared persistent-source store checks: no ESPHome headers, no device, no clock.
 //
 // The production code compiled here is raw_state_store.h and the accepted P2
-// representation.h it consumes. See tests/test_startup.py and
-// tests/test_entity_free.py for the real ESPHome host integration of the
-// duration receive/store/serve path.
+// representation.h it consumes, plus the P4 selected-PDO policy/identity from
+// pdo_pipeline.h. See tests/test_startup.py and tests/test_entity_free.py for
+// the real ESPHome host integration of the selected PDO receive/store/serve path.
 
+#include "pdo_pipeline.h"
 #include "raw_state_store.h"
 
 #include <array>
@@ -849,6 +850,121 @@ void test_larger_text_and_partition_retention() {
           "rejected custom-policy configurations preserve retained state");
 }
 
+void test_pdo_selector_policy_and_reconfigure() {
+    using Store = RawStateStore<StateIdentity, 3, 8, PdoStatePolicy>;
+    const auto state = [](uint16_t endpoint, bool any_node, uint8_t node, uint8_t group) {
+        return StateIdentity{endpoint, any_node, node, group};
+    };
+    const auto source = [&](uint16_t endpoint, uint8_t node, uint8_t group) {
+        return state(endpoint, false, node, group);
+    };
+    const std::array<Store::Selection, 3> selections{{
+        {state(81, true, 0, 0), Representation::UINT32, 0},
+        {state(82, false, 7, 0), Representation::UINT16, 0},
+        {state(82, false, 8, 0), Representation::UINT16, 0},
+    }};
+    Store store;
+    check(store.configure(selections), "PdoStatePolicy configures wildcard and distinct exact source selectors");
+    const uint8_t uint32_value[4] = {4, 3, 2, 1};
+    check(store.commit(source(81, 3, 5), make_fixed_value(Representation::UINT32, 0x01020304, false, uint32_value, 4),
+                       10, make_origin(1)) == RawStateCommit::STORED,
+          "PDO wildcard selector accepts a concrete received source node");
+    const PdoStateSample *wildcard_read = store.get_raw_state(state(81, true, 0, 0));
+    check(wildcard_read != nullptr && wildcard_read->identity.endpoint == 81 &&
+              wildcard_read->identity.node == 3 && !wildcard_read->identity.any_node &&
+              wildcard_read->identity.group == 5 &&
+              wildcard_read->representation == Representation::UINT32 &&
+              wildcard_read->value.raw == 0x01020304 && wildcard_read->encoded_length == 4 &&
+              std::memcmp(wildcard_read->encoded.data(), uint32_value, 4) == 0,
+          "PDO wildcard selector read returns the actual source provenance and exact sample");
+    check(store.get_raw_state(state(81, false, 3, 0)) == nullptr,
+          "configured wildcard selector key is not replaced by an ad-hoc concrete query key");
+    check(store.get_raw_state(state(81, true, 0, 0x99)) == store.get_raw_state(state(81, true, 0, 0)),
+          "PDO group is provenance only and never part of state key equality");
+
+    const uint8_t uint16_value[2] = {0x34, 0x12};
+    check(store.commit(source(82, 7, 0), make_fixed_value(Representation::UINT16, 0x1234, false, uint16_value, 2),
+                       11, make_origin(2)) == RawStateCommit::STORED,
+          "PDO exact-node selector commits the matching source node");
+    check(store.get_raw_state(state(82, false, 7, 0)) != nullptr &&
+              store.get_raw_state(state(82, false, 8, 0)) == nullptr &&
+              store.get_raw_state(state(82, true, 0, 0)) == nullptr,
+          "PDO exact-node selector read is isolated by configured node and wildcard key");
+    check(store.commit(source(82, 9, 0), make_fixed_value(Representation::UINT16, 0x1234, false, uint16_value, 2),
+                       12, make_origin(3)) == RawStateCommit::UNSELECTED,
+          "non-selected source node is rejected for a PDO exact-node selector");
+    check(store.commit(source(82, 7, 0), make_fixed_value(Representation::UINT16, 0x1234, false, uint16_value, 2),
+                       13, make_origin(4)) == RawStateCommit::STORED,
+          "matching exact-node PDO source still commits independently");
+    check(store.get_raw_state(state(82, false, 8, 0)) == nullptr,
+          "committing one exact PDO node does not populate another");
+
+    const auto before_clear = *store.get_raw_state(state(82, false, 7, 0));
+    const std::array<Store::Selection, 3> narrowed{{
+        {state(81, true, 0, 0), Representation::UINT32, 0},
+        {state(82, false, 7, 0), Representation::UNKNOWN, 0},
+        {state(82, false, 8, 0), Representation::UNKNOWN, 0},
+    }};
+    check(store.configure(narrowed), "PDO reconfigure accepts a smaller selected set");
+    check(store.get_raw_state(state(81, true, 0, 0)) == nullptr &&
+              store.get_raw_state(state(82, false, 7, 0)) == nullptr,
+          "successful PDO reconfigure clears samples");
+    check(store.commit(source(81, 3, 5), make_fixed_value(Representation::UINT32, 0x01020304, false, uint32_value, 4),
+                       20, make_origin(5)) == RawStateCommit::STORED,
+          "reconfigured PDO selector accepts commits");
+    const auto *after_clear = store.get_raw_state(state(81, true, 0, 0));
+    check(after_clear != nullptr && after_clear->commit_id > before_clear.commit_id,
+          "PDO reconfiguration never reuses an accepted commit identity");
+    const auto preserved_snapshot = *after_clear;
+    const auto same_pdo_sample = [](const PdoStateSample &left, const PdoStateSample &right) {
+        if (!state_key_equal(left.identity, right.identity) ||
+            left.identity.group != right.identity.group ||
+            left.representation != right.representation || left.value.raw != right.value.raw ||
+            left.value.is_signed != right.value.is_signed || left.encoded_length != right.encoded_length ||
+            left.text_length != right.text_length || left.received_ms != right.received_ms ||
+            left.commit_id != right.commit_id || left.origin.can_id != right.origin.can_id ||
+            left.origin.extended != right.origin.extended ||
+            left.origin.remote_transmission_request != right.origin.remote_transmission_request)
+            return false;
+        for (std::size_t i = 0; i < left.encoded_length; ++i)
+            if (left.encoded[i] != right.encoded[i])
+                return false;
+        return true;
+    };
+
+    const std::array<Store::Selection, 3> duplicate{{
+        {state(81, true, 0, 0), Representation::UINT32, 0},
+        {state(81, true, 0, 0), Representation::UINT32, 0},
+        {state(82, false, 7, 0), Representation::UINT16, 0},
+    }};
+    check(!store.configure(duplicate), "failed PDO reconfigure replaying a duplicate selector is rejected");
+    check(same_pdo_sample(preserved_snapshot, *store.get_raw_state(state(81, true, 0, 0))),
+          "failed PDO reconfigure preserves samples and identities");
+    const std::array<Store::Selection, 3> overlap{{
+        {state(82, true, 0, 0), Representation::UINT16, 0},
+        {state(82, false, 2, 0), Representation::UINT16, 0},
+        {state(1, true, 0, 0), Representation::UNKNOWN, 0},
+    }};
+    check(!store.configure(overlap), "PDO wildcard plus exact selector overlap is rejected");
+    const std::array<Store::Selection, 3> invalid_identity{{
+        {state(0x4000, true, 0, 0), Representation::UINT8, 0},
+        {state(22, true, 1, 0), Representation::UINT8, 0},
+        {state(1, true, 0, 0), Representation::UNKNOWN, 0},
+    }};
+    check(!store.configure(invalid_identity),
+          "out-of-range or wildcard-with-nonzero-node PDO identity rejects the configuration");
+    check(same_pdo_sample(preserved_snapshot, *store.get_raw_state(state(81, true, 0, 0))),
+          "invalid PDO selector configurations preserve the previous retained sample");
+    const uint8_t bad_value[2] = {0x34, 0x12};
+    check(store.commit(state(81, false, 3, 5), make_fixed_value(Representation::UINT16, 0x1234, false, bad_value, 2),
+                       21, make_origin(6)) == RawStateCommit::TYPE_MISMATCH,
+          "PDO policy selection still enforces declared representation after reconfigure");
+    check(store.commit(state(0x4000, false, 3, 5), make_fixed_value(Representation::UINT32, 0x01020304, false,
+                                                                   uint32_value, 4), 22, make_origin(7)) ==
+              RawStateCommit::UNSELECTED,
+          "PDO policy rejects structurally invalid commit identities");
+}
+
 void test_no_per_frame_allocation() {
     using Store = RawStateStore<uint16_t, 2, 16>;
     const std::array<Store::Selection, 2> selections{{
@@ -891,6 +1007,7 @@ int main() {
     test_configure_atomicity_and_identity_lifecycle();
     test_wide_and_narrow_exact_values();
     test_larger_text_and_partition_retention();
+    test_pdo_selector_policy_and_reconfigure();
     test_no_per_frame_allocation();
     if (g_failures != 0) {
         std::printf("FAIL: %d raw-state store assertions failed\n", g_failures);

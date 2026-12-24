@@ -13,9 +13,9 @@ scheduling or protocol filtering beyond raw identifier/mask/flags metadata.
 | --- | --- |
 | `components/zehnder_comfoair_q/can_transport.h/.cpp` | `CanFrameListener`, `CanFrameFilter`, one native `Canbus` callback, bounded reservation/admission/freeze, ordered fan-out and exact send/error forwarding. |
 | `components/zehnder_comfoair_q/can_frame_trigger.h` | Raw `on_frame` automation trigger. Constructor registration converts a missing parent or refused registration into ESPHome's failed component state. |
-| `components/zehnder_comfoair_q/zehnder_comfoair_q.h` | Protocol-neutral root reserve seam `configure_frame_listeners(count)`; the root itself registers no listener. |
-| `components/zehnder_comfoair_q/__init__.py` | Counts exactly the merged `zehnder_comfoair_q.on_frame` entries, emits the reservation/failure check and constructs the raw triggers. |
-| `packages/canbus.yml`, `packages/airflow_constraints.yml`, `packages/modulated_fan_speed.yml` | Real production raw receive bindings; the two optional diagnostic packages each add one entry to the base two. |
+| `components/zehnder_comfoair_q/zehnder_comfoair_q.h/.cpp` | Cumulative P4 selected-PDO root implements `CanFrameListener`. `configure_frame_listeners(listener_count)` reserves the complete budget and registers the root itself before connect; `setup()` only connects and surfaces a missing pre-connect registration as failure. |
+| `components/zehnder_comfoair_q/__init__.py` | Counts the root's unconditional one slot plus the merged `zehnder_comfoair_q.on_frame` entries (`1 + len(...)`), emits the reservation/registration failure check and constructs the raw triggers. Selections and `on_pdo` callbacks are not listeners. |
+| `packages/canbus.yml`, `packages/airflow_constraints.yml`, `packages/modulated_fan_speed.yml` | Base `packages/canbus.yml` keeps the one diagnostic raw `on_frame` entry; the two optional diagnostic packages use `pdo_selection` + `on_pdo` and add no raw trigger. |
 
 ## Registry Contract
 
@@ -73,28 +73,37 @@ callback returns.
 
 ## Root Configuration And Raw Trigger Callers
 
-`ZehnderComfoAirQ::configure_frame_listeners(std::size_t capacity)` forwards
-directly to `transport_.reserve_frame_listeners(capacity)`. It is a
-protocol-neutral configuration seam; the root component does not inherit
-`CanFrameListener` and contributes no internal listener slot. P1 accounts only
-for its real generic raw trigger consumers.
+The generic registry in `can_transport.*` remains protocol-neutral. In the
+cumulative P4 branch the real consumer `ZehnderComfoAirQ` is a `CanFrameListener`
+because it owns the selected-PDO receive route. Its
+`configure_frame_listeners(std::size_t listener_count)` reserves the complete
+budget, registers `this` once (`add_frame_listener(this)`) and records success;
+a zero count, duplicate/refused registration or locked transport returns false
+without silently presenting a working root. The replaced setup-time registration
+is removed; `setup()` only connects the transport and marks the component failed
+if the pre-connect root registration is missing.
 
 During code generation, `components/zehnder_comfoair_q/__init__.py` computes:
 
 ```python
-listener_count = len(config.get(CONF_ON_FRAME, []))
+listener_count = 1 + len(config.get(CONF_ON_FRAME, []))
 ```
 
-and emits the checked reservation before constructing any trigger:
+and emits the checked reservation/registration before constructing any trigger:
 
 ```cpp
 if (!comfoair->configure_frame_listeners(listener_count)) comfoair->mark_failed();
 ```
 
-The merged configuration supplies the exact count: zero when no `on_frame`
-entry exists, two from the base canbus package, and one additional entry for
-each included optional diagnostic package. There is no unconditional internal
-listener increment.
+The root contributes exactly one unconditional listener slot even with an empty
+selection, zero `on_pdo` callbacks or zero `on_frame` entries. Each merged
+`zehnder_comfoair_q.on_frame` entry adds one raw trigger: base `canbus.yml`
+supplies one diagnostic entry, and the optional `airflow_constraints` and
+`modulated_fan_speed` packages use `pdo_selection`/`on_pdo` and add no raw
+trigger. Thus zero raw entries reserve one (root only), one raw entry reserves
+two (root + diagnostic), two raw entries reserve three, and an all46/three
+`on_pdo` callback configuration still reserves only root + its raw diagnostic
+entry.
 
 `CanFrameTrigger` performs its transport registration in its constructor, before
 ESPHome setup calls `ZehnderComfoAirQ::setup()` and connects the transport. If
@@ -132,10 +141,11 @@ zehnder_comfoair_q:
             // Copy x if it must survive this lambda.
 ```
 
-The generated code reserves one slot for this entry and constructs the trigger
-before setup connects the transport. Optional packages add their own
-`zehnder_comfoair_q.on_frame` entry and are counted automatically. A
-configuration with no raw consumers reserves zero slots and remains valid.
+The generated code reserves the internal selected-PDO root slot plus this raw
+entry and constructs the trigger before setup connects the transport. Optional
+packages use `pdo_selection`/`on_pdo` and add no raw trigger. A configuration
+with no raw `on_frame` entries reserves one slot for the internal root and
+remains valid.
 
 A direct transport owner that adds its own listener follows the same order:
 
@@ -172,8 +182,8 @@ if (!transport.connect()) {
 
 | Trigger | Observable behavior | Caller or configuration response | Verification |
 | --- | --- | --- | --- |
-| No `on_frame` entries configured | Codegen emits `configure_frame_listeners(0)`; setup succeeds; native receive dispatch has no listeners and controls still transmit. | Valid production/component configuration; no dummy listener is added. | `tests/test_can_transport.py`, `tests/test_startup.py` zero-listener host config. |
-| Multiple raw consumers, including optional packages | Codegen reserves the exact merged count; all triggers register in construction order before connect. | Every configured entry keeps its filter/automation behavior. | `tests/test_can_transport.py` generated bindings, `tests/test_startup.py` four-trigger merged config. |
+| No `on_frame` entries configured | Codegen emits `configure_frame_listeners(1)`; the internal PDO root registers one listener, setup succeeds and controls still transmit. | Valid production/component configuration; no raw trigger or dummy listener is added. | `tests/test_can_transport.py`, `tests/test_startup.py` zero-raw-trigger host config. |
+| Multiple raw consumers | Codegen reserves `1 + count`; the root registers first and raw triggers register in construction order before connect. | Every configured entry keeps its filter/automation behavior; selections/on_pdo callbacks add no listeners. | `tests/test_can_transport.py` zero/one/multiple generated bindings, `tests/test_startup.py` root + one diagnostic merged all46 config. |
 | `add_frame_listener(nullptr)` | Returns `false`; no slot consumed, registry unchanged. | Treat as configuration failure. | `tests/can_transport_checks.cpp`. |
 | Duplicate listener pointer | Second add returns `false`; original position and capacity remain intact. | Do not register one pointer twice. | `tests/can_transport_checks.cpp`. |
 | Add without or beyond reserved budget | Returns `false`; no mutation; exact-capacity fills are accepted. | Reserve the exact configured budget first. | `tests/can_transport_checks.cpp`. |
@@ -187,8 +197,11 @@ if (!transport.connect()) {
 ## Out Of Scope
 
 - PDO/RMI decoding, declared types, endpoint identity, stores, entities,
-  request scheduling, correlation/sequence state or protocol node roles.
-- Read-group configuration or any protocol-specific listener count contribution.
+  request scheduling, correlation/sequence state or protocol node roles inside
+  the generic transport. The cumulative P4 consumer composition above owns its
+  one real root listener slot and count; the generic registry itself remains
+  protocol-neutral.
+- Read-group configuration or any read-component listener count contribution.
 - Dynamic unsubscription, listener destruction management or per-frame
   registration/allocation.
 - Hidden retry/reordering, arbitrary raw user TX APIs or new traffic.
@@ -200,12 +213,15 @@ host canbus stub by `python -B tests/test_can_transport.py`, including
 reservation, zero/exact/overflow, null/duplicate, successful and failed connect
 locks, repeat connect, retained payload lifetime and registration attempts
 during dispatch. The same script generates real production configurations and
-checks the emitted reservation count, failure check and raw trigger bindings,
-including zero raw consumers.
+checks the emitted reservation count, failure check and raw trigger bindings for
+zero raw triggers (root only), one raw diagnostic (root + entry), multiple raw
+entries (root + entries) and the merged all46/three-callback configuration
+(root + one diagnostic).
 
 `python -B tests/test_listener_source_contract.py` is a supplementary source
-check for the same generic boundary. `ESPHOME_VERSION=2026.10.1 make test` runs
-the real ESPHome host startup/control/feedback/restart regressions for the
-four-trigger merged configuration and a zero-listener configuration; the
-sanitized and bounds variants are run with `ESPHOME_TEST_SANITIZE=1` and
-`ESPHOME_TEST_BOUNDS=1`. See `tests/README.md` for the complete command list.
+check for the generic boundary and cumulative P4 root/trigger/codegen
+composition. `ESPHOME_VERSION=2026.10.1 make test` runs the real ESPHome host
+startup/control/feedback/restart regressions for the merged composition and the
+zero raw-trigger configuration; the sanitized and bounds variants are run with
+`ESPHOME_TEST_SANITIZE=1` and `ESPHOME_TEST_BOUNDS=1`. See `tests/README.md` for
+the complete command list.

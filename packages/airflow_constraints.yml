@@ -1,14 +1,18 @@
+# Exact UINT64 bitmask; the renderer is presentation only, never a float authority.
 zehnder_comfoair_q:
   request_ids: [230]
-  on_frame:
-    - can_id: 0x398040 # PDO 230
-      can_id_mask: 0x1fffffc0
-      use_extended_id: true
-      remote_transmission_request: false
-      then:
+  pdo_selection:
+    - {endpoint: 230, receive: wildcard, cache: true, expose: true}
+  on_pdo:
+    - then:
         - lambda: |-
-            if (x.size() == 8)
-              id(airflow_constraints).publish_state(zehnder_comfoair_q::airflow_constraints_to_string(x));
+            if (endpoint != 230)
+              return;
+            zehnder_comfoair_q::StateIdentity selection;
+            selection.endpoint = endpoint;
+            selection.any_node = selection_any_node;
+            selection.node = selection_node;
+            zehnder_comfoair_q::serve_pdo_bitmask_text(id(comfoair), id(airflow_constraints), selection, received_ms, commit_id);
 
 text_sensor:
   - platform: template

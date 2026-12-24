@@ -1,10 +1,10 @@
-"""Supplementary source-contract check for the P2 shared protocol upgrade.
+"""Supplementary source-contract check for the shared protocol adoption.
 
 This script is not runtime or codec proof. It guards the structural removal and
 replacement requirements: one shared representation authority, migrated sender
-identifier construction, the P3 shared store and duration receive path using the
-shared representation codec without the removed legacy decoder or packer, and no
-transplanted read-execution or unused-helper implementation.
+identifier construction, the shared P3 store and selected PDO receive path using
+the shared representation codec without the removed legacy decoder or packer,
+and no transplanted read-execution or unused-helper implementation.
 """
 
 from __future__ import annotations
@@ -21,19 +21,30 @@ def main() -> None:
     header = (COMPONENT / "zehnder_comfoair_q.h").read_text(encoding="utf-8")
     source = (COMPONENT / "zehnder_comfoair_q.cpp").read_text(encoding="utf-8")
     raw_store = (COMPONENT / "raw_state_store.h").read_text(encoding="utf-8")
+    pipeline = (COMPONENT / "pdo_pipeline.h").read_text(encoding="utf-8")
+    serving = (COMPONENT / "pdo_serving.h").read_text(encoding="utf-8")
+    airflow = (COMPONENT / "airflow_constraints.h").read_text(encoding="utf-8")
     representation = (COMPONENT / "representation.h").read_text(encoding="utf-8")
     rmi = (COMPONENT / "rmi_codec.h").read_text(encoding="utf-8")
 
     for legacy in ("PdoType", "PdoValue", "decode_pdo_value", "pdo_type_size", "pdo_decode.h"):
-        assert legacy not in header, f"legacy decoder symbol remains in component header: {legacy}"
-        assert legacy not in source, f"legacy decoder symbol remains in component source: {legacy}"
-        assert legacy not in raw_store, f"legacy decoder symbol remains in raw state store: {legacy}"
+        for name, text in (
+            ("component header", header),
+            ("component source", source),
+            ("raw state store", raw_store),
+            ("PDO pipeline", pipeline),
+            ("PDO serving", serving),
+            ("airflow constraints", airflow),
+        ):
+            assert legacy not in text, f"legacy decoder symbol remains in {name}: {legacy}"
     assert "get_command_can_id_" not in header, "removed command identifier packer declaration remains"
     assert "get_command_can_id_" not in source, "removed command identifier packer implementation remains"
 
-    assert '#include "representation.h"' in header
     assert '#include "representation.h"' in raw_store
-    assert "decode_representation(Representation::UINT32" in source
+    assert '#include "representation.h"' in pipeline
+    assert pipeline.count("decode_representation(") == 1, "the selected pipeline owns the one shared decode"
+    assert "decode_representation(" not in source
+    assert "decode_representation(" not in serving
     assert "get_command_next_sequence_number_()" in source
     assert "make_rmi_identifier(identifier, can_id)" in source
 
@@ -66,7 +77,7 @@ def main() -> None:
         "tests/test_protocol_source_contract.py",
     ):
         assert script in ci, f"CI does not run {script}"
-    print("PASS: P2 shared protocol source contract (supplementary to codec/runtime checks)")
+    print("PASS: shared protocol source contract (supplementary to codec/runtime checks)")
 
 
 if __name__ == "__main__":

@@ -50,3 +50,7 @@ zehnder_comfoair_q:
       293,
       294,
     ]
+
+packages:
+  pdo_selection: !include pdo_selection.yml
+  pdo_serving: !include pdo_serving.yml

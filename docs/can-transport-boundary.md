@@ -17,12 +17,14 @@ entities, units, polling, request scheduling or command builders.
   forwards matching frames to ESPHome actions with the same arguments as
   `canbus.on_frame`: `x`, `can_id` and `remote_transmission_request`.
 - `components/zehnder_comfoair_q/__init__.py`: wires the transport to the
-  configured `canbus_id`, reserves the exact configured raw trigger count and
-  generates the `on_frame` automations.
-- `packages/canbus.yml`, `packages/airflow_constraints.yml` and
-  `packages/modulated_fan_speed.yml`: the production receive bindings now live
-  under `zehnder_comfoair_q.on_frame`. The physical CAN bus stays configured
-  under `canbus:`.
+  configured `canbus_id`, reserves the internal selected-PDO root slot plus the
+  configured raw trigger count, generates the `on_frame` automations and emits
+  the selected-PDO plan/callback bindings.
+- `packages/canbus.yml`: the physical CAN bus stays configured under `canbus:`
+  and the component's `on_frame` entry is retained only as a diagnostic dump.
+  Production PDO receive/serving now uses `pdo_selection`/`on_pdo` through the
+  component's CAN frame listener; see
+  [selected PDO raw access](selected-pdo-raw-boundary.md).
 
 The bounded registry and registration-freeze contract is detailed in
 [generic-listener-lifecycle.md](generic-listener-lifecycle.md).
@@ -30,10 +32,13 @@ The bounded registry and registration-freeze contract is detailed in
 ## Receive Contract
 
 - Listener capacity is explicit and reserved before registration. Code
-  generation calls `configure_frame_listeners(count)` with exactly the number of
-  merged `zehnder_comfoair_q.on_frame` entries, including zero. A null, duplicate,
-  unreserved, over-budget or post-connect `add_frame_listener()` returns false
-  without changing the registry or listener order.
+  generation calls `configure_frame_listeners(listener_count)` with the
+  internal selected-PDO root's unconditional one slot plus each merged
+  `zehnder_comfoair_q.on_frame` entry, including zero raw entries (root only).
+  The root registers itself before connect; a refused reservation or
+  registration marks the component failed. A null, duplicate, unreserved,
+  over-budget or post-connect `add_frame_listener()` returns false without
+  changing the registry or listener order.
 - Each `CanFrameTrigger` registers with the transport during construction, before
   component setup connects the transport. A missing parent or refused
   registration marks the trigger component failed instead of leaving an
@@ -72,9 +77,11 @@ order are preserved.
 
 ## Configuration Migration
 
-Before, the decoder lived on the physical bus:
+Historical before-state only: the old raw bus lambda used a removed helper that
+no longer exists on the component:
 
 ```yaml
+# HISTORICAL before-state; does not compile against the current component.
 canbus:
   - platform: esp32_can
     id: comfoair_canbus
@@ -90,8 +97,9 @@ canbus:
               # ...
 ```
 
-After, the same filters and lambda live on the component transport while the
-physical bus keeps its pins and bit rate:
+After, the raw diagnostic filter and lambda live on the component transport while
+the physical bus keeps its pins and bit rate. The current helper is the
+namespace-scope `zehnder_comfoair_q::pdo_id_from_can_id(can_id)`:
 
 ```yaml
 canbus:
@@ -107,34 +115,54 @@ zehnder_comfoair_q:
       remote_transmission_request: false
       then:
         - lambda: |-
-            auto pdo_id = id(comfoair)->get_pdo_id_from_can_id (can_id);
-            # ...
+            auto pdo_id = zehnder_comfoair_q::pdo_id_from_can_id(can_id);
+            # Diagnostic raw dump only; typed PDO state uses pdo_selection/on_pdo.
 ```
 
 `x`, `can_id` and `remote_transmission_request` keep the same meaning. Optional
-diagnostic packages add their own `zehnder_comfoair_q.on_frame` entries and do
-not extend the physical canbus; the generated listener budget counts the merged
-entries. Do not keep the old `canbus.on_frame` binding for the same frame: each
-consumer has exactly one dispatch handler. A configuration with no `on_frame`
-entries reserves zero listeners and keeps the native receive callback and send
-path operational.
+diagnostic packages no longer add their own `zehnder_comfoair_q.on_frame` entries
+and do not extend the physical canbus; P4 migrates their bindings to
+`pdo_selection` and `on_pdo` stored-only serving. Do not keep the old
+`canbus.on_frame` binding for the same frame: each consumer has exactly one
+dispatch handler. Normal typed PDO receive/serving is configured through
+`pdo_selection` and `on_pdo` as described in
+[selected PDO raw access](selected-pdo-raw-boundary.md); the `on_frame` route is a
+diagnostic raw-frame dump only. A configuration with no `on_frame` entries still
+reserves and registers the one internal selected-PDO root listener and keeps the
+native receive callback and send path operational.
+
+## Selected-PDO Receive Route
+
+The cumulative P4 component implements `CanFrameListener` and registers itself
+through `configure_frame_listeners()` before setup connects `CanTransport`;
+`on_can_frame()` passes the frame to `receive_pdo()`, which enforces the declared
+frame class and selection scope, decodes once through the shared P2
+`decode_representation()`, commits to the shared P3 exact store and notifies
+post-commit callbacks only on `STORED`. The component `on_frame` automation in
+`packages/canbus.yml` is only the diagnostic frame dump. The exact frame class,
+endpoint/node/DLC admission, group-independent scope and selection rejection
+contract is in
+[selected PDO raw access](selected-pdo-raw-boundary.md#receive-and-selection-acceptance-contract).
+See [selected PDO raw access](selected-pdo-raw-boundary.md) and
+[raw state store](raw-state-store.md).
 
 ## What Stays Unchanged
 
 - Physical CAN configuration (`platform`, pins, `bit_rate`, `can_id`).
 - Entity identities, names, defaults, units, scaling, filters and startup guards.
-- The historical inference decoder and the PDO switch in `packages/canbus.yml`.
-- Request lists, request delay/interval, command builders, fragmentation and
-  sequence handling, including all existing request and command frames.
-- No new requests, filters, endpoints, units or controls.
+- Existing request lists, request delay/interval, command builders, fragmentation
+  and sequence handling, including all existing request and command frames.
+- No new requests or controls are implied by passive selection, cache or expose;
+  selected PDO receive/serving remains read-only.
 
 ## Validation Limits
 
 Host checks compile the real `CanTransport`/filter code against a narrow fake of
 the public Canbus API and verify the C++ generated from the production YAML,
-including exact listener budget reservation, rejection/lock branches and both
-optional production diagnostic bindings. The Linux ESPHome host suite runs the
-complete startup/feedback/command regressions with the four-trigger merged
-configuration and a zero-listener configuration; the firmware cross-build
-compiles the real ESPHome APIs. No hardware, live bus or protocol mapping
-validation is part of this boundary.
+including exact listener budget reservation (root + raw entries), rejection/lock
+branches and both optional production diagnostic packages. The Linux ESPHome host
+suite runs the complete startup/feedback/command regressions with the merged
+composition (one internal root listener, one raw diagnostic trigger, all46
+selections and three on_pdo callbacks) and a zero raw-trigger configuration
+(root listener only); the firmware cross-build compiles the real ESPHome APIs. No
+hardware, live bus or protocol mapping validation is part of this boundary.
