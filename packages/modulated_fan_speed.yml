@@ -1,0 +1,23 @@
+# Independently opt-in; the base package does not include this diagnostic.
+zehnder_comfoair_q:
+  request_ids: [226]
+  pdo_selection:
+    - {endpoint: 226, receive: wildcard, cache: true, expose: true}
+  on_pdo:
+    - then:
+        - lambda: |-
+            if (endpoint != 226)
+              return;
+            zehnder_comfoair_q::StateIdentity selection;
+            selection.endpoint = endpoint;
+            selection.any_node = selection_any_node;
+            selection.node = selection_node;
+            zehnder_comfoair_q::serve_pdo_sensor(id(comfoair), id(modulated_fan_speed), selection, received_ms, commit_id);
+
+sensor:
+  - platform: template
+    id: modulated_fan_speed
+    name: "Modulated Fan Speed"
+    entity_category: diagnostic
+    update_interval: never
+    accuracy_decimals: 0

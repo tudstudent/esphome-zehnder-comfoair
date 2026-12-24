@@ -1,0 +1,87 @@
+# Opt-in only. No polling, startup read, optimistic state or control feedback.
+# Include the local external components zehnder_comfoair_q AND zehnder_comfoair_read.
+zehnder_comfoair_read:
+  id: reported_settings
+  zehnder_id: comfoair
+  concurrency: 1
+  groups:
+    - peer: 1
+      properties:
+        - {profile: comfoair, unit: 0x1c, subunit: 1, property: 3, cache: true, expose: true}
+    - peer: 1
+      properties:
+        - {profile: comfoair, unit: 0x1d, subunit: 1, property: 4, cache: true, expose: true}
+    - peer: 1
+      properties:
+        - {profile: comfoair, unit: 0x1d, subunit: 1, property: 8, cache: true, expose: true}
+    - peer: 1
+      properties:
+        - {profile: comfoair, unit: 0x1c, subunit: 1, property: 3, read_part: range, cache: true}
+    - peer: 1
+      properties:
+        - {profile: comfoair, unit: 0x1c, subunit: 1, property: 3, read_part: step, cache: true}
+  on_reported:
+    then:
+      - lambda: |-
+          if (index == 0) zehnder_comfoair_q::serve_reported_numeric(id(reported_settings), index, commit_id, id(filter_lifetime_reported));
+          if (index == 1) zehnder_comfoair_q::serve_reported_numeric(id(reported_settings), index, commit_id, id(temperature_passive_reported));
+          if (index == 2) zehnder_comfoair_q::serve_reported_numeric(id(reported_settings), index, commit_id, id(temperature_profile_mode_reported));
+
+sensor:
+  - platform: template
+    id: filter_lifetime_reported
+    name: Filter Lifetime Reported Raw
+    update_interval: never
+    accuracy_decimals: 0
+  - platform: template
+    id: temperature_passive_reported
+    name: Temperature Passive Reported Raw
+    update_interval: never
+    accuracy_decimals: 0
+  - platform: template
+    id: temperature_profile_mode_reported
+    name: Temperature Profile Mode Reported Raw
+    update_interval: never
+    accuracy_decimals: 0
+
+button:
+  - platform: template
+    name: Read Reported Filter Setting
+    on_press:
+      - lambda: id(reported_settings).request(0);
+  - platform: template
+    name: Read Reported Temperature Setting
+    on_press:
+      - lambda: id(reported_settings).request(1);
+  - platform: template
+    name: Read Reported Temperature Profile Mode Setting
+    on_press:
+      - lambda: id(reported_settings).request(2);
+  - platform: template
+    name: Read Filter Setting Range Descriptor
+    on_press:
+      - lambda: id(reported_settings).request(3);
+  - platform: template
+    name: Read Filter Setting Step Descriptor
+    on_press:
+      - lambda: id(reported_settings).request(4);
+  - platform: template
+    name: Show Stored Filter Range Descriptor
+    on_press:
+      - lambda: |-
+          zehnder_comfoair_q::ZehnderComfoAirRead::Descriptor descriptor;
+          if (id(reported_settings).copy_descriptor(3, descriptor)) {
+            ESP_LOGI("reported_settings", "Stored raw range descriptor: actual=%u min=%u max=%u step=%u",
+              unsigned(descriptor.actual.raw), unsigned(descriptor.minimum.raw),
+              unsigned(descriptor.maximum.raw), unsigned(descriptor.step.raw));
+          }
+  - platform: template
+    name: Show Stored Filter Step Descriptor
+    on_press:
+      - lambda: |-
+          zehnder_comfoair_q::ZehnderComfoAirRead::Descriptor descriptor;
+          if (id(reported_settings).copy_descriptor(4, descriptor)) {
+            ESP_LOGI("reported_settings", "Stored raw step descriptor: actual=%u min=%u max=%u step=%u",
+              unsigned(descriptor.actual.raw), unsigned(descriptor.minimum.raw),
+              unsigned(descriptor.maximum.raw), unsigned(descriptor.step.raw));
+          }

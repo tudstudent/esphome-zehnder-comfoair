@@ -1,0 +1,29 @@
+# Mirrors the configuration ESPHome Device Builder materializes for an adopted
+# device: the package and the components are fetched from the same immutable ref.
+substitutions:
+  # Pinned upstream ref used for both the remote package and its components.
+  zehnder_comfoair_ref: a31a1efcbd5256dfcff223be792b9c342f0200ca
+  name: zehnder-comfoair-adopted
+  friendly_name: Zehnder ComfoAir Adopted
+  ota_password: !secret test_ota_password
+
+packages:
+  yoziru.esphome-zehnder-comfoair:
+    url: https://github.com/yoziru/esphome-zehnder-comfoair.git
+    ref: ${zehnder_comfoair_ref}
+    files: [zehnder-comfoair-q-m5stack-nanoc6.dashboard.yml]
+
+esphome:
+  name: ${name}
+  name_add_mac_suffix: false
+  friendly_name: ${friendly_name}
+
+api:
+  encryption:
+    key: !secret test_api_encryption_key
+
+wifi:
+  ssid: !secret test_wifi_ssid
+  password: !secret test_wifi_password
+  ap:
+    password: !secret test_wifi_hotspot_password
