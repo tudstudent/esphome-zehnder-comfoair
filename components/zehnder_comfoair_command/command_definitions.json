@@ -1,0 +1,2992 @@
+{
+  "schema": "zehnder-property-command-definitions/1",
+  "properties": [
+    {
+      "property": 1,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "write": {
+        "supported": true,
+        "request_template": "SET 03 01 01 01 <value>"
+      },
+      "limits": {
+        "query": "range+step",
+        "values": "unresolved",
+        "min": null,
+        "max": null,
+        "step": null,
+        "step_semantics": "unresolved",
+        "step_enforced": false,
+        "source": "unresolved"
+      },
+      "safety": "mutating",
+      "eligibility": "observe",
+      "side_effects": "state-change",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "text": null,
+      "profile": "comfoair",
+      "unit": 1,
+      "presence": {
+        "kind": "unconditional"
+      }
+    },
+    {
+      "property": 8,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 9,
+      "type": "text",
+      "width": null,
+      "signedness": "text",
+      "endianness": "not-applicable",
+      "write": {
+        "supported": true,
+        "request_template": "SET 03 01 01 08 <value>"
+      },
+      "limits": {
+        "query": "not-rangeable",
+        "values": "unresolved",
+        "min": null,
+        "max": null,
+        "step": null,
+        "step_semantics": "unresolved",
+        "step_enforced": false,
+        "source": "unresolved"
+      },
+      "safety": "mutating",
+      "eligibility": "review-only",
+      "side_effects": "state-change",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "application-mode-4-5",
+        "detail": ": state in {4,5} >8 asserts"
+      },
+      "text": {
+        "oem_input_capacity_bytes": 32,
+        "capacity_source": "accepted-oem-input",
+        "nul_terminated": true,
+        "nul_in_capacity": "unverified",
+        "read_decode": {
+          "mode": "oem-capacity",
+          "max_bytes": 32
+        },
+        "write_bound": {
+          "max_bytes": 32
+        },
+        "multi_get": true,
+        "local_encoded_capacity_incl_nul": 32
+      },
+      "profile": "comfoair",
+      "unit": 1,
+      "presence": {
+        "kind": "unconditional"
+      }
+    },
+    {
+      "property": 11,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 9,
+      "type": "text",
+      "width": null,
+      "signedness": "text",
+      "endianness": "not-applicable",
+      "write": {
+        "supported": true,
+        "request_template": "SET 03 01 01 0B <value>"
+      },
+      "limits": {
+        "query": "not-rangeable",
+        "values": "unresolved",
+        "min": null,
+        "max": null,
+        "step": null,
+        "step_semantics": "unresolved",
+        "step_enforced": false,
+        "source": "unresolved"
+      },
+      "safety": "mutating",
+      "eligibility": "review-only",
+      "side_effects": "state-change",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "application-mode-4-5",
+        "detail": ": state in {4,5} >8 asserts"
+      },
+      "text": {
+        "oem_input_capacity_bytes": 32,
+        "capacity_source": "accepted-oem-input",
+        "nul_terminated": true,
+        "nul_in_capacity": "unverified",
+        "read_decode": {
+          "mode": "oem-capacity",
+          "max_bytes": 32
+        },
+        "write_bound": {
+          "max_bytes": 32
+        },
+        "multi_get": true,
+        "local_encoded_capacity_incl_nul": 32
+      },
+      "profile": "comfoair",
+      "unit": 1,
+      "presence": {
+        "kind": "unconditional"
+      }
+    },
+    {
+      "property": 12,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 9,
+      "type": "text",
+      "width": null,
+      "signedness": "text",
+      "endianness": "not-applicable",
+      "write": {
+        "supported": true,
+        "request_template": "SET 03 01 01 0C <value>"
+      },
+      "limits": {
+        "query": "not-rangeable",
+        "values": "unresolved",
+        "min": null,
+        "max": null,
+        "step": null,
+        "step_semantics": "unresolved",
+        "step_enforced": false,
+        "source": "unresolved"
+      },
+      "safety": "mutating",
+      "eligibility": "review-only",
+      "side_effects": "state-change",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "application-mode-4-5",
+        "detail": ": state in {4,5} >8 asserts"
+      },
+      "text": {
+        "oem_input_capacity_bytes": 32,
+        "capacity_source": "accepted-oem-input",
+        "nul_terminated": true,
+        "nul_in_capacity": "unverified",
+        "read_decode": {
+          "mode": "oem-capacity",
+          "max_bytes": 32
+        },
+        "write_bound": {
+          "max_bytes": 32
+        },
+        "multi_get": true,
+        "local_encoded_capacity_incl_nul": 32
+      },
+      "profile": "comfoair",
+      "unit": 1,
+      "presence": {
+        "kind": "unconditional"
+      }
+    },
+    {
+      "property": 13,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 9,
+      "type": "text",
+      "width": null,
+      "signedness": "text",
+      "endianness": "not-applicable",
+      "write": {
+        "supported": true,
+        "request_template": "SET 03 01 01 0D <value>"
+      },
+      "limits": {
+        "query": "not-rangeable",
+        "values": "unresolved",
+        "min": null,
+        "max": null,
+        "step": null,
+        "step_semantics": "unresolved",
+        "step_enforced": false,
+        "source": "unresolved"
+      },
+      "safety": "mutating",
+      "eligibility": "review-only",
+      "side_effects": "state-change",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "application-mode-4-5",
+        "detail": ": state in {4,5} >8 asserts"
+      },
+      "text": {
+        "oem_input_capacity_bytes": 3,
+        "capacity_source": "accepted-oem-input",
+        "nul_terminated": true,
+        "nul_in_capacity": "unverified",
+        "read_decode": {
+          "mode": "oem-capacity",
+          "max_bytes": 3
+        },
+        "write_bound": {
+          "max_bytes": 3
+        },
+        "multi_get": true,
+        "local_encoded_capacity_incl_nul": 3
+      },
+      "profile": "comfoair",
+      "unit": 1,
+      "presence": {
+        "kind": "unconditional"
+      }
+    },
+    {
+      "property": 20,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 9,
+      "type": "text",
+      "width": null,
+      "signedness": "text",
+      "endianness": "not-applicable",
+      "write": {
+        "supported": true,
+        "request_template": "SET 03 01 01 14 <value>"
+      },
+      "limits": {
+        "query": "not-rangeable",
+        "values": "unresolved",
+        "min": null,
+        "max": null,
+        "step": null,
+        "step_semantics": "unresolved",
+        "step_enforced": false,
+        "source": "unresolved"
+      },
+      "safety": "mutating",
+      "eligibility": "review-only",
+      "side_effects": "state-change",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "unresolved-or-conditional",
+        "detail": "NO gate; empty text ->"
+      },
+      "text": {
+        "oem_input_capacity_bytes": 32,
+        "capacity_source": "accepted-oem-input",
+        "nul_terminated": true,
+        "nul_in_capacity": "unverified",
+        "read_decode": {
+          "mode": "oem-capacity",
+          "max_bytes": 32
+        },
+        "write_bound": {
+          "max_bytes": 32
+        },
+        "multi_get": true,
+        "local_encoded_capacity_incl_nul": 32
+      },
+      "profile": "comfoair",
+      "unit": 1,
+      "presence": {
+        "kind": "unconditional"
+      }
+    },
+    {
+      "property": 2,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 2
+      },
+      "selector": 2,
+      "type": "uint16",
+      "width": 2,
+      "signedness": "unsigned",
+      "endianness": "little",
+      "write": {
+        "supported": true,
+        "request_template": "SET 03 16 01 02 <value>"
+      },
+      "limits": {
+        "query": "range+step",
+        "values": "unresolved",
+        "min": null,
+        "max": null,
+        "step": null,
+        "step_semantics": "unresolved",
+        "step_enforced": false,
+        "source": "unresolved"
+      },
+      "safety": "mutating",
+      "eligibility": "review-only",
+      "side_effects": "state-change",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "application-mode-4-5",
+        "detail": "state 4/5 raw>1000 -> no-return assert"
+      },
+      "text": null,
+      "profile": "comfoair",
+      "unit": 22,
+      "presence": {
+        "kind": "unconditional"
+      }
+    },
+    {
+      "property": 4,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 2,
+      "type": "uint16",
+      "width": 2,
+      "signedness": "unsigned",
+      "endianness": "little",
+      "write": {
+        "supported": true,
+        "request_template": "SET 03 19 01 04 <value>"
+      },
+      "limits": {
+        "query": "range+step",
+        "values": "unresolved",
+        "min": null,
+        "max": null,
+        "step": null,
+        "step_semantics": "unresolved",
+        "step_enforced": false,
+        "source": "unresolved"
+      },
+      "safety": "mutating",
+      "eligibility": "review-only",
+      "side_effects": "state-change",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "application-mode-4-5",
+        "detail": "state 4/5"
+      },
+      "text": null,
+      "profile": "comfoair",
+      "unit": 25,
+      "presence": {
+        "kind": "unconditional"
+      }
+    },
+    {
+      "property": 5,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "write": {
+        "supported": true,
+        "request_template": "SET 03 19 01 05 <value>"
+      },
+      "limits": {
+        "query": "range+step",
+        "values": "static",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "step_semantics": "numeric",
+        "step_enforced": false,
+        "source": "descriptor-flash"
+      },
+      "safety": "mutating",
+      "eligibility": "review-only",
+      "side_effects": "state-change",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "application-mode-4-5",
+        "detail": "state 4/5"
+      },
+      "text": null,
+      "profile": "comfoair",
+      "unit": 25,
+      "presence": {
+        "kind": "unconditional"
+      }
+    },
+    {
+      "property": 3,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "write": {
+        "supported": true,
+        "request_template": "SET 03 1A 01 03 <value>"
+      },
+      "limits": {
+        "query": "range+step",
+        "values": "static",
+        "min": 10,
+        "max": 100,
+        "step": 5,
+        "step_semantics": "numeric",
+        "step_enforced": false,
+        "source": "descriptor-flash"
+      },
+      "safety": "mutating",
+      "eligibility": "control",
+      "side_effects": "state-change",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "text": null,
+      "profile": "comfoair",
+      "unit": 26,
+      "presence": {
+        "kind": "unconditional"
+      }
+    },
+    {
+      "property": 4,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 9,
+      "type": "text",
+      "width": null,
+      "signedness": "text",
+      "endianness": "not-applicable",
+      "write": {
+        "supported": true,
+        "request_template": "SET 03 1A 01 04 <value>"
+      },
+      "limits": {
+        "query": "not-rangeable",
+        "values": "unresolved",
+        "min": null,
+        "max": null,
+        "step": null,
+        "step_semantics": "unresolved",
+        "step_enforced": false,
+        "source": "unresolved"
+      },
+      "safety": "mutating",
+      "eligibility": "control",
+      "side_effects": "state-change",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "text": {
+        "oem_input_capacity_bytes": 32,
+        "capacity_source": "accepted-oem-input",
+        "nul_terminated": true,
+        "nul_in_capacity": "unverified",
+        "read_decode": {
+          "mode": "oem-capacity",
+          "max_bytes": 32
+        },
+        "write_bound": {
+          "max_bytes": 32
+        },
+        "multi_get": true,
+        "local_encoded_capacity_incl_nul": 32
+      },
+      "profile": "comfoair",
+      "unit": 26,
+      "presence": {
+        "kind": "unconditional"
+      }
+    },
+    {
+      "property": 5,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 0,
+      "type": "bool",
+      "width": 1,
+      "signedness": "boolean",
+      "endianness": "not-applicable",
+      "write": {
+        "supported": true,
+        "request_template": "SET 03 1A 01 05 <value>"
+      },
+      "limits": {
+        "query": "range+step-asymmetric",
+        "values": "unresolved",
+        "min": null,
+        "max": null,
+        "step": null,
+        "step_semantics": "unresolved",
+        "step_enforced": false,
+        "source": "unresolved"
+      },
+      "safety": "mutating",
+      "eligibility": "control",
+      "side_effects": "state-change",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "text": null,
+      "profile": "comfoair",
+      "unit": 26,
+      "presence": {
+        "kind": "unconditional"
+      }
+    },
+    {
+      "property": 4,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "write": {
+        "supported": true,
+        "request_template": "SET 03 1B 01 04 <value>"
+      },
+      "limits": {
+        "query": "range+step",
+        "values": "static",
+        "min": 0,
+        "max": 2,
+        "step": 1,
+        "step_semantics": "enum",
+        "step_enforced": false,
+        "source": "descriptor-flash"
+      },
+      "safety": "mutating",
+      "eligibility": "control",
+      "side_effects": "state-change",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "text": null,
+      "profile": "comfoair",
+      "unit": 27,
+      "presence": {
+        "kind": "unconditional"
+      }
+    },
+    {
+      "property": 5,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "write": {
+        "supported": true,
+        "request_template": "SET 03 1B 01 05 <value>"
+      },
+      "limits": {
+        "query": "range+step",
+        "values": "static",
+        "min": 0,
+        "max": 1,
+        "step": 1,
+        "step_semantics": "enum",
+        "step_enforced": false,
+        "source": "descriptor-flash"
+      },
+      "safety": "mutating",
+      "eligibility": "control",
+      "side_effects": "state-change",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "text": null,
+      "profile": "comfoair",
+      "unit": 27,
+      "presence": {
+        "kind": "unconditional"
+      }
+    },
+    {
+      "property": 6,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "write": {
+        "supported": true,
+        "request_template": "SET 03 1B 01 06 <value>"
+      },
+      "limits": {
+        "query": "range+step",
+        "values": "static",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "step_semantics": "numeric",
+        "step_enforced": false,
+        "source": "descriptor-flash"
+      },
+      "safety": "mutating",
+      "eligibility": "control",
+      "side_effects": "state-change",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "text": null,
+      "profile": "comfoair",
+      "unit": 27,
+      "presence": {
+        "kind": "unconditional"
+      }
+    },
+    {
+      "property": 2,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 2,
+      "type": "uint16",
+      "width": 2,
+      "signedness": "unsigned",
+      "endianness": "little",
+      "write": {
+        "supported": true,
+        "request_template": "SET 03 1C 01 02 <value>"
+      },
+      "limits": {
+        "query": "range+step",
+        "values": "unresolved",
+        "min": null,
+        "max": null,
+        "step": null,
+        "step_semantics": "unresolved",
+        "step_enforced": false,
+        "source": "unresolved"
+      },
+      "safety": "mutating",
+      "eligibility": "observe",
+      "side_effects": "state-change",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "text": null,
+      "profile": "comfoair",
+      "unit": 28,
+      "presence": {
+        "kind": "unconditional"
+      }
+    },
+    {
+      "property": 3,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 2,
+      "type": "uint16",
+      "width": 2,
+      "signedness": "unsigned",
+      "endianness": "little",
+      "write": {
+        "supported": true,
+        "request_template": "SET 03 1C 01 03 <value>"
+      },
+      "limits": {
+        "query": "range+step",
+        "values": "unresolved",
+        "min": null,
+        "max": null,
+        "step": null,
+        "step_semantics": "unresolved",
+        "step_enforced": false,
+        "source": "unresolved"
+      },
+      "safety": "mutating",
+      "eligibility": "observe",
+      "side_effects": "state-change",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "text": null,
+      "profile": "comfoair",
+      "unit": 28,
+      "presence": {
+        "kind": "unconditional"
+      }
+    },
+    {
+      "property": 2,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 6,
+      "type": "int16",
+      "width": 2,
+      "signedness": "signed",
+      "endianness": "little",
+      "write": {
+        "supported": true,
+        "request_template": "SET 03 1D 01 02 <value>"
+      },
+      "limits": {
+        "query": "range+step",
+        "values": "runtime",
+        "min": null,
+        "max": null,
+        "step": null,
+        "step_semantics": "runtime",
+        "step_enforced": false,
+        "source": "runtime"
+      },
+      "safety": "mutating",
+      "eligibility": "control",
+      "side_effects": "state-change",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "text": null,
+      "profile": "comfoair",
+      "unit": 29,
+      "presence": {
+        "kind": "unconditional"
+      }
+    },
+    {
+      "property": 3,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 6,
+      "type": "int16",
+      "width": 2,
+      "signedness": "signed",
+      "endianness": "little",
+      "write": {
+        "supported": true,
+        "request_template": "SET 03 1D 01 03 <value>"
+      },
+      "limits": {
+        "query": "range+step",
+        "values": "runtime",
+        "min": null,
+        "max": null,
+        "step": null,
+        "step_semantics": "runtime",
+        "step_enforced": false,
+        "source": "runtime"
+      },
+      "safety": "mutating",
+      "eligibility": "control",
+      "side_effects": "state-change",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "text": null,
+      "profile": "comfoair",
+      "unit": 29,
+      "presence": {
+        "kind": "unconditional"
+      }
+    },
+    {
+      "property": 4,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "write": {
+        "supported": true,
+        "request_template": "SET 03 1D 01 04 <value>"
+      },
+      "limits": {
+        "query": "range+step",
+        "values": "static",
+        "min": 0,
+        "max": 2,
+        "step": 1,
+        "step_semantics": "numeric",
+        "step_enforced": false,
+        "source": "descriptor-flash"
+      },
+      "safety": "mutating",
+      "eligibility": "control",
+      "side_effects": "state-change",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "text": null,
+      "profile": "comfoair",
+      "unit": 29,
+      "presence": {
+        "kind": "unconditional"
+      }
+    },
+    {
+      "property": 5,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "write": {
+        "supported": true,
+        "request_template": "SET 03 1D 01 05 <value>"
+      },
+      "limits": {
+        "query": "range+step",
+        "values": "static",
+        "min": 0,
+        "max": 2,
+        "step": 1,
+        "step_semantics": "numeric",
+        "step_enforced": false,
+        "source": "descriptor-flash"
+      },
+      "safety": "mutating",
+      "eligibility": "control",
+      "side_effects": "state-change",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "text": null,
+      "profile": "comfoair",
+      "unit": 29,
+      "presence": {
+        "kind": "unconditional"
+      }
+    },
+    {
+      "property": 6,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "write": {
+        "supported": true,
+        "request_template": "SET 03 1D 01 06 <value>"
+      },
+      "limits": {
+        "query": "range+step",
+        "values": "static",
+        "min": 0,
+        "max": 2,
+        "step": 1,
+        "step_semantics": "numeric",
+        "step_enforced": false,
+        "source": "descriptor-flash"
+      },
+      "safety": "mutating",
+      "eligibility": "control",
+      "side_effects": "state-change",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "text": null,
+      "profile": "comfoair",
+      "unit": 29,
+      "presence": {
+        "kind": "unconditional"
+      }
+    },
+    {
+      "property": 7,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "write": {
+        "supported": true,
+        "request_template": "SET 03 1D 01 07 <value>"
+      },
+      "limits": {
+        "query": "range+step",
+        "values": "static",
+        "min": 0,
+        "max": 2,
+        "step": 1,
+        "step_semantics": "numeric",
+        "step_enforced": false,
+        "source": "descriptor-flash"
+      },
+      "safety": "mutating",
+      "eligibility": "control",
+      "side_effects": "state-change",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "text": null,
+      "profile": "comfoair",
+      "unit": 29,
+      "presence": {
+        "kind": "unconditional"
+      }
+    },
+    {
+      "property": 8,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "write": {
+        "supported": true,
+        "request_template": "SET 03 1D 01 08 <value>"
+      },
+      "limits": {
+        "query": "range+step",
+        "values": "static",
+        "min": 0,
+        "max": 1,
+        "step": 1,
+        "step_semantics": "enum",
+        "step_enforced": false,
+        "source": "descriptor-flash"
+      },
+      "safety": "mutating",
+      "eligibility": "control",
+      "side_effects": "state-change",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "text": null,
+      "profile": "comfoair",
+      "unit": 29,
+      "presence": {
+        "kind": "unconditional"
+      }
+    },
+    {
+      "property": 10,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 6,
+      "type": "int16",
+      "width": 2,
+      "signedness": "signed",
+      "endianness": "little",
+      "write": {
+        "supported": true,
+        "request_template": "SET 03 1D 01 0A <value>"
+      },
+      "limits": {
+        "query": "range+step",
+        "values": "static",
+        "min": 230,
+        "max": 289,
+        "step": 10,
+        "step_semantics": "numeric",
+        "step_enforced": false,
+        "source": "descriptor-flash"
+      },
+      "safety": "mutating",
+      "eligibility": "control",
+      "side_effects": "state-change",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "text": null,
+      "profile": "comfoair",
+      "unit": 29,
+      "presence": {
+        "kind": "unconditional"
+      }
+    },
+    {
+      "property": 11,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 6,
+      "type": "int16",
+      "width": 2,
+      "signedness": "signed",
+      "endianness": "little",
+      "write": {
+        "supported": true,
+        "request_template": "SET 03 1D 01 0B <value>"
+      },
+      "limits": {
+        "query": "range+step",
+        "values": "static",
+        "min": 189,
+        "max": 233,
+        "step": 10,
+        "step_semantics": "numeric",
+        "step_enforced": false,
+        "source": "descriptor-flash"
+      },
+      "safety": "mutating",
+      "eligibility": "control",
+      "side_effects": "state-change",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "text": null,
+      "profile": "comfoair",
+      "unit": 29,
+      "presence": {
+        "kind": "unconditional"
+      }
+    },
+    {
+      "property": 12,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 6,
+      "type": "int16",
+      "width": 2,
+      "signedness": "signed",
+      "endianness": "little",
+      "write": {
+        "supported": true,
+        "request_template": "SET 03 1D 01 0C <value>"
+      },
+      "limits": {
+        "query": "range+step",
+        "values": "static",
+        "min": 178,
+        "max": 190,
+        "step": 10,
+        "step_semantics": "numeric",
+        "step_enforced": false,
+        "source": "descriptor-flash"
+      },
+      "safety": "mutating",
+      "eligibility": "control",
+      "side_effects": "state-change",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "text": null,
+      "profile": "comfoair",
+      "unit": 29,
+      "presence": {
+        "kind": "unconditional"
+      }
+    },
+    {
+      "property": 13,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "write": {
+        "supported": true,
+        "request_template": "SET 03 1D 01 0D <value>"
+      },
+      "limits": {
+        "query": "range+step",
+        "values": "static",
+        "min": 0,
+        "max": 1,
+        "step": 1,
+        "step_semantics": "enum",
+        "step_enforced": false,
+        "source": "descriptor-flash"
+      },
+      "safety": "mutating",
+      "eligibility": "control",
+      "side_effects": "state-change",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "text": null,
+      "profile": "comfoair",
+      "unit": 29,
+      "presence": {
+        "kind": "unconditional"
+      }
+    },
+    {
+      "property": 14,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "write": {
+        "supported": true,
+        "request_template": "SET 03 1D 01 0E <value>"
+      },
+      "limits": {
+        "query": "range+step",
+        "values": "static",
+        "min": 0,
+        "max": 2,
+        "step": 1,
+        "step_semantics": "enum",
+        "step_enforced": false,
+        "source": "descriptor-flash"
+      },
+      "safety": "mutating",
+      "eligibility": "control",
+      "side_effects": "state-change",
+      "persistence": "volatile",
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "text": null,
+      "profile": "comfoair",
+      "unit": 29,
+      "presence": {
+        "kind": "unconditional"
+      }
+    },
+    {
+      "property": 3,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 2,
+      "type": "uint16",
+      "width": 2,
+      "signedness": "unsigned",
+      "endianness": "little",
+      "write": {
+        "supported": true,
+        "request_template": "SET 03 1E 01 03 <value>"
+      },
+      "limits": {
+        "query": "range+step",
+        "values": "runtime",
+        "min": null,
+        "max": null,
+        "step": null,
+        "step_semantics": "runtime",
+        "step_enforced": false,
+        "source": "runtime"
+      },
+      "safety": "mutating",
+      "eligibility": "control",
+      "side_effects": "state-change",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "text": null,
+      "profile": "comfoair",
+      "unit": 30,
+      "presence": {
+        "kind": "unconditional"
+      }
+    },
+    {
+      "property": 4,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 2,
+      "type": "uint16",
+      "width": 2,
+      "signedness": "unsigned",
+      "endianness": "little",
+      "write": {
+        "supported": true,
+        "request_template": "SET 03 1E 01 04 <value>"
+      },
+      "limits": {
+        "query": "range+step",
+        "values": "runtime",
+        "min": null,
+        "max": null,
+        "step": null,
+        "step_semantics": "runtime",
+        "step_enforced": false,
+        "source": "runtime"
+      },
+      "safety": "mutating",
+      "eligibility": "control",
+      "side_effects": "state-change",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "text": null,
+      "profile": "comfoair",
+      "unit": 30,
+      "presence": {
+        "kind": "unconditional"
+      }
+    },
+    {
+      "property": 5,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 2,
+      "type": "uint16",
+      "width": 2,
+      "signedness": "unsigned",
+      "endianness": "little",
+      "write": {
+        "supported": true,
+        "request_template": "SET 03 1E 01 05 <value>"
+      },
+      "limits": {
+        "query": "range+step",
+        "values": "runtime",
+        "min": null,
+        "max": null,
+        "step": null,
+        "step_semantics": "runtime",
+        "step_enforced": false,
+        "source": "runtime"
+      },
+      "safety": "mutating",
+      "eligibility": "control",
+      "side_effects": "state-change",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "text": null,
+      "profile": "comfoair",
+      "unit": 30,
+      "presence": {
+        "kind": "unconditional"
+      }
+    },
+    {
+      "property": 6,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 2,
+      "type": "uint16",
+      "width": 2,
+      "signedness": "unsigned",
+      "endianness": "little",
+      "write": {
+        "supported": true,
+        "request_template": "SET 03 1E 01 06 <value>"
+      },
+      "limits": {
+        "query": "range+step",
+        "values": "runtime",
+        "min": null,
+        "max": null,
+        "step": null,
+        "step_semantics": "runtime",
+        "step_enforced": false,
+        "source": "runtime"
+      },
+      "safety": "mutating",
+      "eligibility": "control",
+      "side_effects": "state-change",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "text": null,
+      "profile": "comfoair",
+      "unit": 30,
+      "presence": {
+        "kind": "unconditional"
+      }
+    },
+    {
+      "property": 7,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "write": {
+        "supported": true,
+        "request_template": "SET 03 1E 01 07 <value>"
+      },
+      "limits": {
+        "query": "range+step",
+        "values": "static",
+        "min": 0,
+        "max": 3,
+        "step": 0,
+        "step_semantics": "no-step-enum",
+        "step_enforced": false,
+        "source": "descriptor-flash"
+      },
+      "safety": "mutating",
+      "eligibility": "control",
+      "side_effects": "state-change",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "text": null,
+      "profile": "comfoair",
+      "unit": 30,
+      "presence": {
+        "kind": "unconditional"
+      }
+    },
+    {
+      "property": 9,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "write": {
+        "supported": true,
+        "request_template": "SET 03 1E 01 09 <value>"
+      },
+      "limits": {
+        "query": "range+step",
+        "values": "static",
+        "min": 0,
+        "max": 1,
+        "step": 1,
+        "step_semantics": "enum",
+        "step_enforced": false,
+        "source": "descriptor-flash"
+      },
+      "safety": "mutating",
+      "eligibility": "control",
+      "side_effects": "state-change",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "text": null,
+      "profile": "comfoair",
+      "unit": 30,
+      "presence": {
+        "kind": "unconditional"
+      }
+    },
+    {
+      "property": 10,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 6,
+      "type": "int16",
+      "width": 2,
+      "signedness": "signed",
+      "endianness": "little",
+      "write": {
+        "supported": true,
+        "request_template": "SET 03 1E 01 0A <value>"
+      },
+      "limits": {
+        "query": "range+step",
+        "values": "runtime",
+        "min": null,
+        "max": null,
+        "step": null,
+        "step_semantics": "runtime",
+        "step_enforced": false,
+        "source": "runtime"
+      },
+      "safety": "mutating",
+      "eligibility": "control",
+      "side_effects": "state-change",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "unresolved-or-conditional",
+        "detail": ""
+      },
+      "text": null,
+      "profile": "comfoair",
+      "unit": 30,
+      "presence": {
+        "kind": "unconditional"
+      }
+    },
+    {
+      "property": 11,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 2,
+      "type": "uint16",
+      "width": 2,
+      "signedness": "unsigned",
+      "endianness": "little",
+      "write": {
+        "supported": true,
+        "request_template": "SET 03 1E 01 0B <value>"
+      },
+      "limits": {
+        "query": "range+step",
+        "values": "unresolved",
+        "min": null,
+        "max": null,
+        "step": null,
+        "step_semantics": "unresolved",
+        "step_enforced": false,
+        "source": "unresolved"
+      },
+      "safety": "mutating",
+      "eligibility": "control",
+      "side_effects": "state-change",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "text": null,
+      "profile": "comfoair",
+      "unit": 30,
+      "presence": {
+        "kind": "unconditional"
+      }
+    },
+    {
+      "property": 12,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "write": {
+        "supported": true,
+        "request_template": "SET 03 1E 01 0C <value>"
+      },
+      "limits": {
+        "query": "range+step",
+        "values": "unresolved",
+        "min": null,
+        "max": null,
+        "step": null,
+        "step_semantics": "unresolved",
+        "step_enforced": false,
+        "source": "unresolved"
+      },
+      "safety": "mutating",
+      "eligibility": "control",
+      "side_effects": "state-change",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "text": null,
+      "profile": "comfoair",
+      "unit": 30,
+      "presence": {
+        "kind": "unconditional"
+      }
+    },
+    {
+      "property": 13,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "write": {
+        "supported": true,
+        "request_template": "SET 03 1E 01 0D <value>"
+      },
+      "limits": {
+        "query": "range+step",
+        "values": "static",
+        "min": 0,
+        "max": 1,
+        "step": 1,
+        "step_semantics": "enum",
+        "step_enforced": false,
+        "source": "descriptor-flash"
+      },
+      "safety": "mutating",
+      "eligibility": "control",
+      "side_effects": "state-change",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "text": null,
+      "profile": "comfoair",
+      "unit": 30,
+      "presence": {
+        "kind": "unconditional"
+      }
+    },
+    {
+      "property": 14,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "write": {
+        "supported": true,
+        "request_template": "SET 03 1E 01 0E <value>"
+      },
+      "limits": {
+        "query": "range+step",
+        "values": "static",
+        "min": 1,
+        "max": 3,
+        "step": 1,
+        "step_semantics": "enum",
+        "step_enforced": false,
+        "source": "descriptor-flash"
+      },
+      "safety": "mutating",
+      "eligibility": "control",
+      "side_effects": "state-change",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "text": null,
+      "profile": "comfoair",
+      "unit": 30,
+      "presence": {
+        "kind": "unconditional"
+      }
+    },
+    {
+      "property": 15,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 0,
+      "type": "bool",
+      "width": 1,
+      "signedness": "boolean",
+      "endianness": "not-applicable",
+      "write": {
+        "supported": true,
+        "request_template": "SET 03 1E 01 0F <value>"
+      },
+      "limits": {
+        "query": "range+step-asymmetric",
+        "values": "unresolved",
+        "min": null,
+        "max": null,
+        "step": null,
+        "step_semantics": "unresolved",
+        "step_enforced": false,
+        "source": "unresolved"
+      },
+      "safety": "mutating",
+      "eligibility": "control",
+      "side_effects": "device-reset",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "text": null,
+      "profile": "comfoair",
+      "unit": 30,
+      "presence": {
+        "kind": "unconditional"
+      }
+    },
+    {
+      "property": 17,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 2,
+      "type": "uint16",
+      "width": 2,
+      "signedness": "unsigned",
+      "endianness": "little",
+      "write": {
+        "supported": true,
+        "request_template": "SET 03 1E 01 11 <value>"
+      },
+      "limits": {
+        "query": "range+step",
+        "values": "runtime",
+        "min": null,
+        "max": null,
+        "step": null,
+        "step_semantics": "runtime",
+        "step_enforced": false,
+        "source": "runtime"
+      },
+      "safety": "mutating",
+      "eligibility": "control",
+      "side_effects": "state-change",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "unresolved-or-conditional",
+        "detail": ""
+      },
+      "text": null,
+      "profile": "comfoair",
+      "unit": 30,
+      "presence": {
+        "kind": "unconditional"
+      }
+    },
+    {
+      "property": 18,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 6,
+      "type": "int16",
+      "width": 2,
+      "signedness": "signed",
+      "endianness": "little",
+      "write": {
+        "supported": true,
+        "request_template": "SET 03 1E 01 12 <value>"
+      },
+      "limits": {
+        "query": "range+step",
+        "values": "runtime",
+        "min": null,
+        "max": null,
+        "step": null,
+        "step_semantics": "runtime",
+        "step_enforced": false,
+        "source": "runtime"
+      },
+      "safety": "mutating",
+      "eligibility": "control",
+      "side_effects": "state-change",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "text": null,
+      "profile": "comfoair",
+      "unit": 30,
+      "presence": {
+        "kind": "unconditional"
+      }
+    },
+    {
+      "property": 32,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "write": {
+        "supported": true,
+        "request_template": "SET 03 1E 01 20 <value>"
+      },
+      "limits": {
+        "query": "range+step",
+        "values": "unresolved",
+        "min": null,
+        "max": null,
+        "step": null,
+        "step_semantics": "unresolved",
+        "step_enforced": false,
+        "source": "unresolved"
+      },
+      "safety": "mutating",
+      "eligibility": "control",
+      "side_effects": "state-change",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "text": null,
+      "profile": "comfoair",
+      "unit": 30,
+      "presence": {
+        "kind": "unconditional"
+      }
+    },
+    {
+      "property": 6,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "write": {
+        "supported": true,
+        "request_template": "SET 03 20 01 06 <value>"
+      },
+      "limits": {
+        "query": "range+step",
+        "values": "static",
+        "min": 0,
+        "max": 1,
+        "step": 1,
+        "step_semantics": "enum",
+        "step_enforced": false,
+        "source": "descriptor-flash"
+      },
+      "safety": "mutating",
+      "eligibility": "review-only",
+      "side_effects": "state-change",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "text": null,
+      "profile": "comfoair",
+      "unit": 32,
+      "presence": {
+        "kind": "unconditional"
+      }
+    },
+    {
+      "property": 7,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "write": {
+        "supported": true,
+        "request_template": "SET 03 20 01 07 <value>"
+      },
+      "limits": {
+        "query": "range+step",
+        "values": "static",
+        "min": 0,
+        "max": 2,
+        "step": 1,
+        "step_semantics": "numeric",
+        "step_enforced": false,
+        "source": "descriptor-flash"
+      },
+      "safety": "mutating",
+      "eligibility": "review-only",
+      "side_effects": "state-change",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "text": null,
+      "profile": "comfoair",
+      "unit": 32,
+      "presence": {
+        "kind": "unconditional"
+      }
+    },
+    {
+      "property": 8,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 0,
+      "type": "bool",
+      "width": 1,
+      "signedness": "boolean",
+      "endianness": "not-applicable",
+      "write": {
+        "supported": true,
+        "request_template": "SET 03 20 01 08 <value>"
+      },
+      "limits": {
+        "query": "range+step-asymmetric",
+        "values": "unresolved",
+        "min": null,
+        "max": null,
+        "step": null,
+        "step_semantics": "unresolved",
+        "step_enforced": false,
+        "source": "unresolved"
+      },
+      "safety": "mutating",
+      "eligibility": "review-only",
+      "side_effects": "state-change",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "text": null,
+      "profile": "comfoair",
+      "unit": 32,
+      "presence": {
+        "kind": "unconditional"
+      }
+    },
+    {
+      "property": 10,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "write": {
+        "supported": true,
+        "request_template": "SET 03 20 01 0A <value>"
+      },
+      "limits": {
+        "query": "range+step",
+        "values": "static",
+        "min": 0,
+        "max": 2,
+        "step": 1,
+        "step_semantics": "enum",
+        "step_enforced": false,
+        "source": "descriptor-flash"
+      },
+      "safety": "mutating",
+      "eligibility": "review-only",
+      "side_effects": "state-change",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "text": null,
+      "profile": "comfoair",
+      "unit": 32,
+      "presence": {
+        "kind": "unconditional"
+      }
+    },
+    {
+      "property": 11,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "write": {
+        "supported": true,
+        "request_template": "SET 03 20 01 0B <value>"
+      },
+      "limits": {
+        "query": "range+step",
+        "values": "static",
+        "min": 1,
+        "max": 3,
+        "step": 1,
+        "step_semantics": "numeric",
+        "step_enforced": false,
+        "source": "descriptor-flash"
+      },
+      "safety": "mutating",
+      "eligibility": "review-only",
+      "side_effects": "state-change",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "text": null,
+      "profile": "comfoair",
+      "unit": 32,
+      "presence": {
+        "kind": "unconditional"
+      }
+    },
+    {
+      "property": 12,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 0,
+      "type": "bool",
+      "width": 1,
+      "signedness": "boolean",
+      "endianness": "not-applicable",
+      "write": {
+        "supported": true,
+        "request_template": "SET 03 20 01 0C <value>"
+      },
+      "limits": {
+        "query": "range+step-asymmetric",
+        "values": "unresolved",
+        "min": null,
+        "max": null,
+        "step": null,
+        "step_semantics": "unresolved",
+        "step_enforced": false,
+        "source": "unresolved"
+      },
+      "safety": "mutating",
+      "eligibility": "review-only",
+      "side_effects": "state-change",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "text": null,
+      "profile": "comfoair",
+      "unit": 32,
+      "presence": {
+        "kind": "unconditional"
+      }
+    },
+    {
+      "property": 13,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "write": {
+        "supported": true,
+        "request_template": "SET 03 20 01 0D <value>"
+      },
+      "limits": {
+        "query": "range+step",
+        "values": "static",
+        "min": 0,
+        "max": 1,
+        "step": 1,
+        "step_semantics": "enum",
+        "step_enforced": false,
+        "source": "descriptor-flash"
+      },
+      "safety": "mutating",
+      "eligibility": "review-only",
+      "side_effects": "state-change",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "text": null,
+      "profile": "comfoair",
+      "unit": 32,
+      "presence": {
+        "kind": "unconditional"
+      }
+    },
+    {
+      "property": 1,
+      "subunit_scope": {
+        "kind": "subunit-0"
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "write": {
+        "supported": true,
+        "request_template": "SET 03 25 00 01 <value>"
+      },
+      "limits": {
+        "query": "range+step",
+        "values": "static",
+        "min": 0,
+        "max": 2,
+        "step": 1,
+        "step_semantics": "numeric",
+        "step_enforced": false,
+        "source": "descriptor-flash"
+      },
+      "safety": "mutating",
+      "eligibility": "review-only",
+      "side_effects": "state-change",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "text": null,
+      "profile": "comfoair",
+      "unit": 37,
+      "presence": {
+        "kind": "unconditional"
+      }
+    },
+    {
+      "property": 2,
+      "subunit_scope": {
+        "kind": "subunit-0"
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "write": {
+        "supported": true,
+        "request_template": "SET 03 25 00 02 <value>"
+      },
+      "limits": {
+        "query": "range+step",
+        "values": "static",
+        "min": 0,
+        "max": 1,
+        "step": 1,
+        "step_semantics": "enum",
+        "step_enforced": false,
+        "source": "descriptor-flash"
+      },
+      "safety": "mutating",
+      "eligibility": "review-only",
+      "side_effects": "state-change",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "text": null,
+      "profile": "comfoair",
+      "unit": 37,
+      "presence": {
+        "kind": "unconditional"
+      }
+    },
+    {
+      "property": 2,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 4
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "write": {
+        "supported": true,
+        "request_template": "SET 03 25 01 02 <value>"
+      },
+      "limits": {
+        "query": "range+step",
+        "values": "static",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "step_semantics": "numeric",
+        "step_enforced": false,
+        "source": "descriptor-flash"
+      },
+      "safety": "mutating",
+      "eligibility": "review-only",
+      "side_effects": "state-change",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "text": null,
+      "profile": "comfoair",
+      "unit": 37,
+      "presence": {
+        "kind": "unconditional"
+      }
+    },
+    {
+      "property": 3,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 4
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "write": {
+        "supported": true,
+        "request_template": "SET 03 25 01 03 <value>"
+      },
+      "limits": {
+        "query": "range+step",
+        "values": "static",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "step_semantics": "numeric",
+        "step_enforced": false,
+        "source": "descriptor-flash"
+      },
+      "safety": "mutating",
+      "eligibility": "review-only",
+      "side_effects": "state-change",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "text": null,
+      "profile": "comfoair",
+      "unit": 37,
+      "presence": {
+        "kind": "unconditional"
+      }
+    },
+    {
+      "property": 4,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 4
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "write": {
+        "supported": true,
+        "request_template": "SET 03 25 01 04 <value>"
+      },
+      "limits": {
+        "query": "range+step",
+        "values": "static",
+        "min": 0,
+        "max": 1,
+        "step": 1,
+        "step_semantics": "enum",
+        "step_enforced": false,
+        "source": "descriptor-flash"
+      },
+      "safety": "mutating",
+      "eligibility": "review-only",
+      "side_effects": "state-change",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "text": null,
+      "profile": "comfoair",
+      "unit": 37,
+      "presence": {
+        "kind": "unconditional"
+      }
+    },
+    {
+      "property": 5,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 4
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "write": {
+        "supported": true,
+        "request_template": "SET 03 25 01 05 <value>"
+      },
+      "limits": {
+        "query": "range+step",
+        "values": "static",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "step_semantics": "numeric",
+        "step_enforced": false,
+        "source": "descriptor-flash"
+      },
+      "safety": "mutating",
+      "eligibility": "review-only",
+      "side_effects": "state-change",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "text": null,
+      "profile": "comfoair",
+      "unit": 37,
+      "presence": {
+        "kind": "unconditional"
+      }
+    },
+    {
+      "property": 6,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 4
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "write": {
+        "supported": true,
+        "request_template": "SET 03 25 01 06 <value>"
+      },
+      "limits": {
+        "query": "range+step",
+        "values": "runtime",
+        "min": null,
+        "max": null,
+        "step": null,
+        "step_semantics": "runtime",
+        "step_enforced": false,
+        "source": "runtime"
+      },
+      "safety": "mutating",
+      "eligibility": "review-only",
+      "side_effects": "state-change",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "text": null,
+      "profile": "comfoair",
+      "unit": 37,
+      "presence": {
+        "kind": "unconditional"
+      }
+    },
+    {
+      "property": 7,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 4
+      },
+      "selector": 2,
+      "type": "uint16",
+      "width": 2,
+      "signedness": "unsigned",
+      "endianness": "little",
+      "write": {
+        "supported": true,
+        "request_template": "SET 03 25 01 07 <value>"
+      },
+      "limits": {
+        "query": "range+step",
+        "values": "runtime",
+        "min": null,
+        "max": null,
+        "step": null,
+        "step_semantics": "runtime",
+        "step_enforced": false,
+        "source": "runtime"
+      },
+      "safety": "mutating",
+      "eligibility": "review-only",
+      "side_effects": "state-change",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "text": null,
+      "profile": "comfoair",
+      "unit": 37,
+      "presence": {
+        "kind": "unconditional"
+      }
+    },
+    {
+      "property": 8,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 4
+      },
+      "selector": 0,
+      "type": "bool",
+      "width": 1,
+      "signedness": "boolean",
+      "endianness": "not-applicable",
+      "write": {
+        "supported": true,
+        "request_template": "SET 03 25 01 08 <value>"
+      },
+      "limits": {
+        "query": "range+step-asymmetric",
+        "values": "unresolved",
+        "min": null,
+        "max": null,
+        "step": null,
+        "step_semantics": "unresolved",
+        "step_enforced": false,
+        "source": "unresolved"
+      },
+      "safety": "mutating",
+      "eligibility": "review-only",
+      "side_effects": "state-change",
+      "persistence": "volatile",
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "text": null,
+      "profile": "comfoair",
+      "unit": 37,
+      "presence": {
+        "kind": "unconditional"
+      }
+    },
+    {
+      "property": 3,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 6,
+      "type": "int16",
+      "width": 2,
+      "signedness": "signed",
+      "endianness": "little",
+      "write": {
+        "supported": true,
+        "request_template": "SET 03 27 01 03 <value>"
+      },
+      "limits": {
+        "query": "range+step",
+        "values": "runtime",
+        "min": null,
+        "max": null,
+        "step": null,
+        "step_semantics": "runtime",
+        "step_enforced": false,
+        "source": "runtime"
+      },
+      "safety": "mutating",
+      "eligibility": "review-only",
+      "side_effects": "state-change",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "text": null,
+      "profile": "comfoair",
+      "unit": 39,
+      "presence": {
+        "kind": "unconditional"
+      }
+    },
+    {
+      "property": 4,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 2,
+      "type": "uint16",
+      "width": 2,
+      "signedness": "unsigned",
+      "endianness": "little",
+      "write": {
+        "supported": true,
+        "request_template": "SET 03 27 01 04 <value>"
+      },
+      "limits": {
+        "query": "range+step",
+        "values": "runtime",
+        "min": null,
+        "max": null,
+        "step": null,
+        "step_semantics": "runtime",
+        "step_enforced": false,
+        "source": "runtime"
+      },
+      "safety": "mutating",
+      "eligibility": "review-only",
+      "side_effects": "state-change",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "text": null,
+      "profile": "comfoair",
+      "unit": 39,
+      "presence": {
+        "kind": "unconditional"
+      }
+    },
+    {
+      "property": 5,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 1
+      },
+      "selector": 6,
+      "type": "int16",
+      "width": 2,
+      "signedness": "signed",
+      "endianness": "little",
+      "write": {
+        "supported": true,
+        "request_template": "SET 03 27 01 05 <value>"
+      },
+      "limits": {
+        "query": "range+step",
+        "values": "runtime",
+        "min": null,
+        "max": null,
+        "step": null,
+        "step_semantics": "runtime",
+        "step_enforced": false,
+        "source": "runtime"
+      },
+      "safety": "mutating",
+      "eligibility": "review-only",
+      "side_effects": "state-change",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "text": null,
+      "profile": "comfoair",
+      "unit": 39,
+      "presence": {
+        "kind": "unconditional"
+      }
+    },
+    {
+      "property": 1,
+      "subunit_scope": {
+        "kind": "subunit-0"
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "write": {
+        "supported": true,
+        "request_template": "SET 03 2B 00 01 <value>"
+      },
+      "limits": {
+        "query": "range+step",
+        "values": "static",
+        "min": 0,
+        "max": 2,
+        "step": 1,
+        "step_semantics": "enum",
+        "step_enforced": false,
+        "source": "descriptor-flash"
+      },
+      "safety": "mutating",
+      "eligibility": "review-only",
+      "side_effects": "state-change",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "text": null,
+      "profile": "comfoair",
+      "unit": 43,
+      "presence": {
+        "kind": "unconditional"
+      }
+    },
+    {
+      "property": 2,
+      "subunit_scope": {
+        "kind": "subunit-0"
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "write": {
+        "supported": true,
+        "request_template": "SET 03 2B 00 02 <value>"
+      },
+      "limits": {
+        "query": "range+step",
+        "values": "static",
+        "min": 0,
+        "max": 1,
+        "step": 1,
+        "step_semantics": "enum",
+        "step_enforced": false,
+        "source": "descriptor-flash"
+      },
+      "safety": "mutating",
+      "eligibility": "review-only",
+      "side_effects": "state-change",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "text": null,
+      "profile": "comfoair",
+      "unit": 43,
+      "presence": {
+        "kind": "unconditional"
+      }
+    },
+    {
+      "property": 2,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 8
+      },
+      "selector": 2,
+      "type": "uint16",
+      "width": 2,
+      "signedness": "unsigned",
+      "endianness": "little",
+      "write": {
+        "supported": true,
+        "request_template": "SET 03 2B 01 02 <value>"
+      },
+      "limits": {
+        "query": "range+step",
+        "values": "static",
+        "min": 0,
+        "max": 2000,
+        "step": 50,
+        "step_semantics": "numeric",
+        "step_enforced": false,
+        "source": "descriptor-flash"
+      },
+      "safety": "mutating",
+      "eligibility": "review-only",
+      "side_effects": "state-change",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "text": null,
+      "profile": "comfoair",
+      "unit": 43,
+      "presence": {
+        "kind": "unconditional"
+      }
+    },
+    {
+      "property": 3,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 8
+      },
+      "selector": 2,
+      "type": "uint16",
+      "width": 2,
+      "signedness": "unsigned",
+      "endianness": "little",
+      "write": {
+        "supported": true,
+        "request_template": "SET 03 2B 01 03 <value>"
+      },
+      "limits": {
+        "query": "range+step",
+        "values": "static",
+        "min": 0,
+        "max": 2000,
+        "step": 50,
+        "step_semantics": "numeric",
+        "step_enforced": false,
+        "source": "descriptor-flash"
+      },
+      "safety": "mutating",
+      "eligibility": "review-only",
+      "side_effects": "state-change",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "text": null,
+      "profile": "comfoair",
+      "unit": 43,
+      "presence": {
+        "kind": "unconditional"
+      }
+    },
+    {
+      "property": 5,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 8
+      },
+      "selector": 2,
+      "type": "uint16",
+      "width": 2,
+      "signedness": "unsigned",
+      "endianness": "little",
+      "write": {
+        "supported": true,
+        "request_template": "SET 03 2B 01 05 <value>"
+      },
+      "limits": {
+        "query": "range+step",
+        "values": "static",
+        "min": 0,
+        "max": 2000,
+        "step": 50,
+        "step_semantics": "numeric",
+        "step_enforced": false,
+        "source": "descriptor-flash"
+      },
+      "safety": "mutating",
+      "eligibility": "review-only",
+      "side_effects": "state-change",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "text": null,
+      "profile": "comfoair",
+      "unit": 43,
+      "presence": {
+        "kind": "unconditional"
+      }
+    },
+    {
+      "property": 6,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 8
+      },
+      "selector": 1,
+      "type": "uint8",
+      "width": 1,
+      "signedness": "unsigned",
+      "endianness": "not-applicable",
+      "write": {
+        "supported": true,
+        "request_template": "SET 03 2B 01 06 <value>"
+      },
+      "limits": {
+        "query": "range+step",
+        "values": "static",
+        "min": 0,
+        "max": 250,
+        "step": 1,
+        "step_semantics": "numeric",
+        "step_enforced": false,
+        "source": "descriptor-flash"
+      },
+      "safety": "mutating",
+      "eligibility": "review-only",
+      "side_effects": "state-change",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "text": null,
+      "profile": "comfoair",
+      "unit": 43,
+      "presence": {
+        "kind": "unconditional"
+      }
+    },
+    {
+      "property": 7,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 8
+      },
+      "selector": 2,
+      "type": "uint16",
+      "width": 2,
+      "signedness": "unsigned",
+      "endianness": "little",
+      "write": {
+        "supported": true,
+        "request_template": "SET 03 2B 01 07 <value>"
+      },
+      "limits": {
+        "query": "range+step",
+        "values": "static",
+        "min": 30,
+        "max": 7200,
+        "step": 10,
+        "step_semantics": "numeric",
+        "step_enforced": false,
+        "source": "descriptor-flash"
+      },
+      "safety": "mutating",
+      "eligibility": "review-only",
+      "side_effects": "state-change",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "text": null,
+      "profile": "comfoair",
+      "unit": 43,
+      "presence": {
+        "kind": "unconditional"
+      }
+    },
+    {
+      "property": 8,
+      "subunit_scope": {
+        "kind": "range",
+        "first": 1,
+        "last": 8
+      },
+      "selector": 0,
+      "type": "bool",
+      "width": 1,
+      "signedness": "boolean",
+      "endianness": "not-applicable",
+      "write": {
+        "supported": true,
+        "request_template": "SET 03 2B 01 08 <value>"
+      },
+      "limits": {
+        "query": "range+step-asymmetric",
+        "values": "unresolved",
+        "min": null,
+        "max": null,
+        "step": null,
+        "step_semantics": "unresolved",
+        "step_enforced": false,
+        "source": "unresolved"
+      },
+      "safety": "mutating",
+      "eligibility": "review-only",
+      "side_effects": "state-change",
+      "persistence": "unknown",
+      "gate": {
+        "kind": "none",
+        "detail": "none"
+      },
+      "text": null,
+      "profile": "comfoair",
+      "unit": 43,
+      "presence": {
+        "kind": "unconditional"
+      }
+    }
+  ]
+}

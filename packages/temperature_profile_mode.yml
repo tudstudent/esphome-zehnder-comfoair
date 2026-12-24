@@ -1,0 +1,21 @@
+# Requested logical mode, not confirmed applied; restoration never submits.
+select:
+  - platform: zehnder_comfoair_command
+    id: temperature_profile_mode_requested
+    name: "Requested Temperature Profile Mode"
+    entity_category: config
+    command_id: comfoair_commands
+    target_key: temperature_profile_mode
+    options: [Adaptive, Fixed]
+    values: [0, 1]
+    initial_option: Adaptive
+    restore_value: false
+
+zehnder_comfoair_rmi:
+  id: comfoair_rmi
+  zehnder_id: comfoair
+zehnder_comfoair_command:
+  id: comfoair_commands
+  rmi_id: comfoair_rmi
+  properties:
+    temperature_profile_mode: {profile: comfoair, peer: 1, unit: 0x1d, subunit: 1, property: 8}

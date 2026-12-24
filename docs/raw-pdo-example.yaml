@@ -1,0 +1,21 @@
+# Add this configuration to an installation with the standard CAN bus configured.
+# No sensor, text_sensor, binary_sensor or application processing is needed.
+zehnder_comfoair_q:
+  id: comfoair
+  canbus_id: comfoair_canbus
+  request_ids: []
+  request_interval: never
+  pdo_selection:
+    - {endpoint: 81, receive: wildcard, cache: true, expose: false}
+    - {endpoint: 230, receive: exact, node: 1, cache: true, expose: false}
+  on_pdo:
+    - then:
+        - lambda: |-
+            const auto *raw = id(comfoair).get_raw_state(
+                {endpoint, selection_any_node, selection_node, 0});
+            if (raw != nullptr) {
+              // Read raw->value.raw / signed_value(), raw->encoded,
+              // raw->identity (actual source), origin, received_ms and commit_id.
+              // For delayed consumers retain event metadata/commit_id, not raw pointers.
+              // No entity, filtering, conversion or outbound command is involved.
+            }

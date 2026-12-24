@@ -1,0 +1,61 @@
+# Base 44 finite post-commit serving switch. Reads the committed exact store via
+# the typed runtime helpers; never decodes CAN bytes, never sends. Optional
+# 226/230 add their own on_pdo lambdas in their opt-in packages.
+zehnder_comfoair_q:
+  on_pdo:
+    - then:
+        - lambda: |-
+            (void)sample_node;
+            (void)sample_group;
+            zehnder_comfoair_q::StateIdentity selection;
+            selection.endpoint = endpoint;
+            selection.any_node = selection_any_node;
+            selection.node = selection_node;
+            switch (endpoint)
+            {
+              case 16:  zehnder_comfoair_q::serve_pdo_sensor(id(comfoair), id(away_indicator_raw), selection, received_ms, commit_id); break;
+              case 49:  zehnder_comfoair_q::serve_pdo_text(id(comfoair), id(operating_mode), selection, received_ms, commit_id); break;
+              case 54:  zehnder_comfoair_q::serve_pdo_text(id(comfoair), id(supply_fan_mode), selection, received_ms, commit_id); break;
+              case 55:  zehnder_comfoair_q::serve_pdo_text(id(comfoair), id(exhaust_fan_mode), selection, received_ms, commit_id); break;
+              case 56:  zehnder_comfoair_q::serve_pdo_sensor(id(comfoair), id(manual_mode_raw), selection, received_ms, commit_id); break;
+              case 65:  zehnder_comfoair_q::serve_pdo_sensor(id(comfoair), id(fan_level_raw), selection, received_ms, commit_id); break;
+              case 66:  zehnder_comfoair_q::serve_pdo_text(id(comfoair), id(bypass_activation_mode), selection, received_ms, commit_id); break;
+              case 67:  zehnder_comfoair_q::serve_pdo_text(id(comfoair), id(temperature_profile), selection, received_ms, commit_id); break;
+              case 81:  zehnder_comfoair_q::serve_pdo_duration(id(comfoair), id(next_fan_change_in_raw), id(next_fan_change_in), selection, received_ms, commit_id); break;
+              case 82:  zehnder_comfoair_q::serve_pdo_duration(id(comfoair), id(next_bypass_change_in_raw), id(next_bypass_change_in), selection, received_ms, commit_id); break;
+              case 117: zehnder_comfoair_q::serve_pdo_sensor(id(comfoair), id(exhaust_fan_duty), selection, received_ms, commit_id); break;
+              case 118: zehnder_comfoair_q::serve_pdo_sensor(id(comfoair), id(supply_fan_duty), selection, received_ms, commit_id); break;
+              case 119: zehnder_comfoair_q::serve_pdo_sensor(id(comfoair), id(exhaust_fan_flow), selection, received_ms, commit_id); break;
+              case 120: zehnder_comfoair_q::serve_pdo_sensor(id(comfoair), id(supply_fan_flow), selection, received_ms, commit_id); break;
+              case 121: zehnder_comfoair_q::serve_pdo_sensor(id(comfoair), id(exhaust_fan_speed), selection, received_ms, commit_id); break;
+              case 122: zehnder_comfoair_q::serve_pdo_sensor(id(comfoair), id(supply_fan_speed), selection, received_ms, commit_id); break;
+              case 128: zehnder_comfoair_q::serve_pdo_sensor(id(comfoair), id(power), selection, received_ms, commit_id); break;
+              case 129: zehnder_comfoair_q::serve_pdo_sensor(id(comfoair), id(energy_ytd), selection, received_ms, commit_id); break;
+              case 130: zehnder_comfoair_q::serve_pdo_sensor(id(comfoair), id(energy_since_start), selection, received_ms, commit_id); break;
+              case 192: zehnder_comfoair_q::serve_pdo_sensor(id(comfoair), id(filter_replacement_remaining_days), selection, received_ms, commit_id); break;
+              case 209: zehnder_comfoair_q::serve_pdo_sensor(id(comfoair), id(running_mean_outdoor_temp), selection, received_ms, commit_id); break;
+              case 210: zehnder_comfoair_q::serve_pdo_sensor(id(comfoair), id(heating_season_raw), selection, received_ms, commit_id); break;
+              case 211: zehnder_comfoair_q::serve_pdo_sensor(id(comfoair), id(cooling_season_raw), selection, received_ms, commit_id); break;
+              case 212: zehnder_comfoair_q::serve_pdo_sensor(id(comfoair), id(profile_target_temp), selection, received_ms, commit_id); break;
+              case 213: zehnder_comfoair_q::serve_pdo_sensor(id(comfoair), id(avoided_heating_actual), selection, received_ms, commit_id); break;
+              case 214: zehnder_comfoair_q::serve_pdo_sensor(id(comfoair), id(avoided_heating_ytd), selection, received_ms, commit_id); break;
+              case 215: zehnder_comfoair_q::serve_pdo_sensor(id(comfoair), id(avoided_heating_total), selection, received_ms, commit_id); break;
+              case 216: zehnder_comfoair_q::serve_pdo_sensor(id(comfoair), id(avoided_cooling_actual), selection, received_ms, commit_id); break;
+              case 217: zehnder_comfoair_q::serve_pdo_sensor(id(comfoair), id(avoided_cooling_ytd), selection, received_ms, commit_id); break;
+              case 218: zehnder_comfoair_q::serve_pdo_sensor(id(comfoair), id(avoided_cooling_total), selection, received_ms, commit_id); break;
+              case 220: zehnder_comfoair_q::serve_pdo_sensor(id(comfoair), id(pre_heater_temp_before), selection, received_ms, commit_id); break;
+              case 221: zehnder_comfoair_q::serve_pdo_sensor(id(comfoair), id(post_heater_temp_after), selection, received_ms, commit_id); break;
+              case 225: zehnder_comfoair_q::serve_pdo_text(id(comfoair), id(ventilation_mode), selection, received_ms, commit_id); break;
+              case 227: zehnder_comfoair_q::serve_pdo_sensor(id(comfoair), id(bypass_state), selection, received_ms, commit_id); break;
+              case 274: zehnder_comfoair_q::serve_pdo_sensor(id(comfoair), id(extract_air_temp), selection, received_ms, commit_id); break;
+              case 275: zehnder_comfoair_q::serve_pdo_sensor(id(comfoair), id(exhaust_air_temp), selection, received_ms, commit_id); break;
+              case 276: zehnder_comfoair_q::serve_pdo_sensor(id(comfoair), id(outdoor_air_temp), selection, received_ms, commit_id); break;
+              case 277: zehnder_comfoair_q::serve_pdo_sensor(id(comfoair), id(pre_heater_temp_after), selection, received_ms, commit_id); break;
+              case 278: zehnder_comfoair_q::serve_pdo_sensor(id(comfoair), id(supply_air_temp), selection, received_ms, commit_id); break;
+              case 290: zehnder_comfoair_q::serve_pdo_sensor(id(comfoair), id(extract_air_humidity), selection, received_ms, commit_id); break;
+              case 291: zehnder_comfoair_q::serve_pdo_sensor(id(comfoair), id(exhaust_air_humidity), selection, received_ms, commit_id); break;
+              case 292: zehnder_comfoair_q::serve_pdo_sensor(id(comfoair), id(outdoor_air_humidity), selection, received_ms, commit_id); break;
+              case 293: zehnder_comfoair_q::serve_pdo_sensor(id(comfoair), id(pre_heater_humidity_after), selection, received_ms, commit_id); break;
+              case 294: zehnder_comfoair_q::serve_pdo_sensor(id(comfoair), id(supply_air_humidity), selection, received_ms, commit_id); break;
+              default: break;
+            }

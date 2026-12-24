@@ -1,0 +1,87 @@
+select:
+  - platform: zehnder_comfoair_command
+    name: 'Fan Speed'
+    id: fan_level_select
+    icon: mdi:fan
+    command_id: comfoair_commands
+    binding: timer_level
+    target_key: fan_level
+    options: [Away, Low, Medium, High]
+    values: [0, 1, 2, 3]
+    publish_on_accept: false
+    guard: !lambda |-
+      const char *names[] = {"Away", "Low", "Medium", "High"};
+      return id(fan_level).state != names[value];
+
+  - platform: zehnder_comfoair_command
+    name: 'Temperature Profile'
+    id: temperature_profile_select
+    icon: mdi:thermometer
+    command_id: comfoair_commands
+    binding: timer_profile
+    target_key: temperature_profile
+    options: [Normal, Cool, Warm]
+    values: [0, 1, 2]
+    publish_on_accept: false
+    guard: !lambda |-
+      const char *names[] = {"Normal", "Cool", "Warm"};
+      return id(temperature_profile).state != names[value];
+
+  - platform: zehnder_comfoair_command
+    name: 'Temperature Passive'
+    id: temperature_passive_select
+    icon: mdi:thermometer-minus
+    command_id: comfoair_commands
+    target_key: temperature_passive
+    options: ["On", "Auto only", "Off"]
+    values: [2, 1, 0]
+    restore_value: true
+
+  - platform: zehnder_comfoair_command
+    name: 'Humidity Comfort'
+    id: humidity_comfort_select
+    icon: mdi:water-percent
+    command_id: comfoair_commands
+    target_key: humidity_comfort
+    options: ["On", "Auto only", "Off"]
+    values: [2, 1, 0]
+    restore_value: true
+
+  - platform: zehnder_comfoair_command
+    name: 'Humidity Protection'
+    id: humidity_protection_select
+    icon: mdi:water-percent
+    command_id: comfoair_commands
+    target_key: humidity_protection
+    options: ["On", "Auto only", "Off"]
+    values: [2, 1, 0]
+    restore_value: true
+
+  - platform: zehnder_comfoair_command
+    name: 'Balance mode'
+    id: balance_mode_select
+    icon: mdi:arrow-split-vertical
+    command_id: comfoair_commands
+    binding: balance
+    target_key: balance
+    options: [Balanced, Supply Only, Exhaust Only]
+    values: [0, 1, 2]
+    restore_value: true
+
+zehnder_comfoair_rmi:
+  id: comfoair_rmi
+  zehnder_id: comfoair
+zehnder_comfoair_command:
+  id: comfoair_commands
+  rmi_id: comfoair_rmi
+  properties:
+    temperature_passive: {profile: comfoair, peer: 1, unit: 0x1d, subunit: 1, property: 4}
+    humidity_comfort: {profile: comfoair, peer: 1, unit: 0x1d, subunit: 1, property: 6}
+    humidity_protection: {profile: comfoair, peer: 1, unit: 0x1d, subunit: 1, property: 7}
+  timers:
+    fan_level: {profile: comfoair, peer: 1, subunit: 1, index: 1}
+    temperature_profile: {profile: comfoair, peer: 1, subunit: 3, index: 1}
+    supply: {profile: comfoair, peer: 1, subunit: 6, index: 1}
+    extract: {profile: comfoair, peer: 1, subunit: 7, index: 1}
+  programs:
+    balance: {kind: balance, supply: supply, extract: extract}
