@@ -65,20 +65,29 @@ bool same_sentinel(const RepresentationValue &value) {
            value.text_length == 9;
 }
 
+bool absent_value(const RepresentationValue &value) {
+    return value.representation == Representation::UNKNOWN && value.numeric.raw == 0 &&
+           !value.numeric.is_signed && value.encoded == nullptr && value.encoded_length == 0 &&
+           value.text_length == 0;
+}
+
 RmiGetReply sentinel_reply() {
     RmiGetReply reply;
-    reply.read_part = 0x20;
+    reply.read_part = 0x70;
+    reply.has_actual = true;
+    reply.has_range = true;
+    reply.has_step = true;
     reply.actual = sentinel_value();
     reply.minimum = sentinel_value();
     reply.maximum = sentinel_value();
     reply.step = sentinel_value();
-    reply.has_range = true;
     return reply;
 }
 
 bool same_sentinel(const RmiGetReply &reply) {
-    return reply.read_part == 0x20 && same_sentinel(reply.actual) && same_sentinel(reply.minimum) &&
-           same_sentinel(reply.maximum) && same_sentinel(reply.step) && reply.has_range;
+    return reply.read_part == 0x70 && reply.has_actual && reply.has_range && reply.has_step &&
+           same_sentinel(reply.actual) && same_sentinel(reply.minimum) &&
+           same_sentinel(reply.maximum) && same_sentinel(reply.step);
 }
 
 RmiGetRequest sentinel_request() {
@@ -285,8 +294,15 @@ int main() {
               "GET request above the 256-byte assembly bound is refused");
     }
 
-    // GET ACTUAL reply, text boundaries and range/step layout.
+    // GET reply: independent Type-selected fields, presence, borrowed spans and failure atomicity.
     {
+        const RmiGetReply default_reply;
+        check(default_reply.read_part == 0 && !default_reply.has_actual && !default_reply.has_range &&
+                  !default_reply.has_step && absent_value(default_reply.actual) &&
+                  absent_value(default_reply.minimum) && absent_value(default_reply.maximum) &&
+                  absent_value(default_reply.step),
+              "default GET reply has no selected fields or received values");
+
         const std::vector<uint8_t> value = bytes({0xfe, 0xff});
         RmiGetRequest actual;
         actual.unit = 0x1c;
@@ -296,10 +312,12 @@ int main() {
         RmiGetReply reply = sentinel_reply();
         check(decode_rmi_get_reply(actual, Representation::UINT16, 0, value.data(), value.size(),
                                    reply) == RmiCodecStatus::OK &&
-                  reply.read_part == 0x10 && !reply.has_range && reply.actual.numeric.raw == 65534 &&
-                  !reply.actual.numeric.is_signed && reply.actual.encoded == value.data() &&
-                  reply.actual.encoded_length == 2 && reply.actual.text_length == 0,
-              "GET actual uint16 reply decodes literal value and borrowed bytes");
+                  reply.read_part == 0x10 && reply.has_actual && !reply.has_range && !reply.has_step &&
+                  reply.actual.numeric.raw == 65534 && !reply.actual.numeric.is_signed &&
+                  reply.actual.encoded == value.data() && reply.actual.encoded_length == 2 &&
+                  reply.actual.text_length == 0 && absent_value(reply.minimum) &&
+                  absent_value(reply.maximum) && absent_value(reply.step),
+              "GET actual uint16 reply decodes literal value, presence and borrowed bytes");
         const std::vector<uint8_t> trailing = bytes({0xfe, 0xff, 0x00});
         reply = sentinel_reply();
         check(decode_rmi_get_reply(actual, Representation::UINT16, 0, trailing.data(), trailing.size(),
@@ -317,9 +335,11 @@ int main() {
         reply = sentinel_reply();
         check(decode_rmi_get_reply(actual, Representation::TEXT, 8, text_value.data(), text_value.size(),
                                    reply) == RmiCodecStatus::OK &&
+                  reply.read_part == 0x10 && reply.has_actual && !reply.has_range && !reply.has_step &&
                   reply.actual.representation == Representation::TEXT &&
                   reply.actual.text_length == 2 && reply.actual.encoded_length == 3 &&
-                  reply.actual.encoded == text_value.data(),
+                  reply.actual.encoded == text_value.data() && absent_value(reply.minimum) &&
+                  absent_value(reply.maximum) && absent_value(reply.step),
               "GET actual TEXT consumes NUL-inclusive bytes");
         const std::vector<uint8_t> text_trailing = bytes({'h', 0, 'x'});
         reply = sentinel_reply();
@@ -350,73 +370,267 @@ int main() {
                   same_sentinel(reply),
               "GET actual over-budget TEXT is invalid");
 
-        RmiGetRequest range = actual;
-        range.type = 0x20;
-        const std::vector<uint8_t> range_value =
-            bytes({0x34, 0x12, 0x01, 0x00, 0xfe, 0xff, 0x02, 0x00});
+        struct Uint8ReplyCase {
+            uint8_t type;
+            const uint8_t *body;
+            std::size_t length;
+            bool has_actual;
+            bool has_range;
+            bool has_step;
+            uint8_t actual;
+            uint8_t minimum;
+            uint8_t maximum;
+            uint8_t step;
+        };
+        const uint8_t body10[] = {1};
+        const uint8_t body20[] = {0, 1};
+        const uint8_t body30[] = {1, 0, 1};
+        const uint8_t body40[] = {1};
+        const uint8_t body50[] = {1, 1};
+        const uint8_t body60[] = {0, 1, 1};
+        const uint8_t body70[] = {1, 0, 1, 1};
+        const Uint8ReplyCase cases[] = {
+            {0x10, body10, sizeof(body10), true, false, false, 1, 0, 0, 0},
+            {0x20, body20, sizeof(body20), false, true, false, 0, 0, 1, 0},
+            {0x30, body30, sizeof(body30), true, true, false, 1, 0, 1, 0},
+            {0x40, body40, sizeof(body40), false, false, true, 0, 0, 0, 1},
+            {0x50, body50, sizeof(body50), true, false, true, 1, 0, 0, 1},
+            {0x60, body60, sizeof(body60), false, true, true, 0, 0, 1, 1},
+            {0x70, body70, sizeof(body70), true, true, true, 1, 0, 1, 1},
+        };
+        for (const auto &entry : cases) {
+            RmiGetRequest request;
+            request.unit = 29;
+            request.subunit = 1;
+            request.property = 8;
+            request.type = entry.type;
+            reply = sentinel_reply();
+            check(decode_rmi_get_reply(request, Representation::UINT8, 0, entry.body, entry.length, reply) ==
+                          RmiCodecStatus::OK &&
+                      reply.read_part == entry.type && reply.has_actual == entry.has_actual &&
+                      reply.has_range == entry.has_range && reply.has_step == entry.has_step,
+                  "selector-1 GET reply selects literal Type fields and truthful presence");
+            std::size_t field_offset = 0;
+            auto check_field = [&](bool selected, const RepresentationValue &field, uint8_t expected) {
+                if (selected) {
+                    check(field.representation == Representation::UINT8 && field.numeric.raw == expected &&
+                              !field.numeric.is_signed && field.encoded == entry.body + field_offset &&
+                              field.encoded_length == 1 && field.text_length == 0,
+                          "selected GET reply field matches literal value and borrowed span");
+                    ++field_offset;
+                } else {
+                    check(absent_value(field), "unselected GET reply field stays absent default");
+                }
+            };
+            check_field(entry.has_actual, reply.actual, entry.actual);
+            check_field(entry.has_range, reply.minimum, entry.minimum);
+            check_field(entry.has_range, reply.maximum, entry.maximum);
+            check_field(entry.has_step, reply.step, entry.step);
+            check(field_offset == entry.length, "GET reply consumes exactly selected field width");
+
+            if (entry.type != 0x70) {
+                const uint8_t unrequested_four[] = {1, 0, 1, 1};
+                reply = sentinel_reply();
+                check(decode_rmi_get_reply(request, Representation::UINT8, 0, unrequested_four,
+                                           sizeof(unrequested_four), reply) == RmiCodecStatus::INVALID &&
+                          same_sentinel(reply),
+                      "GET reply rejects unrequested four-value body atomically");
+            }
+            std::vector<uint8_t> short_body(entry.body, entry.body + entry.length - 1);
+            const uint8_t short_dummy = 0;
+            const uint8_t *short_data = short_body.empty() ? &short_dummy : short_body.data();
+            reply = sentinel_reply();
+            check(decode_rmi_get_reply(request, Representation::UINT8, 0, short_data, short_body.size(),
+                                       reply) == RmiCodecStatus::INVALID &&
+                      same_sentinel(reply),
+                  "GET reply rejects short selected-field body atomically");
+            std::vector<uint8_t> trailing_body(entry.body, entry.body + entry.length);
+            trailing_body.push_back(0xaa);
+            reply = sentinel_reply();
+            check(decode_rmi_get_reply(request, Representation::UINT8, 0, trailing_body.data(),
+                                       trailing_body.size(), reply) == RmiCodecStatus::INVALID &&
+                      same_sentinel(reply),
+                  "GET reply rejects trailing byte after selected fields atomically");
+        }
+
+        // Equal-length reply bodies are distinguished by the correlated request Type.
+        {
+            RmiGetRequest actual_request = {29, 1, 8, 0x10};
+            reply = sentinel_reply();
+            check(decode_rmi_get_reply(actual_request, Representation::UINT8, 0, body10,
+                                       sizeof(body10), reply) == RmiCodecStatus::OK &&
+                      reply.has_actual && !reply.has_range && !reply.has_step &&
+                      reply.actual.numeric.raw == 1 && absent_value(reply.step),
+                  "one-byte body with Type 0x10 selects actual, not step");
+            RmiGetRequest step_request = {29, 1, 8, 0x40};
+            reply = sentinel_reply();
+            check(decode_rmi_get_reply(step_request, Representation::UINT8, 0, body40,
+                                       sizeof(body40), reply) == RmiCodecStatus::OK &&
+                      !reply.has_actual && !reply.has_range && reply.has_step &&
+                      reply.step.numeric.raw == 1 && absent_value(reply.actual),
+                  "one-byte body with Type 0x40 selects step without manufacturing actual/range");
+
+            const std::vector<uint8_t> two_bytes = bytes({0x0c, 0x02});
+            RmiGetRequest range_request = {29, 1, 8, 0x20};
+            reply = sentinel_reply();
+            check(decode_rmi_get_reply(range_request, Representation::UINT8, 0, two_bytes.data(),
+                                       two_bytes.size(), reply) == RmiCodecStatus::OK &&
+                      !reply.has_actual && reply.has_range && !reply.has_step &&
+                      reply.minimum.numeric.raw == 0x0c && reply.maximum.numeric.raw == 2 &&
+                      absent_value(reply.actual) && absent_value(reply.step),
+                  "two-byte body with Type 0x20 selects min,max without actual/step");
+            RmiGetRequest actual_step_request = {29, 1, 8, 0x50};
+            reply = sentinel_reply();
+            check(decode_rmi_get_reply(actual_step_request, Representation::UINT8, 0, two_bytes.data(),
+                                       two_bytes.size(), reply) == RmiCodecStatus::OK &&
+                      reply.has_actual && !reply.has_range && reply.has_step &&
+                      reply.actual.numeric.raw == 0x0c && reply.step.numeric.raw == 2 &&
+                      absent_value(reply.minimum) && absent_value(reply.maximum),
+                  "two-byte body with Type 0x50 selects actual,step with success value 0x0c");
+
+            const std::vector<uint8_t> three_bytes = bytes({0x0c, 0x00, 0x01});
+            RmiGetRequest actual_range_request = {29, 1, 8, 0x30};
+            reply = sentinel_reply();
+            check(decode_rmi_get_reply(actual_range_request, Representation::UINT8, 0,
+                                       three_bytes.data(), three_bytes.size(), reply) == RmiCodecStatus::OK &&
+                      reply.has_actual && reply.has_range && !reply.has_step &&
+                      reply.actual.numeric.raw == 0x0c && reply.minimum.numeric.raw == 0 &&
+                      reply.maximum.numeric.raw == 1 && absent_value(reply.step),
+                  "three-byte body with Type 0x30 selects actual,min,max");
+            RmiGetRequest range_step_request = {29, 1, 8, 0x60};
+            reply = sentinel_reply();
+            check(decode_rmi_get_reply(range_step_request, Representation::UINT8, 0,
+                                       three_bytes.data(), three_bytes.size(), reply) == RmiCodecStatus::OK &&
+                      !reply.has_actual && reply.has_range && reply.has_step &&
+                      absent_value(reply.actual) && reply.minimum.numeric.raw == 0x0c &&
+                      reply.maximum.numeric.raw == 0 && reply.step.numeric.raw == 1,
+                  "three-byte body with Type 0x60 selects min,max,step with no actual");
+        }
+
+        // Representative multi-byte signed/unsigned widths and encoded offsets.
+        const std::vector<uint8_t> uint16_range = bytes({0x34, 0x12, 0xfe, 0xff});
+        RmiGetRequest range16 = {29, 1, 8, 0x20};
         reply = sentinel_reply();
-        check(decode_rmi_get_reply(range, Representation::UINT16, 0, range_value.data(),
-                                   range_value.size(), reply) == RmiCodecStatus::OK &&
-                  reply.read_part == 0x20 && reply.has_range &&
-                  reply.actual.numeric.raw == 0x1234 && reply.minimum.numeric.raw == 0x0001 &&
-                  reply.maximum.numeric.raw == 0xfffe && reply.step.numeric.raw == 0x0002 &&
-                  reply.actual.encoded == range_value.data() && reply.step.encoded_length == 2,
-              "GET range reply decodes literal actual/min/max/step layout");
-        RmiGetRequest combined = actual;
-        combined.type = 0x60;
+        check(decode_rmi_get_reply(range16, Representation::UINT16, 0, uint16_range.data(),
+                                   uint16_range.size(), reply) == RmiCodecStatus::OK &&
+                  !reply.has_actual && reply.has_range && !reply.has_step &&
+                  reply.minimum.numeric.raw == 0x1234 && reply.maximum.numeric.raw == 0xfffe &&
+                  reply.minimum.encoded == uint16_range.data() && reply.minimum.encoded_length == 2 &&
+                  reply.maximum.encoded == uint16_range.data() + 2 && reply.maximum.encoded_length == 2 &&
+                  absent_value(reply.actual) && absent_value(reply.step),
+              "GET Type 0x20 UINT16 selects min,max at declared width with borrowed spans");
+
+        const std::vector<uint8_t> uint32_actual_step =
+            bytes({0x04, 0x03, 0x02, 0x01, 0x02, 0x00, 0x00, 0x00});
+        RmiGetRequest actual_step32 = {29, 1, 8, 0x50};
         reply = sentinel_reply();
-        check(decode_rmi_get_reply(combined, Representation::UINT16, 0, range_value.data(),
-                                   range_value.size(), reply) == RmiCodecStatus::OK &&
-                  reply.read_part == 0x60 && reply.has_range &&
-                  reply.step.numeric.raw == 0x0002,
-              "formable combined range+step flags decode the four-value layout");
-        RmiGetRequest step = actual;
-        step.type = 0x40;
+        check(decode_rmi_get_reply(actual_step32, Representation::UINT32, 0, uint32_actual_step.data(),
+                                   uint32_actual_step.size(), reply) == RmiCodecStatus::OK &&
+                  reply.has_actual && !reply.has_range && reply.has_step &&
+                  reply.actual.numeric.raw == 0x01020304u && reply.step.numeric.raw == 2u &&
+                  reply.actual.encoded == uint32_actual_step.data() && reply.actual.encoded_length == 4 &&
+                  reply.step.encoded == uint32_actual_step.data() + 4 && reply.step.encoded_length == 4 &&
+                  absent_value(reply.minimum) && absent_value(reply.maximum),
+              "GET Type 0x50 UINT32 keeps actual/step offsets and widths");
+
+        const std::vector<uint8_t> int16_range_step = bytes({0x00, 0x80, 0xff, 0x7f, 0xff, 0xff});
+        RmiGetRequest range_step16 = {29, 1, 8, 0x60};
         reply = sentinel_reply();
-        check(decode_rmi_get_reply(step, Representation::UINT16, 0, range_value.data(),
-                                   range_value.size(), reply) == RmiCodecStatus::OK &&
-                  reply.read_part == 0x40 && reply.has_range &&
-                  reply.actual.numeric.raw == 0x1234 && reply.step.numeric.raw == 0x0002,
-              "GET step reply uses the same four-value actual/min/max/step layout");
-        std::vector<uint8_t> short_range(range_value.begin(), range_value.end() - 1);
+        check(decode_rmi_get_reply(range_step16, Representation::INT16, 0, int16_range_step.data(),
+                                   int16_range_step.size(), reply) == RmiCodecStatus::OK &&
+                  !reply.has_actual && reply.has_range && reply.has_step && absent_value(reply.actual) &&
+                  reply.minimum.numeric.is_signed && reply.minimum.numeric.signed_value() == -32768 &&
+                  reply.maximum.numeric.signed_value() == 32767 &&
+                  reply.step.numeric.signed_value() == -1 &&
+                  reply.minimum.encoded == int16_range_step.data() &&
+                  reply.maximum.encoded == int16_range_step.data() + 2 &&
+                  reply.step.encoded == int16_range_step.data() + 4,
+              "GET Type 0x60 INT16 selects signed min,max,step without actual");
+
+        const std::vector<uint8_t> int64_actual_range =
+            bytes({0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff,
+                   0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x80,
+                   0xfe, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff});
+        RmiGetRequest actual_range64 = {29, 1, 8, 0x30};
         reply = sentinel_reply();
-        check(decode_rmi_get_reply(range, Representation::UINT16, 0, short_range.data(),
-                                   short_range.size(), reply) == RmiCodecStatus::INVALID &&
-                  same_sentinel(reply),
-              "GET range reply rejects a truncated four-value body atomically");
-        reply = sentinel_reply();
-        check(decode_rmi_get_reply(range, Representation::TEXT, 8, text_value.data(),
-                                   text_value.size(), reply) == RmiCodecStatus::UNSUPPORTED &&
-                  same_sentinel(reply),
-              "GET range/step for TEXT is unsupported");
-        reply = sentinel_reply();
-        check(decode_rmi_get_reply(actual, Representation::INT32, 0, range_value.data(), 4, reply) ==
-                      RmiCodecStatus::UNSUPPORTED &&
-                  same_sentinel(reply),
-              "GET actual for unadopted INT32 is unsupported");
-        reply = sentinel_reply();
-        check(decode_rmi_get_reply(actual, static_cast<Representation>(0x0C), 0, range_value.data(),
-                                   4, reply) == RmiCodecStatus::INVALID &&
-                  same_sentinel(reply),
-              "GET actual for unknown selector is invalid");
-        RmiGetRequest invalid_request = actual;
-        invalid_request.type = 0x90;
-        reply = sentinel_reply();
-        check(decode_rmi_get_reply(invalid_request, Representation::UINT16, 0, value.data(),
-                                   value.size(), reply) == RmiCodecStatus::INVALID &&
-                  same_sentinel(reply),
-              "GET reply with invalid request flags is rejected atomically");
-        reply = sentinel_reply();
-        check(decode_rmi_get_reply(actual, Representation::UINT16, 0, nullptr, 0, reply) ==
-                      RmiCodecStatus::INVALID &&
-                  same_sentinel(reply),
-              "GET reply with null payload is rejected atomically");
-        std::vector<uint8_t> overlong(257, 0x00);
-        reply = sentinel_reply();
-        check(decode_rmi_get_reply(actual, Representation::TEXT, 300, overlong.data(), overlong.size(),
-                                   reply) == RmiCodecStatus::TOO_LARGE &&
-                  same_sentinel(reply),
-              "GET reply above the 256-byte assembly bound is refused");
+        check(decode_rmi_get_reply(actual_range64, Representation::INT64, 0, int64_actual_range.data(),
+                                   int64_actual_range.size(), reply) == RmiCodecStatus::OK &&
+                  reply.has_actual && reply.has_range && !reply.has_step &&
+                  reply.actual.numeric.signed_value() == -1 &&
+                  reply.minimum.numeric.raw == 0x8000000000000000ULL &&
+                  reply.minimum.numeric.is_signed && reply.maximum.numeric.signed_value() == -2 &&
+                  reply.minimum.encoded == int64_actual_range.data() + 8 &&
+                  reply.maximum.encoded == int64_actual_range.data() + 16 && absent_value(reply.step),
+              "GET Type 0x30 INT64 preserves signed 64-bit boundaries and offsets");
+
+        for (uint8_t flags : {uint8_t(0x20), uint8_t(0x30), uint8_t(0x40), uint8_t(0x50),
+                              uint8_t(0x60), uint8_t(0x70)}) {
+            RmiGetRequest text_request = {29, 1, 8, flags};
+            reply = sentinel_reply();
+            check(decode_rmi_get_reply(text_request, Representation::TEXT, 8, text_value.data(),
+                                       text_value.size(), reply) == RmiCodecStatus::UNSUPPORTED &&
+                      same_sentinel(reply),
+                  "GET range/step or combined Type for TEXT is unsupported");
+        }
+        for (uint8_t flags : {uint8_t(0x10), uint8_t(0x60), uint8_t(0x70)}) {
+            RmiGetRequest unsupported_request = {29, 1, 8, flags};
+            reply = sentinel_reply();
+            check(decode_rmi_get_reply(unsupported_request, Representation::INT32, 0,
+                                       uint16_range.data(), uint16_range.size(), reply) ==
+                          RmiCodecStatus::UNSUPPORTED &&
+                      same_sentinel(reply),
+                  "GET reply for unadopted INT32 is unsupported for every Type");
+            reply = sentinel_reply();
+            check(decode_rmi_get_reply(unsupported_request, Representation::TIME, 0,
+                                       uint16_range.data(), uint16_range.size(), reply) ==
+                          RmiCodecStatus::UNSUPPORTED &&
+                      same_sentinel(reply),
+                  "GET reply for unadopted TIME is unsupported for every Type");
+        }
+        {
+            RmiGetRequest invalid_request = actual;
+            invalid_request.type = 0x90;
+            reply = sentinel_reply();
+            check(decode_rmi_get_reply(invalid_request, Representation::UINT16, 0, value.data(),
+                                       value.size(), reply) == RmiCodecStatus::INVALID &&
+                      same_sentinel(reply),
+                  "GET reply with invalid request flags is rejected atomically");
+            invalid_request.type = 0x00;
+            reply = sentinel_reply();
+            check(decode_rmi_get_reply(invalid_request, Representation::UINT16, 0, value.data(),
+                                       value.size(), reply) == RmiCodecStatus::INVALID &&
+                      same_sentinel(reply),
+                  "GET reply with zero request flags is rejected atomically");
+            reply = sentinel_reply();
+            check(decode_rmi_get_reply(actual, static_cast<Representation>(0x0C), 0, value.data(),
+                                       value.size(), reply) == RmiCodecStatus::INVALID &&
+                      same_sentinel(reply),
+                  "GET reply for unknown selector is invalid");
+            reply = sentinel_reply();
+            check(decode_rmi_get_reply(actual, Representation::UNKNOWN, 0, value.data(),
+                                       value.size(), reply) == RmiCodecStatus::INVALID &&
+                      same_sentinel(reply),
+                  "GET reply for unset representation is invalid");
+            reply = sentinel_reply();
+            check(decode_rmi_get_reply(actual, Representation::UINT16, 0, nullptr, 0, reply) ==
+                          RmiCodecStatus::INVALID &&
+                      same_sentinel(reply),
+                  "GET reply with null payload is rejected atomically");
+            const std::vector<uint8_t> one_field_body = bytes({0x00, 0x00});
+            RmiGetRequest short_request = {29, 1, 8, 0x20};
+            reply = sentinel_reply();
+            check(decode_rmi_get_reply(short_request, Representation::UINT16, 0,
+                                       one_field_body.data(), one_field_body.size(), reply) ==
+                          RmiCodecStatus::INVALID &&
+                      same_sentinel(reply),
+                  "GET Type 0x20 with a one-field UINT16 body is rejected atomically");
+            std::vector<uint8_t> overlong(257, 0x00);
+            reply = sentinel_reply();
+            check(decode_rmi_get_reply(actual, Representation::TEXT, 300, overlong.data(), overlong.size(),
+                                       reply) == RmiCodecStatus::TOO_LARGE &&
+                      same_sentinel(reply),
+                  "GET reply above the 256-byte assembly bound is refused");
+        }
     }
 
     // Multi-GET request encoding: group-count-first, explicit grouping and bounds.

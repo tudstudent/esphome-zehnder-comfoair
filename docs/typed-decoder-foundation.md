@@ -89,9 +89,10 @@ permission. See [docs/protocol-declarations.md](protocol-declarations.md).
 - `RmiIdentifier` with validated field encoding and parsing; invalid fields are
   refused instead of silently masked.
 - Closed read opcodes `0x01` GET and `0x02` MULTI_GET, GET type flags,
-  five-byte GET request shape, GET actual versus four-value range/step reply
-  layout, group-count-first multi-GET request and untagged ordered multi-GET
-  reply member boundaries.
+  five-byte GET request shape, independent Type-selected GET reply fields
+  (ACTUAL, MIN+MAX, STEP with all seven subsets and explicit presence),
+  group-count-first multi-GET request and untagged ordered multi-GET reply
+  member boundaries.
 - The fourteen established received wire error-table codes; unknown raw codes
   stay caller-owned and decode reports `UNKNOWN_CODE`. `0x2D` is a
   client-internal cancel/result value, not a wire error code.
@@ -127,8 +128,10 @@ declarations and the selected PDO pipeline belong to the later P4 increment.
 ## Failure behavior and limits
 
 - Unknown selectors, unsupported INT32/TIME selectors, wrong fixed widths,
+  GET reply bodies whose field count does not match the correlated Type,
   null/truncated input, malformed text and multi-GET trailing bytes fail closed
-  and leave caller output/reply/result objects unchanged.
+  and leave caller output/reply/result objects unchanged. Unselected GET reply
+  fields remain absent default values rather than received zero data.
 - `decode_rmi_get()` decodes the established five-byte GET prefix; longer
   payloads keep the same prefix because firmware consumes four bytes after the
   opcode and outer framing owns frame length.

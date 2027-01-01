@@ -121,24 +121,49 @@ Payloads above `RMI_MAX_PAYLOAD` (256 bytes) return `TOO_LARGE`.
 ## GET reply body
 
 `decode_rmi_get_reply(request, representation, text_capacity, payload, length,
-reply)` interprets the reply body for the declared representation and request
-type:
+reply)` decodes one successful GET reply body for the declared representation
+and the caller-supplied, correlated `request.type`. Type bits are independent
+and select fields in this exact wire order at the descriptor selector width:
 
-- `Type == 0x10` (ACTUAL): exactly one value. Fixed-width values must equal the
-  declared width; TEXT consumes its NUL-terminated bytes within
-  `text_capacity`. The consumed length must equal the complete payload length,
-  so bytes after a fixed value or after TEXT's terminating NUL are rejected as
-  trailing body data.
-- Any other valid range/step flag combination: four values in
-  `actual, minimum, maximum, step` order, each exactly the declared fixed width.
-  TEXT is not rangeable and returns `UNSUPPORTED`. The reply exposes
-  `read_part`, `actual`, `minimum`, `maximum`, `step` and `has_range`.
+| Type | Selected fields in order | Fields | Selector 1 body bytes | Presence flags |
+| ---: | --- | ---: | ---: | --- |
+| `0x10` | actual | 1 | 1 | `has_actual` |
+| `0x20` | minimum, maximum | 2 | 2 | `has_range` |
+| `0x30` | actual, minimum, maximum | 3 | 3 | `has_actual`, `has_range` |
+| `0x40` | step | 1 | 1 | `has_step` |
+| `0x50` | actual, step | 2 | 2 | `has_actual`, `has_step` |
+| `0x60` | minimum, maximum, step (no actual) | 3 | 3 | `has_range`, `has_step` |
+| `0x70` | actual, minimum, maximum, step | 4 | 4 | `has_actual`, `has_range`, `has_step` |
 
-`RepresentationValue::encoded` inside the reply is borrowed from `payload`; copy
-the bytes to retain them. `length > RMI_MAX_PAYLOAD` returns `TOO_LARGE`.
-Unsupported selectors (INT32/TIME) return `UNSUPPORTED`; unknown selectors,
-wrong widths, truncated/trailing bodies and malformed text return `INVALID`.
-Every failure leaves `reply` unchanged.
+- The expected fixed-width body length is `selected_field_count * width`; an
+  equal-length body is distinguished by `request.type`, never inferred from
+  payload length. There are no reply tags. `0x60` never manufactures ACTUAL or
+  fills an unrequested field, and `0x40` never manufactures ACTUAL or range.
+- `read_part` carries the selected `request.type` mask. `has_actual`,
+  `has_range` and `has_step` state which fields were received; `has_range` is
+  true only when both `minimum` and `maximum` are present. Only selected
+  fields are populated. Unselected `RepresentationValue` fields remain default
+  `RepresentationValue{}` values (`representation == UNKNOWN`, null `encoded`,
+  zero lengths) and must not be treated as received zero or default data; check
+  the presence flags/mask before reading a field.
+- TEXT is supported only when `Type` selects ACTUAL alone (`0x10`). It consumes
+  its NUL-terminated bytes within `text_capacity`; the consumed length must
+  equal the complete payload length, so bytes after the terminating NUL are
+  rejected as trailing body data. Any TEXT request with range or step bits
+  returns `UNSUPPORTED`.
+- A success body must contain exactly the selected fields and no trailing or
+  appended status/error byte. Success versus error is classified by identifier
+  bit 15 and execution context before this success-body decoder is called:
+  error-only DLC-1 payloads use `decode_rmi_wire_error`, and a successful value
+  byte such as `0x0C` is data, not an error body.
+
+`RepresentationValue::encoded` inside each populated reply field is borrowed
+from `payload`; `encoded_length` is the exact declared width (or NUL-inclusive
+length for TEXT). Copy the bytes before the payload buffer is released or
+reused. `length > RMI_MAX_PAYLOAD` returns `TOO_LARGE`. Unsupported selectors
+(INT32/TIME) return `UNSUPPORTED`; unknown selectors, invalid Type flags,
+wrong selected-field counts, wrong widths, truncated/trailing bodies and
+malformed text return `INVALID`. Every failure leaves `reply` unchanged.
 
 Formability is not admission: the read planner/executor decides which selected
 request parts are allowed. Combined range+step is not automatically an admitted
@@ -233,9 +258,34 @@ void encode_and_decode_get() {
   const uint8_t reply_bytes[] = {0xfe, 0xff};
   RmiGetReply reply;
   if (decode_rmi_get_reply(request, Representation::UINT16, 0, reply_bytes,
-                           sizeof(reply_bytes), reply) == RmiCodecStatus::OK) {
+                           sizeof(reply_bytes), reply) == RmiCodecStatus::OK &&
+      reply.read_part == 0x10 && reply.has_actual && !reply.has_range &&
+      !reply.has_step) {
     const uint16_t exact_value = static_cast<uint16_t>(reply.actual.numeric.raw);
-    (void)exact_value;  // reply.actual.encoded remains borrowed from reply_bytes
+    (void)exact_value;  // reply.actual.encoded remains borrowed from reply_bytes;
+                        // unselected fields remain absent, not received zeros
+  }
+}
+
+void decode_range_step_get() {
+  RmiGetRequest request;
+  request.unit = 0x1d;
+  request.subunit = 1;
+  request.property = 8;
+  request.type = 0x60;  // minimum, maximum, step; no actual
+
+  const uint8_t reply_bytes[] = {0x00, 0x01, 0x01};
+  RmiGetReply reply;
+  if (decode_rmi_get_reply(request, Representation::UINT8, 0, reply_bytes,
+                           sizeof(reply_bytes), reply) == RmiCodecStatus::OK &&
+      reply.has_range && reply.has_step && !reply.has_actual) {
+    const uint8_t minimum = static_cast<uint8_t>(reply.minimum.numeric.raw);
+    const uint8_t maximum = static_cast<uint8_t>(reply.maximum.numeric.raw);
+    const uint8_t step = static_cast<uint8_t>(reply.step.numeric.raw);
+    (void)minimum;
+    (void)maximum;
+    (void)step;  // each encoded span remains borrowed from reply_bytes
+    // reply.actual is absent; do not read it as a received zero value.
   }
 }
 ```
@@ -280,7 +330,11 @@ void encode_and_decode_multi_get() {
 | Error byte `0x2D` or unknown code | `UNKNOWN_CODE`; output enum unchanged; caller retains raw byte |
 | GET request with trailing frame bytes | First five bytes decode; outer framing owns extra bytes |
 | GET ACTUAL reply with trailing bytes beyond fixed width or TEXT NUL | `INVALID`; reply unchanged |
+| GET reply body count does not match selected `Type` fields | `INVALID`; reply unchanged |
+| GET unrequested four-value body for `0x10`/`0x20`/`0x30`/`0x40`/`0x50`/`0x60` | `INVALID`; reply unchanged |
+| GET equal-length `Type` selections (`0x10`/`0x40`, `0x20`/`0x50`, `0x30`/`0x60`) | Correlated `request.type` selects fields; no length inference |
 | GET range/step with TEXT | `UNSUPPORTED` |
+| GET unselected fields after a successful decode | Remain default `UNKNOWN` `RepresentationValue{}`; not received zeros |
 | Multi-GET binding with >15 same-group items | `UNSUPPORTED`; output unchanged |
 | Multi-GET with 20 separate wire groups | Accepted if within caller capacity and 256-byte assembly cap |
 | Multi-GET TEXT member with zero capacity | `INVALID` binding |
@@ -291,7 +345,9 @@ void encode_and_decode_multi_get() {
 
 `tests/rmi_codec_checks.cpp` provides literal wire expectations for every
 identifier field, all 14 wire errors and unknown bytes, GET request/reply
-shapes and flag negatives, TEXT boundaries, multi-GET grouping/order/offsets,
+shapes and flag negatives, all seven independent Type-selected reply subsets,
+equal-length Type discrimination, signed/unsigned multi-byte widths, presence
+and absent-field sentinels, TEXT boundaries, multi-GET grouping/order/offsets,
 20-group acceptance, 256-byte refusal, atomic failures and binding negatives.
 Run it through `python -B tests/test_pdo_decode.py`. The real sender identifier
 migration is checked in the ESPHome host suite by `tests/startup_checks.cpp`.

@@ -200,12 +200,20 @@ inline RmiCodecStatus decode_rmi_get(const uint8_t *payload, std::size_t length,
 }
 
 struct RmiGetReply {
-    uint8_t read_part = static_cast<uint8_t>(RmiGetType::ACTUAL);
+    // Request Type mask of the selected fields in this success reply:
+    // 0x10 actual, 0x20 minimum+maximum, 0x40 step. Default zero means no
+    // selected fields have been received.
+    uint8_t read_part = 0;
+    bool has_actual = false;
+    bool has_range = false;  // true only when minimum and maximum are both present
+    bool has_step = false;
+    // Only selected fields are populated. Unselected values remain default
+    // RepresentationValue{} (UNKNOWN representation, no encoded span) and are
+    // never received zero/default data.
     RepresentationValue actual{};
     RepresentationValue minimum{};
     RepresentationValue maximum{};
     RepresentationValue step{};
-    bool has_range = false;
 };
 
 inline RmiCodecStatus rmi_status_from_decode(DecodeStatus status) {
@@ -216,12 +224,25 @@ inline RmiCodecStatus rmi_status_from_decode(DecodeStatus status) {
     return RmiCodecStatus::INVALID;
 }
 
-// Decodes one GET reply body. ACTUAL is one declared-width value (or bounded
-// NUL-terminated text) and must consume the complete reply body. Any request
-// carrying range/step flags has the four-value actual,min,max,step layout for
-// adopted fixed-width numeric selectors; TEXT has no range/step representation.
-// Decoded values are borrowed views into `payload`; every failure leaves `reply`
-// unchanged.
+// Decodes one GET success reply body from the caller-supplied correlated request
+// Type mask. Type bits are independent and select fields in this wire order:
+// 0x10 actual, 0x20 minimum and maximum, 0x40 step. The fields are serialized at
+// the supplied descriptor selector width (TEXT only for ACTUAL-only requests):
+//   Type  fields                       selector-1 bytes
+//   0x10  actual                       1
+//   0x20  minimum,maximum              2
+//   0x30  actual,minimum,maximum       3
+//   0x40  step                         1
+//   0x50  actual,step                  2
+//   0x60  minimum,maximum,step         3  (no actual)
+//   0x70  actual,minimum,maximum,step  4
+// Equal-length bodies are distinguished by request.type, never inferred from
+// length or reply tags. The complete body must equal the selected field count;
+// there is no trailing status or error byte in a success reply. `read_part`
+// records the selected mask and has_actual/has_range/has_step record presence;
+// unselected RepresentationValue fields remain default UNKNOWN values with no
+// encoded span. Decoded values are borrowed views into `payload`; every failure
+// leaves `reply` unchanged.
 inline RmiCodecStatus decode_rmi_get_reply(const RmiGetRequest &request, Representation representation,
                                            std::size_t text_capacity, const uint8_t *payload,
                                            std::size_t length, RmiGetReply &reply) {
@@ -232,7 +253,13 @@ inline RmiCodecStatus decode_rmi_get_reply(const RmiGetRequest &request, Represe
     if (length > RMI_MAX_PAYLOAD)
         return RmiCodecStatus::TOO_LARGE;
 
-    if (request.type == static_cast<uint8_t>(RmiGetType::ACTUAL)) {
+    const bool has_actual = (request.type & static_cast<uint8_t>(RmiGetType::ACTUAL)) != 0;
+    const bool has_range = (request.type & static_cast<uint8_t>(RmiGetType::RANGE)) != 0;
+    const bool has_step = (request.type & static_cast<uint8_t>(RmiGetType::STEP)) != 0;
+
+    if (representation == Representation::TEXT) {
+        if (has_range || has_step)
+            return RmiCodecStatus::UNSUPPORTED;
         RepresentationValue value;
         const DecodeStatus decoded =
             decode_representation(representation, payload, length, text_capacity, value);
@@ -242,34 +269,44 @@ inline RmiCodecStatus decode_rmi_get_reply(const RmiGetRequest &request, Represe
             return RmiCodecStatus::INVALID;
         RmiGetReply parsed;
         parsed.read_part = request.type;
+        parsed.has_actual = has_actual;
         parsed.actual = value;
-        parsed.has_range = false;
         reply = parsed;
         return RmiCodecStatus::OK;
     }
 
-    if (representation == Representation::TEXT)
-        return RmiCodecStatus::UNSUPPORTED;
     if (!representation_known(representation))
         return RmiCodecStatus::INVALID;
     if (!representation_supported(representation))
         return RmiCodecStatus::UNSUPPORTED;
     const std::size_t width = representation_width(representation);
-    if (width == 0 || length != width * 4)
+    if (width == 0)
+        return RmiCodecStatus::INVALID;
+    const std::size_t field_count = (has_actual ? 1 : 0) + (has_range ? 2 : 0) + (has_step ? 1 : 0);
+    if (length != width * field_count)
         return RmiCodecStatus::INVALID;
 
     RmiGetReply parsed;
     parsed.read_part = request.type;
-    RepresentationValue *values[4] = {&parsed.actual, &parsed.minimum, &parsed.maximum, &parsed.step};
+    parsed.has_actual = has_actual;
+    parsed.has_range = has_range;
+    parsed.has_step = has_step;
+    RepresentationValue *selected[4] = {&parsed.actual, &parsed.minimum, &parsed.maximum, &parsed.step};
+    const bool include[4] = {has_actual, has_range, has_range, has_step};
+    std::size_t offset = 0;
     for (std::size_t i = 0; i < 4; ++i) {
-        const DecodeStatus decoded = decode_representation(representation, payload + i * width, width, 0,
-                                                          *values[i]);
+        if (!include[i])
+            continue;
+        const DecodeStatus decoded =
+            decode_representation(representation, payload + offset, width, 0, *selected[i]);
         if (decoded != DecodeStatus::OK)
             return rmi_status_from_decode(decoded);
-        if (values[i]->encoded_length != width)
+        if (selected[i]->encoded_length != width)
             return RmiCodecStatus::INVALID;
+        offset += width;
     }
-    parsed.has_range = true;
+    if (offset != length)
+        return RmiCodecStatus::INVALID;
     reply = parsed;
     return RmiCodecStatus::OK;
 }
