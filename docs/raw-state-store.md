@@ -288,9 +288,12 @@ PdoReceiveResult receive_pdo(uint16_t endpoint_id,
 Code generation reserves the complete listener budget with the selected-PDO
 root's unconditional slot plus configured raw `on_frame` diagnostics and
 registers the root before connect (`configure_frame_listeners(listener_count)`
-returns false on refusal and codegen marks the component failed). `setup()`
-connects the transport and marks the component failed if the pre-connect root
-registration is missing. The root's `on_can_frame()` passes every frame to
+returns false on refusal and codegen marks the component failed; codegen also
+marks the component failed if `set_pdo_selection()` or
+`add_pdo_commit_callback()` refuses its generated configuration). `setup()`
+connects the transport and marks the component failed (returning without
+scheduling requests) if the pre-connect root registration is missing or the
+transport connect fails. The root's `on_can_frame()` passes every frame to
 `receive_pdo()`. `PdoPipeline::receive` enforces the established 29-bit extended
 data frame class, endpoint/node/DLC scope and availability rules, decodes the
 declared representation once through the shared `decode_representation()`,
@@ -313,10 +316,13 @@ available in an entity-free component configuration.
 configured. Each helper compiles only for compiled entity kinds, requires a
 non-null entity and exact event result-gating, copies the full accepted
 `PdoStateSample` snapshot before publication, and never decodes CAN bytes. The
-raw duration float sensor keeps its existing behavior and throttle filter; the
-text sensor keeps `seconds_to_human_readable` (including `n/a`) as explicit
-application presentation. The store stays exact even where the existing HA
-float cannot represent values above 2^24 exactly.
+float guard in `serve_pdo_sensor` covers UINT64/INT64 values outside the
+float-exact ±2^24 range only; UINT32 duration raw float publication is lossy
+above 2^24. The raw duration float sensor keeps its existing behavior and
+throttle filter; the text sensor keeps `seconds_to_human_readable` (including
+`n/a`) as explicit application presentation/boundary convention, not a proven
+device sentinel or physical unit. The store stays exact even where the existing
+HA float cannot represent values above 2^24 exactly.
 
 ### Entity-free configuration
 

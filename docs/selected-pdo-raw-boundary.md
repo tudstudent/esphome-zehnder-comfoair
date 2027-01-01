@@ -22,8 +22,11 @@ The selected-PDO root is itself a `CanFrameListener`. Code generation computes
 `configure_frame_listeners(listener_count)` before constructing raw triggers.
 That configuration reserves the complete transport budget and registers the root
 (self) before setup connects; a refused reservation or registration returns
-false and marks the component failed. `setup()` only connects (and marks the
-component failed if the pre-connect root registration is missing). There is one
+false and marks the component failed. Code generation likewise marks the
+component failed when `set_pdo_selection()` or `add_pdo_commit_callback()`
+refuses the generated configuration. `setup()` only connects (and marks the
+component failed, returning without scheduling requests, if the pre-connect root
+registration is missing or the transport connect fails). There is one
 root listener even with an empty selection, raw one diagnostic trigger adds one
 more, and `on_pdo` callbacks or selections never add listeners. The generic
 transport registry itself remains protocol-neutral; see
@@ -37,14 +40,20 @@ scheduling and external ad-hoc commands remain unchanged until their RMI/command
 migrations. No new RMI engine, discovery or pending state is introduced.
 
 `pdo_definitions.json` projects the complete 180-row PDO census across all five
-profiles: 174 registered, 150 rows with a receive role, 24 input-only, and six
+profiles: 174 registered, 150 rows with a P4 receive role, 24 P7 input-admission
+rows (`bridge_roles: ["input"]`: 11 fixed-ID RPDO-only rows 513–523 plus 13
+conditional/group-dependent RPDO-only rows 784, 785, 801–803 and 1024–1031; the
+13 are a subset of the 24, not an additional count), and six
 bounded-absent/unregistered rows (PDO IDs 524, 1056 and 1124–1127) with
 `not-applicable` safety/eligibility and no type, width, direction, unit, handler
-or payload contract assigned. It is the single build-time projection of the
-shared PDO declaration contract. Unknown/absent or
-input-only reception is rejected. Only
-selected definitions enter generated C++; no full feature catalogue is loaded.
-Conditions and receive/input metadata remain explicit in the row fields.
+or payload contract assigned. The 24 P7 rows are firmware-registered
+receive-capable RPDOs with local consumers; P4 refusing to select them for
+passive receive is P4/P7 input-admission allocation policy, not absence of a
+firmware RPDO receive path. It is the single build-time projection of the
+shared PDO declaration contract. Unknown/absent rows and P7 input-only rows are
+rejected for P4 passive receive. Only selected definitions enter generated
+C++; no full feature catalogue is loaded. Conditions and receive/input metadata
+remain explicit in the row fields.
 
 `selection_codegen.py` validates every registered row's selector, type name,
 width, signedness and endianness against the accepted shared P2 declaration
@@ -71,15 +80,65 @@ does not emulate registry routing and never imposes an observer group policy,
 per-row group mask, all-bits mask or new group key. Group value `0` is a valid
 received group for passive admission.
 
-The 13 input-only conditional/group-dependent rows are projected with exact
-`condition_fact` metadata and cannot be selected for reception: ComfoCool
-784/785/801/802/803 register during startup connection state 1 (784, 801-803)
-or 2 (785), and CO2 per-group RPDOs 1024-1031 depend on runtime group bit `i`;
-their exact group set/multiplicity and periodic-RTR peer-count conditions remain
-unresolved. The `conditional` boolean is receive-availability metadata only.
-P7 owns input admission and execution; P4 adds no input, RTR or poll traffic.
-Unit 0x29 logging availability is a later RMI contract; this PDO cut adds no RMI
-unit/provider. No compiler role, fact row or admission gate is broadened.
+The 24 P7 input-admission rows are projected with bounded `condition_fact` metadata
+and cannot be selected for P4 reception. These `condition_fact` strings record
+established registration/consumer conditions and explicit unknowns; they are not
+an exhaustive firmware execution contract.
+
+- **ComfoCool 784/785/801–803** (5 conditional rows): device-dependent
+  availability during startup connection; 784/801–803 are available only in one
+  startup connection phase, while 785 is available in that phase and in a
+  subsequent startup connection phase. The exact runtime device state,
+  configuration and station conditions are unresolved; absence of traffic or
+  availability in other startup phases does not prove ComfoCool absent; physical
+  unit and runtime applicability remain unresolved.
+- **CO2 per-group 1024–1031** (8 conditional rows, `conditional: true`): for
+  row `0x400+k` (`k = 0..7`), availability is device-dependent and conditional
+  on device group configuration and per-group peer population. The device group
+  index is independent of row offset `k`: a qualifying device group can make
+  row `k` available, and multiple device groups can make the same row ID
+  available with independent per-group destinations. The per-group peer-count
+  requirement increases with row offset `k`; the row uses the declared UINT16
+  representation with 2-byte length. Runtime group set, multiplicity, per-group
+  peer counts, peer identity and the exact meaning of device-side registration/
+  availability conditions remain unresolved.
+- **Fixed RPDO-only 513–523** (11 rows, `conditional: false`): registered fixed
+  RPDO with no TPDO; device-side availability and consumer conditions are
+  observed but their exact runtime conditions and semantic meaning remain
+  unresolved (no operational meaning is assigned). These are direct fixed
+  registration and consumer paths, distinct from the shared generic RPDO
+  registration/consumer family, and are not gated by the shared generic RPDO
+  software-state qualification; no claim of universal absence of indirect
+  lifecycle influence beyond the established behavior. DLC must equal the
+  registered declared width; the downstream consumer of the received data is
+  untraced; device-side conditions are not P4 passive-admission filters.
+  Observed predicate meanings remain unproven rather than assigned operational
+  semantics.
+
+**Shared generic RPDO qualification:** for the separate shared generic RPDO
+registration/consumer family, availability additionally depends on device-side
+software state whose exact meaning, conditions and operational semantics are
+unresolved; no specific operational state, service meaning or refresh guard is
+established. This generic qualification does not apply to the direct fixed
+513–523 registration/consumer paths above.
+
+**P7 RTR qualification:** no periodic outbound polling, re-arm or cadence is
+proven. For RPDO-only entries, a conditional one-shot extended RTR request path
+is possible only under device-side state conditions whose exact meaning is
+unresolved; the one-shot request opportunity is consumed after a successful
+enqueue. RTR receive writes no RPDO data. These are device-side facts for P7
+input-admission metadata only: P4 adds no input, RTR request, receive expansion
+or traffic.
+
+The `conditional` boolean is receive-availability metadata only; it is not an
+exact runtime-condition oracle. P7 owns input admission and execution; P4 adds
+no input, RTR or poll traffic. Unit 0x29 logging availability is a later RMI
+contract; this PDO cut adds no RMI unit/provider. No compiler role, fact row or
+admission gate is broadened. PDO 212 keeps its registered RPDO CN protocol entry
+metadata (`bridge_roles` includes `input`), but no application consumer or
+target is currently established (not proof of absence); `bridge_roles`/`input_gate`
+are review-only capability metadata and do not authorize input or make the
+current binding anything other than read-only.
 
 The separate optional pdo_serving.h reads only committed samples, enforces expose
 and exact event commit identity plus timestamp, and never parses CAN. Each serving
@@ -95,13 +154,20 @@ unsigned UINT16; 121/122 are unsigned UINT16 presented in rpm and rounded to
 tens; 274-278 are signed INT16 presented with a 0.1 scale; 290-294 are unsigned
 UINT8 presented as percentages; 213/216 are unsigned UINT16 presented with a
 0.001 scale and a kW label; and 81/82 preserve exact received bytes with a
-0.5 s throttle on the raw float presentation. Wide
-integer numeric publication rejects unsafe float values; text/raw remain exact.
-Existing UINT32 duration float rendering is presentation, not source authority.
-A duration invocation owns its validated sample snapshot before either entity
-publication, so an external callback that commits a replacement cannot change
-the original event's raw or formatted output. No telemetry, read or adapter
-operation transmits controls.
+0.5 s throttle on the raw float presentation. The `serve_pdo_sensor` float guard
+rejects only UINT64/INT64 values outside the float-exact ±2^24 range; it does
+not extend that guard to UINT32. PDO 81/82 UINT32 duration raw float presentation
+is therefore lossy above 2^24 while the exact store/bytes and
+`seconds_to_human_readable` formatted text remain exact. A duration invocation
+owns its validated sample snapshot before either entity publication, so an
+external callback that commits a replacement cannot change the original event's
+raw or formatted output. Passive PDO serving, raw reads and adapter publication
+never transmit controls and cannot manufacture control intent from telemetry.
+The separate configured climate thermostat action (when the default `climate`
+package is enabled) can select temperature profiles from PDO 274 telemetry; that
+is an explicitly configured P6/application action preserved here, not passive
+serving, and P6/application controls own its future migration/validation. See
+[existing PDO bindings](pdo-bindings.md).
 
 The entity-independent boundary and selection migration are one increment because
 a standalone generic identity/callback framework would otherwise be unused. Store,
@@ -117,9 +183,10 @@ reached through the component's single transport frame listener. It applies:
   must be a 29-bit extended identifier (`extended == true`, `can_id <= 0x0FFFFFFF`,
   bit 28 clear). Standard frames, identifiers with bit 28 set and RTR frames
   (`remote_transmission_request == true`) are rejected with `REJECTED_FRAME`.
-- **Endpoint identity:** the 15-bit `pdo_id = (can_id >> 14) & 0x3FFF` must equal
-  the selected endpoint. `node = can_id & 0x3F` and `group = (can_id >> 6) & 0xFF`
-  are parsed as actual frame identity and provenance.
+- **Endpoint identity:** the fourteen-bit host-admitted endpoint
+  `pdo_id = (can_id >> 14) & 0x3FFF` must equal the selected endpoint.
+  `node = can_id & 0x3F` and `group = (can_id >> 6) & 0xFF` are parsed as
+  actual frame identity and provenance.
 - **Address and DLC match:** the selected endpoint and wildcard/exact node scope
   must match, and `encoded.size()` must exactly equal the registered declared
   width. There is no template/group-bit predicate: every group value `0..0xFF` is
@@ -147,7 +214,8 @@ allocation:
 - `wildcard` plus `exact`, identical duplicate scopes, and conflicting
   definitions for one endpoint are rejected; distinct exact nodes for one endpoint
   are valid. Unknown keys, unknown endpoints, unregistered rows, wildcard/exact
-  reception of input-only rows, unknown/unadopted/non-numeric declared
+  reception of P7 input-admission rows (P4/P7 admission policy, not a claim that
+  firmware cannot receive them), unknown/unadopted/non-numeric declared
   representations and inconsistent widths/endianness/signedness (checked against
   the shared P2 canonical representation table) all reject the whole plan.
 - `request_ids` is never a selection input and cannot enable cache or expose. No

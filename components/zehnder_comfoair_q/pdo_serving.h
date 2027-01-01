@@ -16,8 +16,10 @@ inline bool serve_pdo_sensor(ZehnderComfoAirQ *core, esphome::sensor::Sensor *en
     if (!sample || !entity) return false;
     // Own the accepted event sample before either publication callback can run.
     const PdoStateSample snapshot = *sample;
-    // Float is presentation only. Refuse values that float cannot exactly carry
-    // for wide selectors; exact raw/text access remains available.
+    // Float is presentation only. This guard covers UINT64/INT64 values outside
+    // the float-exact 2^24 range only; exact raw/text access remains available.
+    // UINT32 raw duration publication (PDO 81/82) is lossy above 2^24 while the
+    // exact store/bytes and formatted duration text remain authoritative.
     if ((snapshot.representation == Representation::UINT64 || snapshot.representation == Representation::INT64) &&
         (snapshot.value.is_signed ? (snapshot.value.signed_value() < -16777216LL || snapshot.value.signed_value() > 16777216LL)
                                   : snapshot.value.raw > 16777216ULL)) return false;

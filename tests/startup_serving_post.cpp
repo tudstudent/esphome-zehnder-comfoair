@@ -1,4 +1,6 @@
 // Existing-46 per-row production serving proof, phase C: filtered final outputs, malformed no-republish, result gating.
+// These boundary/application-convention vectors (for example 0xffffffff, -32768, 0x00/0xff and "n/a" presentation)
+// are application presentation/boundary conventions, NOT proven device sentinels or physical units.
 using namespace zehnder_comfoair_q;
 using esphome::test_canbus::check;
 auto &bus = *id(test_bus);
@@ -27,13 +29,13 @@ auto malformed = [&](uint16_t endpoint, const std::vector<uint8_t> &payload, uin
                     sample->identity.node == n && sample->origin.can_id ==
                     ((uint32_t(16) << 14) | (uint32_t(g) << 6) | uint32_t(n)) &&
                     sample->origin.extended && !sample->origin.remote_transmission_request && sample->commit_id != 0;
-  check(have, "PDO 16 final boundary/sentinel sample exists with exact provenance");
+  check(have, "PDO 16 final boundary/application-convention sample exists with exact provenance");
   if (have) {
     const PdoStateSample snapshot = *sample;
     const uint32_t before = p4_startup_serving::raw_publishes[0];
     check(before > 0, "PDO 16 primary serving publication observed");
-    check(p4_startup_serving::near(id(away_indicator_raw).get_raw_state(), 255.0f), "PDO 16 final boundary/sentinel served state");
-    check(!id(away_indicator).state, "PDO 16 final boundary/sentinel served state");
+    check(p4_startup_serving::near(id(away_indicator_raw).get_raw_state(), 255.0f), "PDO 16 final boundary/application-convention served state");
+    check(!id(away_indicator).state, "PDO 16 final boundary/application-convention served state");
     malformed(16, std::vector<uint8_t>{0x11, 0x22}, g, n);
     const auto *after = core.get_raw_state(selector);
     check(after && same_sample(snapshot, *after) &&
@@ -54,12 +56,12 @@ auto malformed = [&](uint16_t endpoint, const std::vector<uint8_t> &payload, uin
                     sample->identity.node == n && sample->origin.can_id ==
                     ((uint32_t(49) << 14) | (uint32_t(g) << 6) | uint32_t(n)) &&
                     sample->origin.extended && !sample->origin.remote_transmission_request && sample->commit_id != 0;
-  check(have, "PDO 49 final boundary/sentinel sample exists with exact provenance");
+  check(have, "PDO 49 final boundary/application-convention sample exists with exact provenance");
   if (have) {
     const PdoStateSample snapshot = *sample;
     const uint32_t before = p4_startup_serving::raw_publishes[1];
     check(before > 0, "PDO 49 primary serving publication observed");
-    check(id(operating_mode).state == "Auto", "PDO 49 final boundary/sentinel served state");
+    check(id(operating_mode).state == "Auto", "PDO 49 final boundary/application-convention served state");
     malformed(49, std::vector<uint8_t>{0x11, 0x22}, g, n);
     const auto *after = core.get_raw_state(selector);
     check(after && same_sample(snapshot, *after) &&
@@ -80,12 +82,12 @@ auto malformed = [&](uint16_t endpoint, const std::vector<uint8_t> &payload, uin
                     sample->identity.node == n && sample->origin.can_id ==
                     ((uint32_t(54) << 14) | (uint32_t(g) << 6) | uint32_t(n)) &&
                     sample->origin.extended && !sample->origin.remote_transmission_request && sample->commit_id != 0;
-  check(have, "PDO 54 final boundary/sentinel sample exists with exact provenance");
+  check(have, "PDO 54 final boundary/application-convention sample exists with exact provenance");
   if (have) {
     const PdoStateSample snapshot = *sample;
     const uint32_t before = p4_startup_serving::raw_publishes[2];
     check(before > 0, "PDO 54 primary serving publication observed");
-    check(id(supply_fan_mode).state == "Balanced", "PDO 54 final boundary/sentinel served state");
+    check(id(supply_fan_mode).state == "Balanced", "PDO 54 final boundary/application-convention served state");
     malformed(54, std::vector<uint8_t>{0x11, 0x22}, g, n);
     const auto *after = core.get_raw_state(selector);
     check(after && same_sample(snapshot, *after) &&
@@ -106,12 +108,12 @@ auto malformed = [&](uint16_t endpoint, const std::vector<uint8_t> &payload, uin
                     sample->identity.node == n && sample->origin.can_id ==
                     ((uint32_t(55) << 14) | (uint32_t(g) << 6) | uint32_t(n)) &&
                     sample->origin.extended && !sample->origin.remote_transmission_request && sample->commit_id != 0;
-  check(have, "PDO 55 final boundary/sentinel sample exists with exact provenance");
+  check(have, "PDO 55 final boundary/application-convention sample exists with exact provenance");
   if (have) {
     const PdoStateSample snapshot = *sample;
     const uint32_t before = p4_startup_serving::raw_publishes[3];
     check(before > 0, "PDO 55 primary serving publication observed");
-    check(id(exhaust_fan_mode).state == "Balanced", "PDO 55 final boundary/sentinel served state");
+    check(id(exhaust_fan_mode).state == "Balanced", "PDO 55 final boundary/application-convention served state");
     malformed(55, std::vector<uint8_t>{0x11, 0x22}, g, n);
     const auto *after = core.get_raw_state(selector);
     check(after && same_sample(snapshot, *after) &&
@@ -132,12 +134,12 @@ auto malformed = [&](uint16_t endpoint, const std::vector<uint8_t> &payload, uin
                     sample->identity.node == n && sample->origin.can_id ==
                     ((uint32_t(56) << 14) | (uint32_t(g) << 6) | uint32_t(n)) &&
                     sample->origin.extended && !sample->origin.remote_transmission_request && sample->commit_id != 0;
-  check(have, "PDO 56 final boundary/sentinel sample exists with exact provenance");
+  check(have, "PDO 56 final boundary/application-convention sample exists with exact provenance");
   if (have) {
     const PdoStateSample snapshot = *sample;
     const uint32_t before = p4_startup_serving::raw_publishes[4];
     check(before > 0, "PDO 56 primary serving publication observed");
-    check(p4_startup_serving::near(id(manual_mode_raw).get_raw_state(), 255.0f), "PDO 56 final boundary/sentinel served state");
+    check(p4_startup_serving::near(id(manual_mode_raw).get_raw_state(), 255.0f), "PDO 56 final boundary/application-convention served state");
     malformed(56, std::vector<uint8_t>{0x11, 0x22}, g, n);
     const auto *after = core.get_raw_state(selector);
     check(after && same_sample(snapshot, *after) &&
@@ -158,13 +160,13 @@ auto malformed = [&](uint16_t endpoint, const std::vector<uint8_t> &payload, uin
                     sample->identity.node == n && sample->origin.can_id ==
                     ((uint32_t(65) << 14) | (uint32_t(g) << 6) | uint32_t(n)) &&
                     sample->origin.extended && !sample->origin.remote_transmission_request && sample->commit_id != 0;
-  check(have, "PDO 65 final boundary/sentinel sample exists with exact provenance");
+  check(have, "PDO 65 final boundary/application-convention sample exists with exact provenance");
   if (have) {
     const PdoStateSample snapshot = *sample;
     const uint32_t before = p4_startup_serving::raw_publishes[5];
     check(before > 0, "PDO 65 primary serving publication observed");
-    check(p4_startup_serving::near(id(fan_level_raw).get_raw_state(), 3.0f), "PDO 65 final boundary/sentinel served state");
-    check(id(fan_level).state == "High", "PDO 65 final boundary/sentinel served state");
+    check(p4_startup_serving::near(id(fan_level_raw).get_raw_state(), 3.0f), "PDO 65 final boundary/application-convention served state");
+    check(id(fan_level).state == "High", "PDO 65 final boundary/application-convention served state");
     malformed(65, std::vector<uint8_t>{0x11, 0x22}, g, n);
     const auto *after = core.get_raw_state(selector);
     check(after && same_sample(snapshot, *after) &&
@@ -185,12 +187,12 @@ auto malformed = [&](uint16_t endpoint, const std::vector<uint8_t> &payload, uin
                     sample->identity.node == n && sample->origin.can_id ==
                     ((uint32_t(66) << 14) | (uint32_t(g) << 6) | uint32_t(n)) &&
                     sample->origin.extended && !sample->origin.remote_transmission_request && sample->commit_id != 0;
-  check(have, "PDO 66 final boundary/sentinel sample exists with exact provenance");
+  check(have, "PDO 66 final boundary/application-convention sample exists with exact provenance");
   if (have) {
     const PdoStateSample snapshot = *sample;
     const uint32_t before = p4_startup_serving::raw_publishes[6];
     check(before > 0, "PDO 66 primary serving publication observed");
-    check(id(bypass_activation_mode).state == "255", "PDO 66 final boundary/sentinel served state");
+    check(id(bypass_activation_mode).state == "255", "PDO 66 final boundary/application-convention served state");
     malformed(66, std::vector<uint8_t>{0x11, 0x22}, g, n);
     const auto *after = core.get_raw_state(selector);
     check(after && same_sample(snapshot, *after) &&
@@ -211,12 +213,12 @@ auto malformed = [&](uint16_t endpoint, const std::vector<uint8_t> &payload, uin
                     sample->identity.node == n && sample->origin.can_id ==
                     ((uint32_t(67) << 14) | (uint32_t(g) << 6) | uint32_t(n)) &&
                     sample->origin.extended && !sample->origin.remote_transmission_request && sample->commit_id != 0;
-  check(have, "PDO 67 final boundary/sentinel sample exists with exact provenance");
+  check(have, "PDO 67 final boundary/application-convention sample exists with exact provenance");
   if (have) {
     const PdoStateSample snapshot = *sample;
     const uint32_t before = p4_startup_serving::raw_publishes[7];
     check(before > 0, "PDO 67 primary serving publication observed");
-    check(id(temperature_profile).state == "255", "PDO 67 final boundary/sentinel served state");
+    check(id(temperature_profile).state == "255", "PDO 67 final boundary/application-convention served state");
     malformed(67, std::vector<uint8_t>{0x11, 0x22}, g, n);
     const auto *after = core.get_raw_state(selector);
     check(after && same_sample(snapshot, *after) &&
@@ -237,13 +239,13 @@ auto malformed = [&](uint16_t endpoint, const std::vector<uint8_t> &payload, uin
                     sample->identity.node == n && sample->origin.can_id ==
                     ((uint32_t(81) << 14) | (uint32_t(g) << 6) | uint32_t(n)) &&
                     sample->origin.extended && !sample->origin.remote_transmission_request && sample->commit_id != 0;
-  check(have, "PDO 81 final boundary/sentinel sample exists with exact provenance");
+  check(have, "PDO 81 final boundary/application-convention sample exists with exact provenance");
   if (have) {
     const PdoStateSample snapshot = *sample;
     const uint32_t before = p4_startup_serving::raw_publishes[8];
     check(before > 0, "PDO 81 primary serving publication observed");
-    check(p4_startup_serving::near(id(next_fan_change_in_raw).get_raw_state(), 4294967296.0f, 0.5f), "PDO 81 final boundary/sentinel served state");
-    check(id(next_fan_change_in).state == "n/a", "PDO 81 final boundary/sentinel served state");
+    check(p4_startup_serving::near(id(next_fan_change_in_raw).get_raw_state(), 4294967296.0f, 0.5f), "PDO 81 final boundary/application-convention served state");
+    check(id(next_fan_change_in).state == "n/a", "PDO 81 final boundary/application-convention served state");
     malformed(81, std::vector<uint8_t>{0x11, 0x22, 0x33}, g, n);
     const auto *after = core.get_raw_state(selector);
     check(after && same_sample(snapshot, *after) &&
@@ -264,13 +266,13 @@ auto malformed = [&](uint16_t endpoint, const std::vector<uint8_t> &payload, uin
                     sample->identity.node == n && sample->origin.can_id ==
                     ((uint32_t(82) << 14) | (uint32_t(g) << 6) | uint32_t(n)) &&
                     sample->origin.extended && !sample->origin.remote_transmission_request && sample->commit_id != 0;
-  check(have, "PDO 82 final boundary/sentinel sample exists with exact provenance");
+  check(have, "PDO 82 final boundary/application-convention sample exists with exact provenance");
   if (have) {
     const PdoStateSample snapshot = *sample;
     const uint32_t before = p4_startup_serving::raw_publishes[9];
     check(before > 0, "PDO 82 primary serving publication observed");
-    check(p4_startup_serving::near(id(next_bypass_change_in_raw).get_raw_state(), 4294967296.0f, 0.5f), "PDO 82 final boundary/sentinel served state");
-    check(id(next_bypass_change_in).state == "n/a", "PDO 82 final boundary/sentinel served state");
+    check(p4_startup_serving::near(id(next_bypass_change_in_raw).get_raw_state(), 4294967296.0f, 0.5f), "PDO 82 final boundary/application-convention served state");
+    check(id(next_bypass_change_in).state == "n/a", "PDO 82 final boundary/application-convention served state");
     malformed(82, std::vector<uint8_t>{0x11, 0x22, 0x33}, g, n);
     const auto *after = core.get_raw_state(selector);
     check(after && same_sample(snapshot, *after) &&
@@ -291,13 +293,13 @@ auto malformed = [&](uint16_t endpoint, const std::vector<uint8_t> &payload, uin
                     sample->identity.node == n && sample->origin.can_id ==
                     ((uint32_t(117) << 14) | (uint32_t(g) << 6) | uint32_t(n)) &&
                     sample->origin.extended && !sample->origin.remote_transmission_request && sample->commit_id != 0;
-  check(have, "PDO 117 final boundary/sentinel sample exists with exact provenance");
+  check(have, "PDO 117 final boundary/application-convention sample exists with exact provenance");
   if (have) {
     const PdoStateSample snapshot = *sample;
     const uint32_t before = p4_startup_serving::raw_publishes[10];
     check(before > 0, "PDO 117 primary serving publication observed");
-    check(p4_startup_serving::near(id(exhaust_fan_duty).get_raw_state(), 255.0f), "PDO 117 final boundary/sentinel served state");
-    check(p4_startup_serving::near(id(exhaust_fan_duty).state, 255.0f), "PDO 117 final boundary/sentinel served state");
+    check(p4_startup_serving::near(id(exhaust_fan_duty).get_raw_state(), 255.0f), "PDO 117 final boundary/application-convention served state");
+    check(p4_startup_serving::near(id(exhaust_fan_duty).state, 255.0f), "PDO 117 final boundary/application-convention served state");
     malformed(117, std::vector<uint8_t>{0x11, 0x22}, g, n);
     const auto *after = core.get_raw_state(selector);
     check(after && same_sample(snapshot, *after) &&
@@ -318,13 +320,13 @@ auto malformed = [&](uint16_t endpoint, const std::vector<uint8_t> &payload, uin
                     sample->identity.node == n && sample->origin.can_id ==
                     ((uint32_t(118) << 14) | (uint32_t(g) << 6) | uint32_t(n)) &&
                     sample->origin.extended && !sample->origin.remote_transmission_request && sample->commit_id != 0;
-  check(have, "PDO 118 final boundary/sentinel sample exists with exact provenance");
+  check(have, "PDO 118 final boundary/application-convention sample exists with exact provenance");
   if (have) {
     const PdoStateSample snapshot = *sample;
     const uint32_t before = p4_startup_serving::raw_publishes[11];
     check(before > 0, "PDO 118 primary serving publication observed");
-    check(p4_startup_serving::near(id(supply_fan_duty).get_raw_state(), 255.0f), "PDO 118 final boundary/sentinel served state");
-    check(p4_startup_serving::near(id(supply_fan_duty).state, 255.0f), "PDO 118 final boundary/sentinel served state");
+    check(p4_startup_serving::near(id(supply_fan_duty).get_raw_state(), 255.0f), "PDO 118 final boundary/application-convention served state");
+    check(p4_startup_serving::near(id(supply_fan_duty).state, 255.0f), "PDO 118 final boundary/application-convention served state");
     malformed(118, std::vector<uint8_t>{0x11, 0x22}, g, n);
     const auto *after = core.get_raw_state(selector);
     check(after && same_sample(snapshot, *after) &&
@@ -345,13 +347,13 @@ auto malformed = [&](uint16_t endpoint, const std::vector<uint8_t> &payload, uin
                     sample->identity.node == n && sample->origin.can_id ==
                     ((uint32_t(119) << 14) | (uint32_t(g) << 6) | uint32_t(n)) &&
                     sample->origin.extended && !sample->origin.remote_transmission_request && sample->commit_id != 0;
-  check(have, "PDO 119 final boundary/sentinel sample exists with exact provenance");
+  check(have, "PDO 119 final boundary/application-convention sample exists with exact provenance");
   if (have) {
     const PdoStateSample snapshot = *sample;
     const uint32_t before = p4_startup_serving::raw_publishes[12];
     check(before > 0, "PDO 119 primary serving publication observed");
-    check(p4_startup_serving::near(id(exhaust_fan_flow).get_raw_state(), 65535.0f), "PDO 119 final boundary/sentinel served state");
-    check(p4_startup_serving::near(id(exhaust_fan_flow).state, 65535.0f), "PDO 119 final boundary/sentinel served state");
+    check(p4_startup_serving::near(id(exhaust_fan_flow).get_raw_state(), 65535.0f), "PDO 119 final boundary/application-convention served state");
+    check(p4_startup_serving::near(id(exhaust_fan_flow).state, 65535.0f), "PDO 119 final boundary/application-convention served state");
     malformed(119, std::vector<uint8_t>{0x11}, g, n);
     const auto *after = core.get_raw_state(selector);
     check(after && same_sample(snapshot, *after) &&
@@ -372,13 +374,13 @@ auto malformed = [&](uint16_t endpoint, const std::vector<uint8_t> &payload, uin
                     sample->identity.node == n && sample->origin.can_id ==
                     ((uint32_t(120) << 14) | (uint32_t(g) << 6) | uint32_t(n)) &&
                     sample->origin.extended && !sample->origin.remote_transmission_request && sample->commit_id != 0;
-  check(have, "PDO 120 final boundary/sentinel sample exists with exact provenance");
+  check(have, "PDO 120 final boundary/application-convention sample exists with exact provenance");
   if (have) {
     const PdoStateSample snapshot = *sample;
     const uint32_t before = p4_startup_serving::raw_publishes[13];
     check(before > 0, "PDO 120 primary serving publication observed");
-    check(p4_startup_serving::near(id(supply_fan_flow).get_raw_state(), 65535.0f), "PDO 120 final boundary/sentinel served state");
-    check(p4_startup_serving::near(id(supply_fan_flow).state, 65535.0f), "PDO 120 final boundary/sentinel served state");
+    check(p4_startup_serving::near(id(supply_fan_flow).get_raw_state(), 65535.0f), "PDO 120 final boundary/application-convention served state");
+    check(p4_startup_serving::near(id(supply_fan_flow).state, 65535.0f), "PDO 120 final boundary/application-convention served state");
     malformed(120, std::vector<uint8_t>{0x11}, g, n);
     const auto *after = core.get_raw_state(selector);
     check(after && same_sample(snapshot, *after) &&
@@ -399,13 +401,13 @@ auto malformed = [&](uint16_t endpoint, const std::vector<uint8_t> &payload, uin
                     sample->identity.node == n && sample->origin.can_id ==
                     ((uint32_t(121) << 14) | (uint32_t(g) << 6) | uint32_t(n)) &&
                     sample->origin.extended && !sample->origin.remote_transmission_request && sample->commit_id != 0;
-  check(have, "PDO 121 final boundary/sentinel sample exists with exact provenance");
+  check(have, "PDO 121 final boundary/application-convention sample exists with exact provenance");
   if (have) {
     const PdoStateSample snapshot = *sample;
     const uint32_t before = p4_startup_serving::raw_publishes[14];
     check(before > 0, "PDO 121 primary serving publication observed");
-    check(p4_startup_serving::near(id(exhaust_fan_speed).get_raw_state(), 65535.0f), "PDO 121 final boundary/sentinel served state");
-    check(p4_startup_serving::near(id(exhaust_fan_speed).state, 65540.0f), "PDO 121 final boundary/sentinel served state");
+    check(p4_startup_serving::near(id(exhaust_fan_speed).get_raw_state(), 65535.0f), "PDO 121 final boundary/application-convention served state");
+    check(p4_startup_serving::near(id(exhaust_fan_speed).state, 65540.0f), "PDO 121 final boundary/application-convention served state");
     malformed(121, std::vector<uint8_t>{0x11}, g, n);
     const auto *after = core.get_raw_state(selector);
     check(after && same_sample(snapshot, *after) &&
@@ -426,13 +428,13 @@ auto malformed = [&](uint16_t endpoint, const std::vector<uint8_t> &payload, uin
                     sample->identity.node == n && sample->origin.can_id ==
                     ((uint32_t(122) << 14) | (uint32_t(g) << 6) | uint32_t(n)) &&
                     sample->origin.extended && !sample->origin.remote_transmission_request && sample->commit_id != 0;
-  check(have, "PDO 122 final boundary/sentinel sample exists with exact provenance");
+  check(have, "PDO 122 final boundary/application-convention sample exists with exact provenance");
   if (have) {
     const PdoStateSample snapshot = *sample;
     const uint32_t before = p4_startup_serving::raw_publishes[15];
     check(before > 0, "PDO 122 primary serving publication observed");
-    check(p4_startup_serving::near(id(supply_fan_speed).get_raw_state(), 65535.0f), "PDO 122 final boundary/sentinel served state");
-    check(p4_startup_serving::near(id(supply_fan_speed).state, 65540.0f), "PDO 122 final boundary/sentinel served state");
+    check(p4_startup_serving::near(id(supply_fan_speed).get_raw_state(), 65535.0f), "PDO 122 final boundary/application-convention served state");
+    check(p4_startup_serving::near(id(supply_fan_speed).state, 65540.0f), "PDO 122 final boundary/application-convention served state");
     malformed(122, std::vector<uint8_t>{0x11}, g, n);
     const auto *after = core.get_raw_state(selector);
     check(after && same_sample(snapshot, *after) &&
@@ -453,13 +455,13 @@ auto malformed = [&](uint16_t endpoint, const std::vector<uint8_t> &payload, uin
                     sample->identity.node == n && sample->origin.can_id ==
                     ((uint32_t(128) << 14) | (uint32_t(g) << 6) | uint32_t(n)) &&
                     sample->origin.extended && !sample->origin.remote_transmission_request && sample->commit_id != 0;
-  check(have, "PDO 128 final boundary/sentinel sample exists with exact provenance");
+  check(have, "PDO 128 final boundary/application-convention sample exists with exact provenance");
   if (have) {
     const PdoStateSample snapshot = *sample;
     const uint32_t before = p4_startup_serving::raw_publishes[16];
     check(before > 0, "PDO 128 primary serving publication observed");
-    check(p4_startup_serving::near(id(power).get_raw_state(), 65535.0f), "PDO 128 final boundary/sentinel served state");
-    check(p4_startup_serving::near(id(power).state, 65535.0f), "PDO 128 final boundary/sentinel served state");
+    check(p4_startup_serving::near(id(power).get_raw_state(), 65535.0f), "PDO 128 final boundary/application-convention served state");
+    check(p4_startup_serving::near(id(power).state, 65535.0f), "PDO 128 final boundary/application-convention served state");
     malformed(128, std::vector<uint8_t>{0x11}, g, n);
     const auto *after = core.get_raw_state(selector);
     check(after && same_sample(snapshot, *after) &&
@@ -480,13 +482,13 @@ auto malformed = [&](uint16_t endpoint, const std::vector<uint8_t> &payload, uin
                     sample->identity.node == n && sample->origin.can_id ==
                     ((uint32_t(129) << 14) | (uint32_t(g) << 6) | uint32_t(n)) &&
                     sample->origin.extended && !sample->origin.remote_transmission_request && sample->commit_id != 0;
-  check(have, "PDO 129 final boundary/sentinel sample exists with exact provenance");
+  check(have, "PDO 129 final boundary/application-convention sample exists with exact provenance");
   if (have) {
     const PdoStateSample snapshot = *sample;
     const uint32_t before = p4_startup_serving::raw_publishes[17];
     check(before > 0, "PDO 129 primary serving publication observed");
-    check(p4_startup_serving::near(id(energy_ytd).get_raw_state(), 65535.0f), "PDO 129 final boundary/sentinel served state");
-    check(p4_startup_serving::near(id(energy_ytd).state, 65535.0f), "PDO 129 final boundary/sentinel served state");
+    check(p4_startup_serving::near(id(energy_ytd).get_raw_state(), 65535.0f), "PDO 129 final boundary/application-convention served state");
+    check(p4_startup_serving::near(id(energy_ytd).state, 65535.0f), "PDO 129 final boundary/application-convention served state");
     malformed(129, std::vector<uint8_t>{0x11}, g, n);
     const auto *after = core.get_raw_state(selector);
     check(after && same_sample(snapshot, *after) &&
@@ -507,13 +509,13 @@ auto malformed = [&](uint16_t endpoint, const std::vector<uint8_t> &payload, uin
                     sample->identity.node == n && sample->origin.can_id ==
                     ((uint32_t(130) << 14) | (uint32_t(g) << 6) | uint32_t(n)) &&
                     sample->origin.extended && !sample->origin.remote_transmission_request && sample->commit_id != 0;
-  check(have, "PDO 130 final boundary/sentinel sample exists with exact provenance");
+  check(have, "PDO 130 final boundary/application-convention sample exists with exact provenance");
   if (have) {
     const PdoStateSample snapshot = *sample;
     const uint32_t before = p4_startup_serving::raw_publishes[18];
     check(before > 0, "PDO 130 primary serving publication observed");
-    check(p4_startup_serving::near(id(energy_since_start).get_raw_state(), 65535.0f), "PDO 130 final boundary/sentinel served state");
-    check(p4_startup_serving::near(id(energy_since_start).state, 65535.0f), "PDO 130 final boundary/sentinel served state");
+    check(p4_startup_serving::near(id(energy_since_start).get_raw_state(), 65535.0f), "PDO 130 final boundary/application-convention served state");
+    check(p4_startup_serving::near(id(energy_since_start).state, 65535.0f), "PDO 130 final boundary/application-convention served state");
     malformed(130, std::vector<uint8_t>{0x11}, g, n);
     const auto *after = core.get_raw_state(selector);
     check(after && same_sample(snapshot, *after) &&
@@ -534,13 +536,13 @@ auto malformed = [&](uint16_t endpoint, const std::vector<uint8_t> &payload, uin
                     sample->identity.node == n && sample->origin.can_id ==
                     ((uint32_t(192) << 14) | (uint32_t(g) << 6) | uint32_t(n)) &&
                     sample->origin.extended && !sample->origin.remote_transmission_request && sample->commit_id != 0;
-  check(have, "PDO 192 final boundary/sentinel sample exists with exact provenance");
+  check(have, "PDO 192 final boundary/application-convention sample exists with exact provenance");
   if (have) {
     const PdoStateSample snapshot = *sample;
     const uint32_t before = p4_startup_serving::raw_publishes[19];
     check(before > 0, "PDO 192 primary serving publication observed");
-    check(p4_startup_serving::near(id(filter_replacement_remaining_days).get_raw_state(), 65535.0f), "PDO 192 final boundary/sentinel served state");
-    check(p4_startup_serving::near(id(filter_replacement_remaining_days).state, 65535.0f), "PDO 192 final boundary/sentinel served state");
+    check(p4_startup_serving::near(id(filter_replacement_remaining_days).get_raw_state(), 65535.0f), "PDO 192 final boundary/application-convention served state");
+    check(p4_startup_serving::near(id(filter_replacement_remaining_days).state, 65535.0f), "PDO 192 final boundary/application-convention served state");
     malformed(192, std::vector<uint8_t>{0x11}, g, n);
     const auto *after = core.get_raw_state(selector);
     check(after && same_sample(snapshot, *after) &&
@@ -561,13 +563,13 @@ auto malformed = [&](uint16_t endpoint, const std::vector<uint8_t> &payload, uin
                     sample->identity.node == n && sample->origin.can_id ==
                     ((uint32_t(209) << 14) | (uint32_t(g) << 6) | uint32_t(n)) &&
                     sample->origin.extended && !sample->origin.remote_transmission_request && sample->commit_id != 0;
-  check(have, "PDO 209 final boundary/sentinel sample exists with exact provenance");
+  check(have, "PDO 209 final boundary/application-convention sample exists with exact provenance");
   if (have) {
     const PdoStateSample snapshot = *sample;
     const uint32_t before = p4_startup_serving::raw_publishes[20];
     check(before > 0, "PDO 209 primary serving publication observed");
-    check(p4_startup_serving::near(id(running_mean_outdoor_temp).get_raw_state(), -32768.0f), "PDO 209 final boundary/sentinel served state");
-    check(p4_startup_serving::near(id(running_mean_outdoor_temp).state, -3276.8f, 0.05f), "PDO 209 final boundary/sentinel served state");
+    check(p4_startup_serving::near(id(running_mean_outdoor_temp).get_raw_state(), -32768.0f), "PDO 209 final boundary/application-convention served state");
+    check(p4_startup_serving::near(id(running_mean_outdoor_temp).state, -3276.8f, 0.05f), "PDO 209 final boundary/application-convention served state");
     malformed(209, std::vector<uint8_t>{0x11}, g, n);
     const auto *after = core.get_raw_state(selector);
     check(after && same_sample(snapshot, *after) &&
@@ -588,13 +590,13 @@ auto malformed = [&](uint16_t endpoint, const std::vector<uint8_t> &payload, uin
                     sample->identity.node == n && sample->origin.can_id ==
                     ((uint32_t(210) << 14) | (uint32_t(g) << 6) | uint32_t(n)) &&
                     sample->origin.extended && !sample->origin.remote_transmission_request && sample->commit_id != 0;
-  check(have, "PDO 210 final boundary/sentinel sample exists with exact provenance");
+  check(have, "PDO 210 final boundary/application-convention sample exists with exact provenance");
   if (have) {
     const PdoStateSample snapshot = *sample;
     const uint32_t before = p4_startup_serving::raw_publishes[21];
     check(before > 0, "PDO 210 primary serving publication observed");
-    check(p4_startup_serving::near(id(heating_season_raw).get_raw_state(), 0.0f), "PDO 210 final boundary/sentinel served state");
-    check(!id(heating_season).state, "PDO 210 final boundary/sentinel served state");
+    check(p4_startup_serving::near(id(heating_season_raw).get_raw_state(), 0.0f), "PDO 210 final boundary/application-convention served state");
+    check(!id(heating_season).state, "PDO 210 final boundary/application-convention served state");
     malformed(210, std::vector<uint8_t>{0x11, 0x22}, g, n);
     const auto *after = core.get_raw_state(selector);
     check(after && same_sample(snapshot, *after) &&
@@ -615,13 +617,13 @@ auto malformed = [&](uint16_t endpoint, const std::vector<uint8_t> &payload, uin
                     sample->identity.node == n && sample->origin.can_id ==
                     ((uint32_t(211) << 14) | (uint32_t(g) << 6) | uint32_t(n)) &&
                     sample->origin.extended && !sample->origin.remote_transmission_request && sample->commit_id != 0;
-  check(have, "PDO 211 final boundary/sentinel sample exists with exact provenance");
+  check(have, "PDO 211 final boundary/application-convention sample exists with exact provenance");
   if (have) {
     const PdoStateSample snapshot = *sample;
     const uint32_t before = p4_startup_serving::raw_publishes[22];
     check(before > 0, "PDO 211 primary serving publication observed");
-    check(p4_startup_serving::near(id(cooling_season_raw).get_raw_state(), 0.0f), "PDO 211 final boundary/sentinel served state");
-    check(!id(cooling_season).state, "PDO 211 final boundary/sentinel served state");
+    check(p4_startup_serving::near(id(cooling_season_raw).get_raw_state(), 0.0f), "PDO 211 final boundary/application-convention served state");
+    check(!id(cooling_season).state, "PDO 211 final boundary/application-convention served state");
     malformed(211, std::vector<uint8_t>{0x11, 0x22}, g, n);
     const auto *after = core.get_raw_state(selector);
     check(after && same_sample(snapshot, *after) &&
@@ -642,13 +644,13 @@ auto malformed = [&](uint16_t endpoint, const std::vector<uint8_t> &payload, uin
                     sample->identity.node == n && sample->origin.can_id ==
                     ((uint32_t(212) << 14) | (uint32_t(g) << 6) | uint32_t(n)) &&
                     sample->origin.extended && !sample->origin.remote_transmission_request && sample->commit_id != 0;
-  check(have, "PDO 212 final boundary/sentinel sample exists with exact provenance");
+  check(have, "PDO 212 final boundary/application-convention sample exists with exact provenance");
   if (have) {
     const PdoStateSample snapshot = *sample;
     const uint32_t before = p4_startup_serving::raw_publishes[23];
     check(before > 0, "PDO 212 primary serving publication observed");
-    check(p4_startup_serving::near(id(profile_target_temp).get_raw_state(), -32768.0f), "PDO 212 final boundary/sentinel served state");
-    check(p4_startup_serving::near(id(profile_target_temp).state, -3276.8f, 0.05f), "PDO 212 final boundary/sentinel served state");
+    check(p4_startup_serving::near(id(profile_target_temp).get_raw_state(), -32768.0f), "PDO 212 final boundary/application-convention served state");
+    check(p4_startup_serving::near(id(profile_target_temp).state, -3276.8f, 0.05f), "PDO 212 final boundary/application-convention served state");
     malformed(212, std::vector<uint8_t>{0x11}, g, n);
     const auto *after = core.get_raw_state(selector);
     check(after && same_sample(snapshot, *after) &&
@@ -669,13 +671,13 @@ auto malformed = [&](uint16_t endpoint, const std::vector<uint8_t> &payload, uin
                     sample->identity.node == n && sample->origin.can_id ==
                     ((uint32_t(213) << 14) | (uint32_t(g) << 6) | uint32_t(n)) &&
                     sample->origin.extended && !sample->origin.remote_transmission_request && sample->commit_id != 0;
-  check(have, "PDO 213 final boundary/sentinel sample exists with exact provenance");
+  check(have, "PDO 213 final boundary/application-convention sample exists with exact provenance");
   if (have) {
     const PdoStateSample snapshot = *sample;
     const uint32_t before = p4_startup_serving::raw_publishes[24];
     check(before > 0, "PDO 213 primary serving publication observed");
-    check(p4_startup_serving::near(id(avoided_heating_actual).get_raw_state(), 65535.0f), "PDO 213 final boundary/sentinel served state");
-    check(p4_startup_serving::near(id(avoided_heating_actual).state, 65.535f, 0.02f), "PDO 213 final boundary/sentinel served state");
+    check(p4_startup_serving::near(id(avoided_heating_actual).get_raw_state(), 65535.0f), "PDO 213 final boundary/application-convention served state");
+    check(p4_startup_serving::near(id(avoided_heating_actual).state, 65.535f, 0.02f), "PDO 213 final boundary/application-convention served state");
     malformed(213, std::vector<uint8_t>{0x11}, g, n);
     const auto *after = core.get_raw_state(selector);
     check(after && same_sample(snapshot, *after) &&
@@ -696,13 +698,13 @@ auto malformed = [&](uint16_t endpoint, const std::vector<uint8_t> &payload, uin
                     sample->identity.node == n && sample->origin.can_id ==
                     ((uint32_t(214) << 14) | (uint32_t(g) << 6) | uint32_t(n)) &&
                     sample->origin.extended && !sample->origin.remote_transmission_request && sample->commit_id != 0;
-  check(have, "PDO 214 final boundary/sentinel sample exists with exact provenance");
+  check(have, "PDO 214 final boundary/application-convention sample exists with exact provenance");
   if (have) {
     const PdoStateSample snapshot = *sample;
     const uint32_t before = p4_startup_serving::raw_publishes[25];
     check(before > 0, "PDO 214 primary serving publication observed");
-    check(p4_startup_serving::near(id(avoided_heating_ytd).get_raw_state(), 65535.0f), "PDO 214 final boundary/sentinel served state");
-    check(p4_startup_serving::near(id(avoided_heating_ytd).state, 65535.0f), "PDO 214 final boundary/sentinel served state");
+    check(p4_startup_serving::near(id(avoided_heating_ytd).get_raw_state(), 65535.0f), "PDO 214 final boundary/application-convention served state");
+    check(p4_startup_serving::near(id(avoided_heating_ytd).state, 65535.0f), "PDO 214 final boundary/application-convention served state");
     malformed(214, std::vector<uint8_t>{0x11}, g, n);
     const auto *after = core.get_raw_state(selector);
     check(after && same_sample(snapshot, *after) &&
@@ -723,13 +725,13 @@ auto malformed = [&](uint16_t endpoint, const std::vector<uint8_t> &payload, uin
                     sample->identity.node == n && sample->origin.can_id ==
                     ((uint32_t(215) << 14) | (uint32_t(g) << 6) | uint32_t(n)) &&
                     sample->origin.extended && !sample->origin.remote_transmission_request && sample->commit_id != 0;
-  check(have, "PDO 215 final boundary/sentinel sample exists with exact provenance");
+  check(have, "PDO 215 final boundary/application-convention sample exists with exact provenance");
   if (have) {
     const PdoStateSample snapshot = *sample;
     const uint32_t before = p4_startup_serving::raw_publishes[26];
     check(before > 0, "PDO 215 primary serving publication observed");
-    check(p4_startup_serving::near(id(avoided_heating_total).get_raw_state(), 65535.0f), "PDO 215 final boundary/sentinel served state");
-    check(p4_startup_serving::near(id(avoided_heating_total).state, 65535.0f), "PDO 215 final boundary/sentinel served state");
+    check(p4_startup_serving::near(id(avoided_heating_total).get_raw_state(), 65535.0f), "PDO 215 final boundary/application-convention served state");
+    check(p4_startup_serving::near(id(avoided_heating_total).state, 65535.0f), "PDO 215 final boundary/application-convention served state");
     malformed(215, std::vector<uint8_t>{0x11}, g, n);
     const auto *after = core.get_raw_state(selector);
     check(after && same_sample(snapshot, *after) &&
@@ -750,13 +752,13 @@ auto malformed = [&](uint16_t endpoint, const std::vector<uint8_t> &payload, uin
                     sample->identity.node == n && sample->origin.can_id ==
                     ((uint32_t(216) << 14) | (uint32_t(g) << 6) | uint32_t(n)) &&
                     sample->origin.extended && !sample->origin.remote_transmission_request && sample->commit_id != 0;
-  check(have, "PDO 216 final boundary/sentinel sample exists with exact provenance");
+  check(have, "PDO 216 final boundary/application-convention sample exists with exact provenance");
   if (have) {
     const PdoStateSample snapshot = *sample;
     const uint32_t before = p4_startup_serving::raw_publishes[27];
     check(before > 0, "PDO 216 primary serving publication observed");
-    check(p4_startup_serving::near(id(avoided_cooling_actual).get_raw_state(), 65535.0f), "PDO 216 final boundary/sentinel served state");
-    check(p4_startup_serving::near(id(avoided_cooling_actual).state, 65.535f, 0.02f), "PDO 216 final boundary/sentinel served state");
+    check(p4_startup_serving::near(id(avoided_cooling_actual).get_raw_state(), 65535.0f), "PDO 216 final boundary/application-convention served state");
+    check(p4_startup_serving::near(id(avoided_cooling_actual).state, 65.535f, 0.02f), "PDO 216 final boundary/application-convention served state");
     malformed(216, std::vector<uint8_t>{0x11}, g, n);
     const auto *after = core.get_raw_state(selector);
     check(after && same_sample(snapshot, *after) &&
@@ -777,13 +779,13 @@ auto malformed = [&](uint16_t endpoint, const std::vector<uint8_t> &payload, uin
                     sample->identity.node == n && sample->origin.can_id ==
                     ((uint32_t(217) << 14) | (uint32_t(g) << 6) | uint32_t(n)) &&
                     sample->origin.extended && !sample->origin.remote_transmission_request && sample->commit_id != 0;
-  check(have, "PDO 217 final boundary/sentinel sample exists with exact provenance");
+  check(have, "PDO 217 final boundary/application-convention sample exists with exact provenance");
   if (have) {
     const PdoStateSample snapshot = *sample;
     const uint32_t before = p4_startup_serving::raw_publishes[28];
     check(before > 0, "PDO 217 primary serving publication observed");
-    check(p4_startup_serving::near(id(avoided_cooling_ytd).get_raw_state(), 65535.0f), "PDO 217 final boundary/sentinel served state");
-    check(p4_startup_serving::near(id(avoided_cooling_ytd).state, 65535.0f), "PDO 217 final boundary/sentinel served state");
+    check(p4_startup_serving::near(id(avoided_cooling_ytd).get_raw_state(), 65535.0f), "PDO 217 final boundary/application-convention served state");
+    check(p4_startup_serving::near(id(avoided_cooling_ytd).state, 65535.0f), "PDO 217 final boundary/application-convention served state");
     malformed(217, std::vector<uint8_t>{0x11}, g, n);
     const auto *after = core.get_raw_state(selector);
     check(after && same_sample(snapshot, *after) &&
@@ -804,13 +806,13 @@ auto malformed = [&](uint16_t endpoint, const std::vector<uint8_t> &payload, uin
                     sample->identity.node == n && sample->origin.can_id ==
                     ((uint32_t(218) << 14) | (uint32_t(g) << 6) | uint32_t(n)) &&
                     sample->origin.extended && !sample->origin.remote_transmission_request && sample->commit_id != 0;
-  check(have, "PDO 218 final boundary/sentinel sample exists with exact provenance");
+  check(have, "PDO 218 final boundary/application-convention sample exists with exact provenance");
   if (have) {
     const PdoStateSample snapshot = *sample;
     const uint32_t before = p4_startup_serving::raw_publishes[29];
     check(before > 0, "PDO 218 primary serving publication observed");
-    check(p4_startup_serving::near(id(avoided_cooling_total).get_raw_state(), 65535.0f), "PDO 218 final boundary/sentinel served state");
-    check(p4_startup_serving::near(id(avoided_cooling_total).state, 65535.0f), "PDO 218 final boundary/sentinel served state");
+    check(p4_startup_serving::near(id(avoided_cooling_total).get_raw_state(), 65535.0f), "PDO 218 final boundary/application-convention served state");
+    check(p4_startup_serving::near(id(avoided_cooling_total).state, 65535.0f), "PDO 218 final boundary/application-convention served state");
     malformed(218, std::vector<uint8_t>{0x11}, g, n);
     const auto *after = core.get_raw_state(selector);
     check(after && same_sample(snapshot, *after) &&
@@ -831,13 +833,13 @@ auto malformed = [&](uint16_t endpoint, const std::vector<uint8_t> &payload, uin
                     sample->identity.node == n && sample->origin.can_id ==
                     ((uint32_t(220) << 14) | (uint32_t(g) << 6) | uint32_t(n)) &&
                     sample->origin.extended && !sample->origin.remote_transmission_request && sample->commit_id != 0;
-  check(have, "PDO 220 final boundary/sentinel sample exists with exact provenance");
+  check(have, "PDO 220 final boundary/application-convention sample exists with exact provenance");
   if (have) {
     const PdoStateSample snapshot = *sample;
     const uint32_t before = p4_startup_serving::raw_publishes[30];
     check(before > 0, "PDO 220 primary serving publication observed");
-    check(p4_startup_serving::near(id(pre_heater_temp_before).get_raw_state(), -32768.0f), "PDO 220 final boundary/sentinel served state");
-    check(p4_startup_serving::near(id(pre_heater_temp_before).state, -3276.8f, 0.05f), "PDO 220 final boundary/sentinel served state");
+    check(p4_startup_serving::near(id(pre_heater_temp_before).get_raw_state(), -32768.0f), "PDO 220 final boundary/application-convention served state");
+    check(p4_startup_serving::near(id(pre_heater_temp_before).state, -3276.8f, 0.05f), "PDO 220 final boundary/application-convention served state");
     malformed(220, std::vector<uint8_t>{0x11}, g, n);
     const auto *after = core.get_raw_state(selector);
     check(after && same_sample(snapshot, *after) &&
@@ -858,13 +860,13 @@ auto malformed = [&](uint16_t endpoint, const std::vector<uint8_t> &payload, uin
                     sample->identity.node == n && sample->origin.can_id ==
                     ((uint32_t(221) << 14) | (uint32_t(g) << 6) | uint32_t(n)) &&
                     sample->origin.extended && !sample->origin.remote_transmission_request && sample->commit_id != 0;
-  check(have, "PDO 221 final boundary/sentinel sample exists with exact provenance");
+  check(have, "PDO 221 final boundary/application-convention sample exists with exact provenance");
   if (have) {
     const PdoStateSample snapshot = *sample;
     const uint32_t before = p4_startup_serving::raw_publishes[31];
     check(before > 0, "PDO 221 primary serving publication observed");
-    check(p4_startup_serving::near(id(post_heater_temp_after).get_raw_state(), -32768.0f), "PDO 221 final boundary/sentinel served state");
-    check(p4_startup_serving::near(id(post_heater_temp_after).state, -3276.8f, 0.05f), "PDO 221 final boundary/sentinel served state");
+    check(p4_startup_serving::near(id(post_heater_temp_after).get_raw_state(), -32768.0f), "PDO 221 final boundary/application-convention served state");
+    check(p4_startup_serving::near(id(post_heater_temp_after).state, -3276.8f, 0.05f), "PDO 221 final boundary/application-convention served state");
     malformed(221, std::vector<uint8_t>{0x11}, g, n);
     const auto *after = core.get_raw_state(selector);
     check(after && same_sample(snapshot, *after) &&
@@ -885,12 +887,12 @@ auto malformed = [&](uint16_t endpoint, const std::vector<uint8_t> &payload, uin
                     sample->identity.node == n && sample->origin.can_id ==
                     ((uint32_t(225) << 14) | (uint32_t(g) << 6) | uint32_t(n)) &&
                     sample->origin.extended && !sample->origin.remote_transmission_request && sample->commit_id != 0;
-  check(have, "PDO 225 final boundary/sentinel sample exists with exact provenance");
+  check(have, "PDO 225 final boundary/application-convention sample exists with exact provenance");
   if (have) {
     const PdoStateSample snapshot = *sample;
     const uint32_t before = p4_startup_serving::raw_publishes[32];
     check(before > 0, "PDO 225 primary serving publication observed");
-    check(id(ventilation_mode).state == "Overruling", "PDO 225 final boundary/sentinel served state");
+    check(id(ventilation_mode).state == "Overruling", "PDO 225 final boundary/application-convention served state");
     malformed(225, std::vector<uint8_t>{0x11, 0x22}, g, n);
     const auto *after = core.get_raw_state(selector);
     check(after && same_sample(snapshot, *after) &&
@@ -911,13 +913,13 @@ auto malformed = [&](uint16_t endpoint, const std::vector<uint8_t> &payload, uin
                     sample->identity.node == n && sample->origin.can_id ==
                     ((uint32_t(226) << 14) | (uint32_t(g) << 6) | uint32_t(n)) &&
                     sample->origin.extended && !sample->origin.remote_transmission_request && sample->commit_id != 0;
-  check(have, "PDO 226 final boundary/sentinel sample exists with exact provenance");
+  check(have, "PDO 226 final boundary/application-convention sample exists with exact provenance");
   if (have) {
     const PdoStateSample snapshot = *sample;
     const uint32_t before = p4_startup_serving::raw_publishes[33];
     check(before > 0, "PDO 226 primary serving publication observed");
-    check(p4_startup_serving::near(id(modulated_fan_speed).get_raw_state(), 65535.0f), "PDO 226 final boundary/sentinel served state");
-    check(p4_startup_serving::near(id(modulated_fan_speed).state, 65535.0f), "PDO 226 final boundary/sentinel served state");
+    check(p4_startup_serving::near(id(modulated_fan_speed).get_raw_state(), 65535.0f), "PDO 226 final boundary/application-convention served state");
+    check(p4_startup_serving::near(id(modulated_fan_speed).state, 65535.0f), "PDO 226 final boundary/application-convention served state");
     malformed(226, std::vector<uint8_t>{0x11}, g, n);
     const auto *after = core.get_raw_state(selector);
     check(after && same_sample(snapshot, *after) &&
@@ -938,13 +940,13 @@ auto malformed = [&](uint16_t endpoint, const std::vector<uint8_t> &payload, uin
                     sample->identity.node == n && sample->origin.can_id ==
                     ((uint32_t(227) << 14) | (uint32_t(g) << 6) | uint32_t(n)) &&
                     sample->origin.extended && !sample->origin.remote_transmission_request && sample->commit_id != 0;
-  check(have, "PDO 227 final boundary/sentinel sample exists with exact provenance");
+  check(have, "PDO 227 final boundary/application-convention sample exists with exact provenance");
   if (have) {
     const PdoStateSample snapshot = *sample;
     const uint32_t before = p4_startup_serving::raw_publishes[34];
     check(before > 0, "PDO 227 primary serving publication observed");
-    check(p4_startup_serving::near(id(bypass_state).get_raw_state(), 255.0f), "PDO 227 final boundary/sentinel served state");
-    check(p4_startup_serving::near(id(bypass_state).state, 255.0f), "PDO 227 final boundary/sentinel served state");
+    check(p4_startup_serving::near(id(bypass_state).get_raw_state(), 255.0f), "PDO 227 final boundary/application-convention served state");
+    check(p4_startup_serving::near(id(bypass_state).state, 255.0f), "PDO 227 final boundary/application-convention served state");
     malformed(227, std::vector<uint8_t>{0x11, 0x22}, g, n);
     const auto *after = core.get_raw_state(selector);
     check(after && same_sample(snapshot, *after) &&
@@ -965,12 +967,12 @@ auto malformed = [&](uint16_t endpoint, const std::vector<uint8_t> &payload, uin
                     sample->identity.node == n && sample->origin.can_id ==
                     ((uint32_t(230) << 14) | (uint32_t(g) << 6) | uint32_t(n)) &&
                     sample->origin.extended && !sample->origin.remote_transmission_request && sample->commit_id != 0;
-  check(have, "PDO 230 final boundary/sentinel sample exists with exact provenance");
+  check(have, "PDO 230 final boundary/application-convention sample exists with exact provenance");
   if (have) {
     const PdoStateSample snapshot = *sample;
     const uint32_t before = p4_startup_serving::raw_publishes[35];
     check(before > 0, "PDO 230 primary serving publication observed");
-    check(id(airflow_constraints).state == "0xffffffffffffffff: Resistance, PreheaterNegative, NoiseGuard, ResistanceGuard, FrostProtection, Bypass, AnalogInput1, AnalogInput2, AnalogInput3, AnalogInput4, Hood, AnalogPreset, ComfoCool, PreheaterPositive, RFSensorFlowPreset, RFSensorFlowProportional, TemperatureComfort, HumidityComfort, HumidityProtection, CO2ZoneX1, CO2ZoneX2, CO2ZoneX3, CO2ZoneX4, CO2ZoneX5, CO2ZoneX6, CO2ZoneX7, CO2ZoneX8, Unknown(bit 0), Unknown(bit 1), Unknown(bit 11), Unknown(bit 17), Unknown(bit 20), Unknown(bit 21), Unknown(bit 28), Unknown(bit 29), Unknown(bit 30), Unknown(bit 31), Unknown(bit 32), Unknown(bit 33), Unknown(bit 34), Unknown(bit 35), Unknown(bit 36), Unknown(bit 37), Unknown(bit 38), Unknown(bit 39), Unknown(bit 40), Unknown(bit 41), Unknown(bit 42), Unknown(bit 43), Unknown(bit 44), Unknown(bit 46), Unknown(bit 55), Unknown(bit 56), Unknown(bit 57), Unknown(bit 58), Unknown(bit 59), Unknown(bit 60), Unknown(bit 61), Unknown(bit 62), Unknown(bit 63)", "PDO 230 final boundary/sentinel served state");
+    check(id(airflow_constraints).state == "0xffffffffffffffff: Resistance, PreheaterNegative, NoiseGuard, ResistanceGuard, FrostProtection, Bypass, AnalogInput1, AnalogInput2, AnalogInput3, AnalogInput4, Hood, AnalogPreset, ComfoCool, PreheaterPositive, RFSensorFlowPreset, RFSensorFlowProportional, TemperatureComfort, HumidityComfort, HumidityProtection, CO2ZoneX1, CO2ZoneX2, CO2ZoneX3, CO2ZoneX4, CO2ZoneX5, CO2ZoneX6, CO2ZoneX7, CO2ZoneX8, Unknown(bit 0), Unknown(bit 1), Unknown(bit 11), Unknown(bit 17), Unknown(bit 20), Unknown(bit 21), Unknown(bit 28), Unknown(bit 29), Unknown(bit 30), Unknown(bit 31), Unknown(bit 32), Unknown(bit 33), Unknown(bit 34), Unknown(bit 35), Unknown(bit 36), Unknown(bit 37), Unknown(bit 38), Unknown(bit 39), Unknown(bit 40), Unknown(bit 41), Unknown(bit 42), Unknown(bit 43), Unknown(bit 44), Unknown(bit 46), Unknown(bit 55), Unknown(bit 56), Unknown(bit 57), Unknown(bit 58), Unknown(bit 59), Unknown(bit 60), Unknown(bit 61), Unknown(bit 62), Unknown(bit 63)", "PDO 230 final boundary/application-convention served state");
     malformed(230, std::vector<uint8_t>{0x11, 0x22, 0x33, 0x44}, g, n);
     const auto *after = core.get_raw_state(selector);
     check(after && same_sample(snapshot, *after) &&
@@ -991,13 +993,13 @@ auto malformed = [&](uint16_t endpoint, const std::vector<uint8_t> &payload, uin
                     sample->identity.node == n && sample->origin.can_id ==
                     ((uint32_t(274) << 14) | (uint32_t(g) << 6) | uint32_t(n)) &&
                     sample->origin.extended && !sample->origin.remote_transmission_request && sample->commit_id != 0;
-  check(have, "PDO 274 final boundary/sentinel sample exists with exact provenance");
+  check(have, "PDO 274 final boundary/application-convention sample exists with exact provenance");
   if (have) {
     const PdoStateSample snapshot = *sample;
     const uint32_t before = p4_startup_serving::raw_publishes[36];
     check(before > 0, "PDO 274 primary serving publication observed");
-    check(p4_startup_serving::near(id(extract_air_temp).get_raw_state(), -32768.0f), "PDO 274 final boundary/sentinel served state");
-    check(p4_startup_serving::near(id(extract_air_temp).state, -3276.8f, 0.05f), "PDO 274 final boundary/sentinel served state");
+    check(p4_startup_serving::near(id(extract_air_temp).get_raw_state(), -32768.0f), "PDO 274 final boundary/application-convention served state");
+    check(p4_startup_serving::near(id(extract_air_temp).state, -3276.8f, 0.05f), "PDO 274 final boundary/application-convention served state");
     malformed(274, std::vector<uint8_t>{0x11}, g, n);
     const auto *after = core.get_raw_state(selector);
     check(after && same_sample(snapshot, *after) &&
@@ -1018,13 +1020,13 @@ auto malformed = [&](uint16_t endpoint, const std::vector<uint8_t> &payload, uin
                     sample->identity.node == n && sample->origin.can_id ==
                     ((uint32_t(275) << 14) | (uint32_t(g) << 6) | uint32_t(n)) &&
                     sample->origin.extended && !sample->origin.remote_transmission_request && sample->commit_id != 0;
-  check(have, "PDO 275 final boundary/sentinel sample exists with exact provenance");
+  check(have, "PDO 275 final boundary/application-convention sample exists with exact provenance");
   if (have) {
     const PdoStateSample snapshot = *sample;
     const uint32_t before = p4_startup_serving::raw_publishes[37];
     check(before > 0, "PDO 275 primary serving publication observed");
-    check(p4_startup_serving::near(id(exhaust_air_temp).get_raw_state(), -32768.0f), "PDO 275 final boundary/sentinel served state");
-    check(p4_startup_serving::near(id(exhaust_air_temp).state, -3276.8f, 0.05f), "PDO 275 final boundary/sentinel served state");
+    check(p4_startup_serving::near(id(exhaust_air_temp).get_raw_state(), -32768.0f), "PDO 275 final boundary/application-convention served state");
+    check(p4_startup_serving::near(id(exhaust_air_temp).state, -3276.8f, 0.05f), "PDO 275 final boundary/application-convention served state");
     malformed(275, std::vector<uint8_t>{0x11}, g, n);
     const auto *after = core.get_raw_state(selector);
     check(after && same_sample(snapshot, *after) &&
@@ -1045,13 +1047,13 @@ auto malformed = [&](uint16_t endpoint, const std::vector<uint8_t> &payload, uin
                     sample->identity.node == n && sample->origin.can_id ==
                     ((uint32_t(276) << 14) | (uint32_t(g) << 6) | uint32_t(n)) &&
                     sample->origin.extended && !sample->origin.remote_transmission_request && sample->commit_id != 0;
-  check(have, "PDO 276 final boundary/sentinel sample exists with exact provenance");
+  check(have, "PDO 276 final boundary/application-convention sample exists with exact provenance");
   if (have) {
     const PdoStateSample snapshot = *sample;
     const uint32_t before = p4_startup_serving::raw_publishes[38];
     check(before > 0, "PDO 276 primary serving publication observed");
-    check(p4_startup_serving::near(id(outdoor_air_temp).get_raw_state(), -32768.0f), "PDO 276 final boundary/sentinel served state");
-    check(p4_startup_serving::near(id(outdoor_air_temp).state, -3276.8f, 0.05f), "PDO 276 final boundary/sentinel served state");
+    check(p4_startup_serving::near(id(outdoor_air_temp).get_raw_state(), -32768.0f), "PDO 276 final boundary/application-convention served state");
+    check(p4_startup_serving::near(id(outdoor_air_temp).state, -3276.8f, 0.05f), "PDO 276 final boundary/application-convention served state");
     malformed(276, std::vector<uint8_t>{0x11}, g, n);
     const auto *after = core.get_raw_state(selector);
     check(after && same_sample(snapshot, *after) &&
@@ -1072,13 +1074,13 @@ auto malformed = [&](uint16_t endpoint, const std::vector<uint8_t> &payload, uin
                     sample->identity.node == n && sample->origin.can_id ==
                     ((uint32_t(277) << 14) | (uint32_t(g) << 6) | uint32_t(n)) &&
                     sample->origin.extended && !sample->origin.remote_transmission_request && sample->commit_id != 0;
-  check(have, "PDO 277 final boundary/sentinel sample exists with exact provenance");
+  check(have, "PDO 277 final boundary/application-convention sample exists with exact provenance");
   if (have) {
     const PdoStateSample snapshot = *sample;
     const uint32_t before = p4_startup_serving::raw_publishes[39];
     check(before > 0, "PDO 277 primary serving publication observed");
-    check(p4_startup_serving::near(id(pre_heater_temp_after).get_raw_state(), -32768.0f), "PDO 277 final boundary/sentinel served state");
-    check(p4_startup_serving::near(id(pre_heater_temp_after).state, -3276.8f, 0.05f), "PDO 277 final boundary/sentinel served state");
+    check(p4_startup_serving::near(id(pre_heater_temp_after).get_raw_state(), -32768.0f), "PDO 277 final boundary/application-convention served state");
+    check(p4_startup_serving::near(id(pre_heater_temp_after).state, -3276.8f, 0.05f), "PDO 277 final boundary/application-convention served state");
     malformed(277, std::vector<uint8_t>{0x11}, g, n);
     const auto *after = core.get_raw_state(selector);
     check(after && same_sample(snapshot, *after) &&
@@ -1099,13 +1101,13 @@ auto malformed = [&](uint16_t endpoint, const std::vector<uint8_t> &payload, uin
                     sample->identity.node == n && sample->origin.can_id ==
                     ((uint32_t(278) << 14) | (uint32_t(g) << 6) | uint32_t(n)) &&
                     sample->origin.extended && !sample->origin.remote_transmission_request && sample->commit_id != 0;
-  check(have, "PDO 278 final boundary/sentinel sample exists with exact provenance");
+  check(have, "PDO 278 final boundary/application-convention sample exists with exact provenance");
   if (have) {
     const PdoStateSample snapshot = *sample;
     const uint32_t before = p4_startup_serving::raw_publishes[40];
     check(before > 0, "PDO 278 primary serving publication observed");
-    check(p4_startup_serving::near(id(supply_air_temp).get_raw_state(), -32768.0f), "PDO 278 final boundary/sentinel served state");
-    check(p4_startup_serving::near(id(supply_air_temp).state, -3276.8f, 0.05f), "PDO 278 final boundary/sentinel served state");
+    check(p4_startup_serving::near(id(supply_air_temp).get_raw_state(), -32768.0f), "PDO 278 final boundary/application-convention served state");
+    check(p4_startup_serving::near(id(supply_air_temp).state, -3276.8f, 0.05f), "PDO 278 final boundary/application-convention served state");
     malformed(278, std::vector<uint8_t>{0x11}, g, n);
     const auto *after = core.get_raw_state(selector);
     check(after && same_sample(snapshot, *after) &&
@@ -1126,13 +1128,13 @@ auto malformed = [&](uint16_t endpoint, const std::vector<uint8_t> &payload, uin
                     sample->identity.node == n && sample->origin.can_id ==
                     ((uint32_t(290) << 14) | (uint32_t(g) << 6) | uint32_t(n)) &&
                     sample->origin.extended && !sample->origin.remote_transmission_request && sample->commit_id != 0;
-  check(have, "PDO 290 final boundary/sentinel sample exists with exact provenance");
+  check(have, "PDO 290 final boundary/application-convention sample exists with exact provenance");
   if (have) {
     const PdoStateSample snapshot = *sample;
     const uint32_t before = p4_startup_serving::raw_publishes[41];
     check(before > 0, "PDO 290 primary serving publication observed");
-    check(p4_startup_serving::near(id(extract_air_humidity).get_raw_state(), 255.0f), "PDO 290 final boundary/sentinel served state");
-    check(p4_startup_serving::near(id(extract_air_humidity).state, 255.0f), "PDO 290 final boundary/sentinel served state");
+    check(p4_startup_serving::near(id(extract_air_humidity).get_raw_state(), 255.0f), "PDO 290 final boundary/application-convention served state");
+    check(p4_startup_serving::near(id(extract_air_humidity).state, 255.0f), "PDO 290 final boundary/application-convention served state");
     malformed(290, std::vector<uint8_t>{0x11, 0x22}, g, n);
     const auto *after = core.get_raw_state(selector);
     check(after && same_sample(snapshot, *after) &&
@@ -1153,13 +1155,13 @@ auto malformed = [&](uint16_t endpoint, const std::vector<uint8_t> &payload, uin
                     sample->identity.node == n && sample->origin.can_id ==
                     ((uint32_t(291) << 14) | (uint32_t(g) << 6) | uint32_t(n)) &&
                     sample->origin.extended && !sample->origin.remote_transmission_request && sample->commit_id != 0;
-  check(have, "PDO 291 final boundary/sentinel sample exists with exact provenance");
+  check(have, "PDO 291 final boundary/application-convention sample exists with exact provenance");
   if (have) {
     const PdoStateSample snapshot = *sample;
     const uint32_t before = p4_startup_serving::raw_publishes[42];
     check(before > 0, "PDO 291 primary serving publication observed");
-    check(p4_startup_serving::near(id(exhaust_air_humidity).get_raw_state(), 255.0f), "PDO 291 final boundary/sentinel served state");
-    check(p4_startup_serving::near(id(exhaust_air_humidity).state, 255.0f), "PDO 291 final boundary/sentinel served state");
+    check(p4_startup_serving::near(id(exhaust_air_humidity).get_raw_state(), 255.0f), "PDO 291 final boundary/application-convention served state");
+    check(p4_startup_serving::near(id(exhaust_air_humidity).state, 255.0f), "PDO 291 final boundary/application-convention served state");
     malformed(291, std::vector<uint8_t>{0x11, 0x22}, g, n);
     const auto *after = core.get_raw_state(selector);
     check(after && same_sample(snapshot, *after) &&
@@ -1180,13 +1182,13 @@ auto malformed = [&](uint16_t endpoint, const std::vector<uint8_t> &payload, uin
                     sample->identity.node == n && sample->origin.can_id ==
                     ((uint32_t(292) << 14) | (uint32_t(g) << 6) | uint32_t(n)) &&
                     sample->origin.extended && !sample->origin.remote_transmission_request && sample->commit_id != 0;
-  check(have, "PDO 292 final boundary/sentinel sample exists with exact provenance");
+  check(have, "PDO 292 final boundary/application-convention sample exists with exact provenance");
   if (have) {
     const PdoStateSample snapshot = *sample;
     const uint32_t before = p4_startup_serving::raw_publishes[43];
     check(before > 0, "PDO 292 primary serving publication observed");
-    check(p4_startup_serving::near(id(outdoor_air_humidity).get_raw_state(), 255.0f), "PDO 292 final boundary/sentinel served state");
-    check(p4_startup_serving::near(id(outdoor_air_humidity).state, 255.0f), "PDO 292 final boundary/sentinel served state");
+    check(p4_startup_serving::near(id(outdoor_air_humidity).get_raw_state(), 255.0f), "PDO 292 final boundary/application-convention served state");
+    check(p4_startup_serving::near(id(outdoor_air_humidity).state, 255.0f), "PDO 292 final boundary/application-convention served state");
     malformed(292, std::vector<uint8_t>{0x11, 0x22}, g, n);
     const auto *after = core.get_raw_state(selector);
     check(after && same_sample(snapshot, *after) &&
@@ -1207,13 +1209,13 @@ auto malformed = [&](uint16_t endpoint, const std::vector<uint8_t> &payload, uin
                     sample->identity.node == n && sample->origin.can_id ==
                     ((uint32_t(293) << 14) | (uint32_t(g) << 6) | uint32_t(n)) &&
                     sample->origin.extended && !sample->origin.remote_transmission_request && sample->commit_id != 0;
-  check(have, "PDO 293 final boundary/sentinel sample exists with exact provenance");
+  check(have, "PDO 293 final boundary/application-convention sample exists with exact provenance");
   if (have) {
     const PdoStateSample snapshot = *sample;
     const uint32_t before = p4_startup_serving::raw_publishes[44];
     check(before > 0, "PDO 293 primary serving publication observed");
-    check(p4_startup_serving::near(id(pre_heater_humidity_after).get_raw_state(), 255.0f), "PDO 293 final boundary/sentinel served state");
-    check(p4_startup_serving::near(id(pre_heater_humidity_after).state, 255.0f), "PDO 293 final boundary/sentinel served state");
+    check(p4_startup_serving::near(id(pre_heater_humidity_after).get_raw_state(), 255.0f), "PDO 293 final boundary/application-convention served state");
+    check(p4_startup_serving::near(id(pre_heater_humidity_after).state, 255.0f), "PDO 293 final boundary/application-convention served state");
     malformed(293, std::vector<uint8_t>{0x11, 0x22}, g, n);
     const auto *after = core.get_raw_state(selector);
     check(after && same_sample(snapshot, *after) &&
@@ -1234,13 +1236,13 @@ auto malformed = [&](uint16_t endpoint, const std::vector<uint8_t> &payload, uin
                     sample->identity.node == n && sample->origin.can_id ==
                     ((uint32_t(294) << 14) | (uint32_t(g) << 6) | uint32_t(n)) &&
                     sample->origin.extended && !sample->origin.remote_transmission_request && sample->commit_id != 0;
-  check(have, "PDO 294 final boundary/sentinel sample exists with exact provenance");
+  check(have, "PDO 294 final boundary/application-convention sample exists with exact provenance");
   if (have) {
     const PdoStateSample snapshot = *sample;
     const uint32_t before = p4_startup_serving::raw_publishes[45];
     check(before > 0, "PDO 294 primary serving publication observed");
-    check(p4_startup_serving::near(id(supply_air_humidity).get_raw_state(), 255.0f), "PDO 294 final boundary/sentinel served state");
-    check(p4_startup_serving::near(id(supply_air_humidity).state, 255.0f), "PDO 294 final boundary/sentinel served state");
+    check(p4_startup_serving::near(id(supply_air_humidity).get_raw_state(), 255.0f), "PDO 294 final boundary/application-convention served state");
+    check(p4_startup_serving::near(id(supply_air_humidity).state, 255.0f), "PDO 294 final boundary/application-convention served state");
     malformed(294, std::vector<uint8_t>{0x11, 0x22}, g, n);
     const auto *after = core.get_raw_state(selector);
     check(after && same_sample(snapshot, *after) &&
@@ -1457,13 +1459,13 @@ check(bus.sent.empty() && bus.requests.empty(), "46 per-row malformed/gating ser
       check(p4_startup_serving::raw_publishes[6] == before + 1u, "PDO 66 receive vector normal exactly one on_pdo serving publication");
       check(id(bypass_activation_mode).state == "5", "PDO 66 receive vector normal application text-map presentation");
     }
-    { // PDO 66 sentinel receive vector
+    { // PDO 66 convention receive vector
       const uint8_t g = uint8_t(4); const uint8_t n = uint8_t(3);
       const uint32_t before = p4_startup_serving::raw_publishes[6];
       const uint32_t cid = feed(66, std::vector<uint8_t>{0x00}, g, n);
-      check_store(66, Representation::UINT8, uint64_t(0x0ULL), 1, std::vector<uint8_t>{0x00}, g, n, cid, "PDO 66 receive vector sentinel exact raw/store/provenance");
-      check(p4_startup_serving::raw_publishes[6] == before + 1u, "PDO 66 receive vector sentinel exactly one on_pdo serving publication");
-      check(id(bypass_activation_mode).state == "Auto", "PDO 66 receive vector sentinel application text-map presentation");
+      check_store(66, Representation::UINT8, uint64_t(0x0ULL), 1, std::vector<uint8_t>{0x00}, g, n, cid, "PDO 66 receive vector convention exact raw/store/provenance");
+      check(p4_startup_serving::raw_publishes[6] == before + 1u, "PDO 66 receive vector convention exactly one on_pdo serving publication");
+      check(id(bypass_activation_mode).state == "Auto", "PDO 66 receive vector convention application text-map presentation");
     }
     check(bus.sent.empty() && bus.requests.empty(), "PDO 66 receive vector sweep produces no telemetry TX");
   }
@@ -1484,13 +1486,13 @@ check(bus.sent.empty() && bus.requests.empty(), "46 per-row malformed/gating ser
       check(p4_startup_serving::raw_publishes[7] == before + 1u, "PDO 67 receive vector normal exactly one on_pdo serving publication");
       check(id(temperature_profile).state == "5", "PDO 67 receive vector normal application text-map presentation");
     }
-    { // PDO 67 sentinel receive vector
+    { // PDO 67 convention receive vector
       const uint8_t g = uint8_t(42); const uint8_t n = uint8_t(2);
       const uint32_t before = p4_startup_serving::raw_publishes[7];
       const uint32_t cid = feed(67, std::vector<uint8_t>{0x00}, g, n);
-      check_store(67, Representation::UINT8, uint64_t(0x0ULL), 1, std::vector<uint8_t>{0x00}, g, n, cid, "PDO 67 receive vector sentinel exact raw/store/provenance");
-      check(p4_startup_serving::raw_publishes[7] == before + 1u, "PDO 67 receive vector sentinel exactly one on_pdo serving publication");
-      check(id(temperature_profile).state == "Normal", "PDO 67 receive vector sentinel application text-map presentation");
+      check_store(67, Representation::UINT8, uint64_t(0x0ULL), 1, std::vector<uint8_t>{0x00}, g, n, cid, "PDO 67 receive vector convention exact raw/store/provenance");
+      check(p4_startup_serving::raw_publishes[7] == before + 1u, "PDO 67 receive vector convention exactly one on_pdo serving publication");
+      check(id(temperature_profile).state == "Normal", "PDO 67 receive vector convention application text-map presentation");
     }
     check(bus.sent.empty() && bus.requests.empty(), "PDO 67 receive vector sweep produces no telemetry TX");
   }
@@ -1513,14 +1515,14 @@ check(bus.sent.empty() && bus.requests.empty(), "46 per-row malformed/gating ser
       check(p4_startup_serving::near(id(next_fan_change_in_raw).get_raw_state(), 300.0f, 0.0f), "PDO 81 receive vector normal primary sensor presentation");
       check(id(next_fan_change_in).state == "5m0s", "PDO 81 receive vector normal application duration presentation from exact uint32");
     }
-    { // PDO 81 sentinel receive vector
+    { // PDO 81 convention receive vector
       const uint8_t g = uint8_t(128); const uint8_t n = uint8_t(1);
       const uint32_t before = p4_startup_serving::raw_publishes[8];
       const uint32_t cid = feed(81, std::vector<uint8_t>{0xff, 0xff, 0xff, 0xff}, g, n);
-      check_store(81, Representation::UINT32, uint64_t(0xffffffffULL), 4, std::vector<uint8_t>{0xff, 0xff, 0xff, 0xff}, g, n, cid, "PDO 81 receive vector sentinel exact raw/store/provenance");
-      check(p4_startup_serving::raw_publishes[8] == before + 1u, "PDO 81 receive vector sentinel exactly one on_pdo serving publication");
-      check(p4_startup_serving::near(id(next_fan_change_in_raw).get_raw_state(), 4.2949673e+09f, 0.0f), "PDO 81 receive vector sentinel primary sensor presentation");
-      check(id(next_fan_change_in).state == "n/a", "PDO 81 receive vector sentinel application duration presentation from exact uint32");
+      check_store(81, Representation::UINT32, uint64_t(0xffffffffULL), 4, std::vector<uint8_t>{0xff, 0xff, 0xff, 0xff}, g, n, cid, "PDO 81 receive vector convention exact raw/store/provenance");
+      check(p4_startup_serving::raw_publishes[8] == before + 1u, "PDO 81 receive vector convention exactly one on_pdo serving publication");
+      check(p4_startup_serving::near(id(next_fan_change_in_raw).get_raw_state(), 4.2949673e+09f, 0.0f), "PDO 81 receive vector convention primary sensor presentation");
+      check(id(next_fan_change_in).state == "n/a", "PDO 81 receive vector convention application duration presentation from exact uint32");
     }
     { // PDO 81 float32 precision boundary
       const uint8_t g = uint8_t(42); const uint8_t n = uint8_t(2);
@@ -1554,14 +1556,14 @@ check(bus.sent.empty() && bus.requests.empty(), "46 per-row malformed/gating ser
       check(p4_startup_serving::near(id(next_bypass_change_in_raw).get_raw_state(), 300.0f, 0.0f), "PDO 82 receive vector normal primary sensor presentation");
       check(id(next_bypass_change_in).state == "5m0s", "PDO 82 receive vector normal application duration presentation from exact uint32");
     }
-    { // PDO 82 sentinel receive vector
+    { // PDO 82 convention receive vector
       const uint8_t g = uint8_t(128); const uint8_t n = uint8_t(1);
       const uint32_t before = p4_startup_serving::raw_publishes[9];
       const uint32_t cid = feed(82, std::vector<uint8_t>{0xff, 0xff, 0xff, 0xff}, g, n);
-      check_store(82, Representation::UINT32, uint64_t(0xffffffffULL), 4, std::vector<uint8_t>{0xff, 0xff, 0xff, 0xff}, g, n, cid, "PDO 82 receive vector sentinel exact raw/store/provenance");
-      check(p4_startup_serving::raw_publishes[9] == before + 1u, "PDO 82 receive vector sentinel exactly one on_pdo serving publication");
-      check(p4_startup_serving::near(id(next_bypass_change_in_raw).get_raw_state(), 4.2949673e+09f, 0.0f), "PDO 82 receive vector sentinel primary sensor presentation");
-      check(id(next_bypass_change_in).state == "n/a", "PDO 82 receive vector sentinel application duration presentation from exact uint32");
+      check_store(82, Representation::UINT32, uint64_t(0xffffffffULL), 4, std::vector<uint8_t>{0xff, 0xff, 0xff, 0xff}, g, n, cid, "PDO 82 receive vector convention exact raw/store/provenance");
+      check(p4_startup_serving::raw_publishes[9] == before + 1u, "PDO 82 receive vector convention exactly one on_pdo serving publication");
+      check(p4_startup_serving::near(id(next_bypass_change_in_raw).get_raw_state(), 4.2949673e+09f, 0.0f), "PDO 82 receive vector convention primary sensor presentation");
+      check(id(next_bypass_change_in).state == "n/a", "PDO 82 receive vector convention application duration presentation from exact uint32");
     }
     { // PDO 82 float32 precision boundary
       const uint8_t g = uint8_t(42); const uint8_t n = uint8_t(2);
@@ -1883,14 +1885,14 @@ check(bus.sent.empty() && bus.requests.empty(), "46 per-row malformed/gating ser
       check(p4_startup_serving::near(id(heating_season_raw).get_raw_state(), 1.0f, 0.0f), "PDO 210 receive vector normal primary sensor presentation");
       check(id(heating_season).state == true, "PDO 210 receive vector normal application binary presentation");
     }
-    { // PDO 210 sentinel receive vector
+    { // PDO 210 convention receive vector
       const uint8_t g = uint8_t(128); const uint8_t n = uint8_t(1);
       const uint32_t before = p4_startup_serving::raw_publishes[21];
       const uint32_t cid = feed(210, std::vector<uint8_t>{0xff}, g, n);
-      check_store(210, Representation::BOOL, uint64_t(0x1ULL), 1, std::vector<uint8_t>{0xff}, g, n, cid, "PDO 210 receive vector sentinel exact raw/store/provenance");
-      check(p4_startup_serving::raw_publishes[21] == before + 1u, "PDO 210 receive vector sentinel exactly one on_pdo serving publication");
-      check(p4_startup_serving::near(id(heating_season_raw).get_raw_state(), 1.0f, 0.0f), "PDO 210 receive vector sentinel primary sensor presentation");
-      check(id(heating_season).state == true, "PDO 210 receive vector sentinel application binary presentation");
+      check_store(210, Representation::BOOL, uint64_t(0x1ULL), 1, std::vector<uint8_t>{0xff}, g, n, cid, "PDO 210 receive vector convention exact raw/store/provenance");
+      check(p4_startup_serving::raw_publishes[21] == before + 1u, "PDO 210 receive vector convention exactly one on_pdo serving publication");
+      check(p4_startup_serving::near(id(heating_season_raw).get_raw_state(), 1.0f, 0.0f), "PDO 210 receive vector convention primary sensor presentation");
+      check(id(heating_season).state == true, "PDO 210 receive vector convention application binary presentation");
     }
     { // PDO 210 zero receive vector
       const uint8_t g = uint8_t(42); const uint8_t n = uint8_t(2);
@@ -1913,14 +1915,14 @@ check(bus.sent.empty() && bus.requests.empty(), "46 per-row malformed/gating ser
       check(p4_startup_serving::near(id(cooling_season_raw).get_raw_state(), 1.0f, 0.0f), "PDO 211 receive vector normal primary sensor presentation");
       check(id(cooling_season).state == true, "PDO 211 receive vector normal application binary presentation");
     }
-    { // PDO 211 sentinel receive vector
+    { // PDO 211 convention receive vector
       const uint8_t g = uint8_t(2); const uint8_t n = uint8_t(4);
       const uint32_t before = p4_startup_serving::raw_publishes[22];
       const uint32_t cid = feed(211, std::vector<uint8_t>{0xff}, g, n);
-      check_store(211, Representation::BOOL, uint64_t(0x1ULL), 1, std::vector<uint8_t>{0xff}, g, n, cid, "PDO 211 receive vector sentinel exact raw/store/provenance");
-      check(p4_startup_serving::raw_publishes[22] == before + 1u, "PDO 211 receive vector sentinel exactly one on_pdo serving publication");
-      check(p4_startup_serving::near(id(cooling_season_raw).get_raw_state(), 1.0f, 0.0f), "PDO 211 receive vector sentinel primary sensor presentation");
-      check(id(cooling_season).state == true, "PDO 211 receive vector sentinel application binary presentation");
+      check_store(211, Representation::BOOL, uint64_t(0x1ULL), 1, std::vector<uint8_t>{0xff}, g, n, cid, "PDO 211 receive vector convention exact raw/store/provenance");
+      check(p4_startup_serving::raw_publishes[22] == before + 1u, "PDO 211 receive vector convention exactly one on_pdo serving publication");
+      check(p4_startup_serving::near(id(cooling_season_raw).get_raw_state(), 1.0f, 0.0f), "PDO 211 receive vector convention primary sensor presentation");
+      check(id(cooling_season).state == true, "PDO 211 receive vector convention application binary presentation");
     }
     { // PDO 211 zero receive vector
       const uint8_t g = uint8_t(128); const uint8_t n = uint8_t(1);
@@ -2031,13 +2033,13 @@ check(bus.sent.empty() && bus.requests.empty(), "46 per-row malformed/gating ser
       check(p4_startup_serving::raw_publishes[26] == before + 1u, "PDO 215 receive vector normal exactly one on_pdo serving publication");
       check(p4_startup_serving::near(id(avoided_heating_total).get_raw_state(), 500.0f, 0.0f), "PDO 215 receive vector normal primary sensor presentation");
     }
-    { // PDO 215 sentinel receive vector
+    { // PDO 215 convention receive vector
       const uint8_t g = uint8_t(128); const uint8_t n = uint8_t(1);
       const uint32_t before = p4_startup_serving::raw_publishes[26];
       const uint32_t cid = feed(215, std::vector<uint8_t>{0x00, 0x00}, g, n);
-      check_store(215, Representation::UINT16, uint64_t(0x0ULL), 2, std::vector<uint8_t>{0x00, 0x00}, g, n, cid, "PDO 215 receive vector sentinel exact raw/store/provenance");
-      check(p4_startup_serving::raw_publishes[26] == before + 1u, "PDO 215 receive vector sentinel exactly one on_pdo serving publication");
-      check(p4_startup_serving::near(id(avoided_heating_total).get_raw_state(), 0.0f, 0.0f), "PDO 215 receive vector sentinel primary sensor presentation");
+      check_store(215, Representation::UINT16, uint64_t(0x0ULL), 2, std::vector<uint8_t>{0x00, 0x00}, g, n, cid, "PDO 215 receive vector convention exact raw/store/provenance");
+      check(p4_startup_serving::raw_publishes[26] == before + 1u, "PDO 215 receive vector convention exactly one on_pdo serving publication");
+      check(p4_startup_serving::near(id(avoided_heating_total).get_raw_state(), 0.0f, 0.0f), "PDO 215 receive vector convention primary sensor presentation");
     }
     check(bus.sent.empty() && bus.requests.empty(), "PDO 215 receive vector sweep produces no telemetry TX");
   }
@@ -2452,13 +2454,13 @@ check(bus.sent.empty() && bus.requests.empty(), "46 per-row malformed/gating ser
       check(p4_startup_serving::raw_publishes[41] == before + 1u, "PDO 290 receive vector normal exactly one on_pdo serving publication");
       check(p4_startup_serving::near(id(extract_air_humidity).get_raw_state(), 49.0f, 0.0f), "PDO 290 receive vector normal primary sensor presentation");
     }
-    { // PDO 290 sentinel receive vector
+    { // PDO 290 convention receive vector
       const uint8_t g = uint8_t(2); const uint8_t n = uint8_t(4);
       const uint32_t before = p4_startup_serving::raw_publishes[41];
       const uint32_t cid = feed(290, std::vector<uint8_t>{0x00}, g, n);
-      check_store(290, Representation::UINT8, uint64_t(0x0ULL), 1, std::vector<uint8_t>{0x00}, g, n, cid, "PDO 290 receive vector sentinel exact raw/store/provenance");
-      check(p4_startup_serving::raw_publishes[41] == before + 1u, "PDO 290 receive vector sentinel exactly one on_pdo serving publication");
-      check(p4_startup_serving::near(id(extract_air_humidity).get_raw_state(), 0.0f, 0.0f), "PDO 290 receive vector sentinel primary sensor presentation");
+      check_store(290, Representation::UINT8, uint64_t(0x0ULL), 1, std::vector<uint8_t>{0x00}, g, n, cid, "PDO 290 receive vector convention exact raw/store/provenance");
+      check(p4_startup_serving::raw_publishes[41] == before + 1u, "PDO 290 receive vector convention exactly one on_pdo serving publication");
+      check(p4_startup_serving::near(id(extract_air_humidity).get_raw_state(), 0.0f, 0.0f), "PDO 290 receive vector convention primary sensor presentation");
     }
     check(bus.sent.empty() && bus.requests.empty(), "PDO 290 receive vector sweep produces no telemetry TX");
   }
@@ -2479,13 +2481,13 @@ check(bus.sent.empty() && bus.requests.empty(), "46 per-row malformed/gating ser
       check(p4_startup_serving::raw_publishes[42] == before + 1u, "PDO 291 receive vector normal exactly one on_pdo serving publication");
       check(p4_startup_serving::near(id(exhaust_air_humidity).get_raw_state(), 49.0f, 0.0f), "PDO 291 receive vector normal primary sensor presentation");
     }
-    { // PDO 291 sentinel receive vector
+    { // PDO 291 convention receive vector
       const uint8_t g = uint8_t(4); const uint8_t n = uint8_t(3);
       const uint32_t before = p4_startup_serving::raw_publishes[42];
       const uint32_t cid = feed(291, std::vector<uint8_t>{0x00}, g, n);
-      check_store(291, Representation::UINT8, uint64_t(0x0ULL), 1, std::vector<uint8_t>{0x00}, g, n, cid, "PDO 291 receive vector sentinel exact raw/store/provenance");
-      check(p4_startup_serving::raw_publishes[42] == before + 1u, "PDO 291 receive vector sentinel exactly one on_pdo serving publication");
-      check(p4_startup_serving::near(id(exhaust_air_humidity).get_raw_state(), 0.0f, 0.0f), "PDO 291 receive vector sentinel primary sensor presentation");
+      check_store(291, Representation::UINT8, uint64_t(0x0ULL), 1, std::vector<uint8_t>{0x00}, g, n, cid, "PDO 291 receive vector convention exact raw/store/provenance");
+      check(p4_startup_serving::raw_publishes[42] == before + 1u, "PDO 291 receive vector convention exactly one on_pdo serving publication");
+      check(p4_startup_serving::near(id(exhaust_air_humidity).get_raw_state(), 0.0f, 0.0f), "PDO 291 receive vector convention primary sensor presentation");
     }
     check(bus.sent.empty() && bus.requests.empty(), "PDO 291 receive vector sweep produces no telemetry TX");
   }
@@ -2506,13 +2508,13 @@ check(bus.sent.empty() && bus.requests.empty(), "46 per-row malformed/gating ser
       check(p4_startup_serving::raw_publishes[43] == before + 1u, "PDO 292 receive vector normal exactly one on_pdo serving publication");
       check(p4_startup_serving::near(id(outdoor_air_humidity).get_raw_state(), 49.0f, 0.0f), "PDO 292 receive vector normal primary sensor presentation");
     }
-    { // PDO 292 sentinel receive vector
+    { // PDO 292 convention receive vector
       const uint8_t g = uint8_t(42); const uint8_t n = uint8_t(2);
       const uint32_t before = p4_startup_serving::raw_publishes[43];
       const uint32_t cid = feed(292, std::vector<uint8_t>{0x00}, g, n);
-      check_store(292, Representation::UINT8, uint64_t(0x0ULL), 1, std::vector<uint8_t>{0x00}, g, n, cid, "PDO 292 receive vector sentinel exact raw/store/provenance");
-      check(p4_startup_serving::raw_publishes[43] == before + 1u, "PDO 292 receive vector sentinel exactly one on_pdo serving publication");
-      check(p4_startup_serving::near(id(outdoor_air_humidity).get_raw_state(), 0.0f, 0.0f), "PDO 292 receive vector sentinel primary sensor presentation");
+      check_store(292, Representation::UINT8, uint64_t(0x0ULL), 1, std::vector<uint8_t>{0x00}, g, n, cid, "PDO 292 receive vector convention exact raw/store/provenance");
+      check(p4_startup_serving::raw_publishes[43] == before + 1u, "PDO 292 receive vector convention exactly one on_pdo serving publication");
+      check(p4_startup_serving::near(id(outdoor_air_humidity).get_raw_state(), 0.0f, 0.0f), "PDO 292 receive vector convention primary sensor presentation");
     }
     check(bus.sent.empty() && bus.requests.empty(), "PDO 292 receive vector sweep produces no telemetry TX");
   }
@@ -2533,13 +2535,13 @@ check(bus.sent.empty() && bus.requests.empty(), "46 per-row malformed/gating ser
       check(p4_startup_serving::raw_publishes[44] == before + 1u, "PDO 293 receive vector normal exactly one on_pdo serving publication");
       check(p4_startup_serving::near(id(pre_heater_humidity_after).get_raw_state(), 49.0f, 0.0f), "PDO 293 receive vector normal primary sensor presentation");
     }
-    { // PDO 293 sentinel receive vector
+    { // PDO 293 convention receive vector
       const uint8_t g = uint8_t(128); const uint8_t n = uint8_t(1);
       const uint32_t before = p4_startup_serving::raw_publishes[44];
       const uint32_t cid = feed(293, std::vector<uint8_t>{0x00}, g, n);
-      check_store(293, Representation::UINT8, uint64_t(0x0ULL), 1, std::vector<uint8_t>{0x00}, g, n, cid, "PDO 293 receive vector sentinel exact raw/store/provenance");
-      check(p4_startup_serving::raw_publishes[44] == before + 1u, "PDO 293 receive vector sentinel exactly one on_pdo serving publication");
-      check(p4_startup_serving::near(id(pre_heater_humidity_after).get_raw_state(), 0.0f, 0.0f), "PDO 293 receive vector sentinel primary sensor presentation");
+      check_store(293, Representation::UINT8, uint64_t(0x0ULL), 1, std::vector<uint8_t>{0x00}, g, n, cid, "PDO 293 receive vector convention exact raw/store/provenance");
+      check(p4_startup_serving::raw_publishes[44] == before + 1u, "PDO 293 receive vector convention exactly one on_pdo serving publication");
+      check(p4_startup_serving::near(id(pre_heater_humidity_after).get_raw_state(), 0.0f, 0.0f), "PDO 293 receive vector convention primary sensor presentation");
     }
     check(bus.sent.empty() && bus.requests.empty(), "PDO 293 receive vector sweep produces no telemetry TX");
   }
@@ -2560,13 +2562,13 @@ check(bus.sent.empty() && bus.requests.empty(), "46 per-row malformed/gating ser
       check(p4_startup_serving::raw_publishes[45] == before + 1u, "PDO 294 receive vector normal exactly one on_pdo serving publication");
       check(p4_startup_serving::near(id(supply_air_humidity).get_raw_state(), 49.0f, 0.0f), "PDO 294 receive vector normal primary sensor presentation");
     }
-    { // PDO 294 sentinel receive vector
+    { // PDO 294 convention receive vector
       const uint8_t g = uint8_t(2); const uint8_t n = uint8_t(4);
       const uint32_t before = p4_startup_serving::raw_publishes[45];
       const uint32_t cid = feed(294, std::vector<uint8_t>{0x00}, g, n);
-      check_store(294, Representation::UINT8, uint64_t(0x0ULL), 1, std::vector<uint8_t>{0x00}, g, n, cid, "PDO 294 receive vector sentinel exact raw/store/provenance");
-      check(p4_startup_serving::raw_publishes[45] == before + 1u, "PDO 294 receive vector sentinel exactly one on_pdo serving publication");
-      check(p4_startup_serving::near(id(supply_air_humidity).get_raw_state(), 0.0f, 0.0f), "PDO 294 receive vector sentinel primary sensor presentation");
+      check_store(294, Representation::UINT8, uint64_t(0x0ULL), 1, std::vector<uint8_t>{0x00}, g, n, cid, "PDO 294 receive vector convention exact raw/store/provenance");
+      check(p4_startup_serving::raw_publishes[45] == before + 1u, "PDO 294 receive vector convention exactly one on_pdo serving publication");
+      check(p4_startup_serving::near(id(supply_air_humidity).get_raw_state(), 0.0f, 0.0f), "PDO 294 receive vector convention primary sensor presentation");
     }
     check(bus.sent.empty() && bus.requests.empty(), "PDO 294 receive vector sweep produces no telemetry TX");
   }

@@ -12,7 +12,11 @@ namespace zehnder_comfoair_q
             return;
         }
         if (!this->transport_.connect())
+        {
             ESP_LOGE(TAG, "CAN transport has no canbus component to connect to");
+            this->mark_failed();
+            return;
+        }
 
         // do a first request of all PDOs some time after starting (helpful for long intervals)
         this->set_timeout(1000 * 10, [this]()

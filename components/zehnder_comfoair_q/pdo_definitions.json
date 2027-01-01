@@ -22,11 +22,11 @@
         "safety": "mutating",
         "eligibility": "review-only",
         "receive_gate": null,
-        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "input_gate": "P7 input admission / review-only capability metadata; not P4 receive allocation and not proof of firmware unreceivability; explicit validated input operation only if and when P7 authorizes it; DLC must equal the declared width; never transmitted from feedback or presence",
         "conditional": true,
         "default_enabled": false,
         "send_authorized": false,
-        "condition_fact": "registered during ComfoCool startup connection state 1; absence at other states does not prove ComfoCool absent; physical meaning/unit unresolved; P7 input admission owns execution"
+        "condition_fact": "P7 input-only RPDO; device-dependent conditional availability during ComfoCool startup connection: 784/801-803 are available only in one startup connection phase; 785 is available in that phase and in a subsequent startup connection phase; exact runtime device state, configuration and station conditions are unresolved; absence of traffic or availability in other startup phases does not prove ComfoCool absent; physical unit/quantity and meaning unresolved; P7 input admission owns execution"
       },
       {
         "key": "pdo:785",
@@ -46,11 +46,11 @@
         "safety": "mutating",
         "eligibility": "review-only",
         "receive_gate": null,
-        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "input_gate": "P7 input admission / review-only capability metadata; not P4 receive allocation and not proof of firmware unreceivability; explicit validated input operation only if and when P7 authorizes it; DLC must equal the declared width; never transmitted from feedback or presence",
         "conditional": true,
         "default_enabled": false,
         "send_authorized": false,
-        "condition_fact": "registered during ComfoCool startup connection state 2; absence at other states does not prove ComfoCool absent; physical unit and state-2 meaning unresolved; P7 input admission owns execution"
+        "condition_fact": "P7 input-only RPDO; device-dependent conditional availability during ComfoCool startup connection: 784/801-803 are available only in one startup connection phase; 785 is available in that phase and in a subsequent startup connection phase; exact runtime device state, configuration and station conditions are unresolved; absence of traffic or availability in other startup phases does not prove ComfoCool absent; physical unit/quantity unresolved; P7 input admission owns execution"
       },
       {
         "key": "pdo:801",
@@ -70,11 +70,11 @@
         "safety": "mutating",
         "eligibility": "review-only",
         "receive_gate": null,
-        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "input_gate": "P7 input admission / review-only capability metadata; not P4 receive allocation and not proof of firmware unreceivability; explicit validated input operation only if and when P7 authorizes it; DLC must equal the declared width; never transmitted from feedback or presence",
         "conditional": true,
         "default_enabled": false,
         "send_authorized": false,
-        "condition_fact": "registered during ComfoCool startup connection state 1; absence at other states does not prove ComfoCool absent; remote producer, unit/scale and side unresolved; P7 input admission owns execution"
+        "condition_fact": "P7 input-only RPDO; device-dependent conditional availability during ComfoCool startup connection: 784/801-803 are available only in one startup connection phase; 785 is available in that phase and in a subsequent startup connection phase; exact runtime device state, configuration and station conditions are unresolved; absence of traffic or availability in other startup phases does not prove ComfoCool absent; physical unit/quantity, remote producer, scale and side unresolved; P7 input admission owns execution"
       },
       {
         "key": "pdo:802",
@@ -94,11 +94,11 @@
         "safety": "mutating",
         "eligibility": "review-only",
         "receive_gate": null,
-        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "input_gate": "P7 input admission / review-only capability metadata; not P4 receive allocation and not proof of firmware unreceivability; explicit validated input operation only if and when P7 authorizes it; DLC must equal the declared width; never transmitted from feedback or presence",
         "conditional": true,
         "default_enabled": false,
         "send_authorized": false,
-        "condition_fact": "registered during ComfoCool startup connection state 1; absence at other states does not prove ComfoCool absent; remote producer, unit/scale and side unresolved; P7 input admission owns execution"
+        "condition_fact": "P7 input-only RPDO; device-dependent conditional availability during ComfoCool startup connection: 784/801-803 are available only in one startup connection phase; 785 is available in that phase and in a subsequent startup connection phase; exact runtime device state, configuration and station conditions are unresolved; absence of traffic or availability in other startup phases does not prove ComfoCool absent; physical unit/quantity, remote producer, scale and side unresolved; P7 input admission owns execution"
       },
       {
         "key": "pdo:803",
@@ -118,11 +118,11 @@
         "safety": "mutating",
         "eligibility": "review-only",
         "receive_gate": null,
-        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "input_gate": "P7 input admission / review-only capability metadata; not P4 receive allocation and not proof of firmware unreceivability; explicit validated input operation only if and when P7 authorizes it; DLC must equal the declared width; never transmitted from feedback or presence",
         "conditional": true,
         "default_enabled": false,
         "send_authorized": false,
-        "condition_fact": "registered during ComfoCool startup connection state 1; absence at other states does not prove ComfoCool absent; remote producer, unit/scale and side unresolved; P7 input admission owns execution"
+        "condition_fact": "P7 input-only RPDO; device-dependent conditional availability during ComfoCool startup connection: 784/801-803 are available only in one startup connection phase; 785 is available in that phase and in a subsequent startup connection phase; exact runtime device state, configuration and station conditions are unresolved; absence of traffic or availability in other startup phases does not prove ComfoCool absent; physical unit/quantity, remote producer, scale and side unresolved; P7 input admission owns execution"
       }
     ]
   },
@@ -1730,7 +1730,7 @@
         "safety": "mutating",
         "eligibility": "review-only",
         "receive_gate": "passive decode of an OEM-published frame; DLC must equal the declared width; no solicitation, polling or automatic enable",
-        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "input_gate": "registered RPDO CN protocol entry exists, but no application consumer or target is currently established (not proof of absence); bridge_roles/input_gate are review-only capability metadata and do NOT authorize input; current bindings keep PDO 212 read-only; explicit validated input operation only if later authorized; DLC must equal the declared width; never transmitted from feedback or presence",
         "conditional": false,
         "default_enabled": false,
         "send_authorized": false
@@ -3358,10 +3358,11 @@
         "safety": "mutating",
         "eligibility": "review-only",
         "receive_gate": null,
-        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "input_gate": "P7 input admission / review-only capability metadata; not P4 receive allocation and not proof of firmware unreceivability; explicit validated input operation only if and when P7 authorizes it; DLC must equal the declared width; never transmitted from feedback or presence",
         "conditional": false,
         "default_enabled": false,
-        "send_authorized": false
+        "send_authorized": false,
+        "condition_fact": "P7 input-only registered fixed RPDO with no TPDO; device-side availability and consumer conditions are observed but their exact runtime conditions and semantic meaning remain unresolved (no operational meaning is assigned); these are direct fixed registration and consumer paths, distinct from the shared generic RPDO registration/consumer family, and are not gated by the shared generic RPDO software-state qualification; no claim of universal absence of indirect lifecycle influence beyond the established behavior; DLC must equal the registered declared width (2); conditional one-shot extended RTR request path is possible only for an RPDO-only entry under device-side state conditions whose exact meaning is unresolved; the one-shot request opportunity is consumed after a successful enqueue; no periodic outbound polling, re-arm or cadence is proven; RTR receive writes no RPDO data; downstream consumer of the received data is untraced; device-side conditions are not P4 passive-admission filters; P7 input admission owns execution"
       },
       {
         "key": "pdo:514",
@@ -3381,10 +3382,11 @@
         "safety": "mutating",
         "eligibility": "review-only",
         "receive_gate": null,
-        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "input_gate": "P7 input admission / review-only capability metadata; not P4 receive allocation and not proof of firmware unreceivability; explicit validated input operation only if and when P7 authorizes it; DLC must equal the declared width; never transmitted from feedback or presence",
         "conditional": false,
         "default_enabled": false,
-        "send_authorized": false
+        "send_authorized": false,
+        "condition_fact": "P7 input-only registered fixed RPDO with no TPDO; device-side availability and consumer conditions are observed but their exact runtime conditions and semantic meaning remain unresolved (no operational meaning is assigned); these are direct fixed registration and consumer paths, distinct from the shared generic RPDO registration/consumer family, and are not gated by the shared generic RPDO software-state qualification; no claim of universal absence of indirect lifecycle influence beyond the established behavior; DLC must equal the registered declared width (2); conditional one-shot extended RTR request path is possible only for an RPDO-only entry under device-side state conditions whose exact meaning is unresolved; the one-shot request opportunity is consumed after a successful enqueue; no periodic outbound polling, re-arm or cadence is proven; RTR receive writes no RPDO data; downstream consumer of the received data is untraced; device-side conditions are not P4 passive-admission filters; P7 input admission owns execution"
       },
       {
         "key": "pdo:515",
@@ -3404,10 +3406,11 @@
         "safety": "mutating",
         "eligibility": "review-only",
         "receive_gate": null,
-        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "input_gate": "P7 input admission / review-only capability metadata; not P4 receive allocation and not proof of firmware unreceivability; explicit validated input operation only if and when P7 authorizes it; DLC must equal the declared width; never transmitted from feedback or presence",
         "conditional": false,
         "default_enabled": false,
-        "send_authorized": false
+        "send_authorized": false,
+        "condition_fact": "P7 input-only registered fixed RPDO with no TPDO; device-side availability and consumer conditions are observed but their exact runtime conditions and semantic meaning remain unresolved (no operational meaning is assigned); these are direct fixed registration and consumer paths, distinct from the shared generic RPDO registration/consumer family, and are not gated by the shared generic RPDO software-state qualification; no claim of universal absence of indirect lifecycle influence beyond the established behavior; DLC must equal the registered declared width (2); conditional one-shot extended RTR request path is possible only for an RPDO-only entry under device-side state conditions whose exact meaning is unresolved; the one-shot request opportunity is consumed after a successful enqueue; no periodic outbound polling, re-arm or cadence is proven; RTR receive writes no RPDO data; downstream consumer of the received data is untraced; device-side conditions are not P4 passive-admission filters; P7 input admission owns execution"
       },
       {
         "key": "pdo:516",
@@ -3427,10 +3430,11 @@
         "safety": "mutating",
         "eligibility": "review-only",
         "receive_gate": null,
-        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "input_gate": "P7 input admission / review-only capability metadata; not P4 receive allocation and not proof of firmware unreceivability; explicit validated input operation only if and when P7 authorizes it; DLC must equal the declared width; never transmitted from feedback or presence",
         "conditional": false,
         "default_enabled": false,
-        "send_authorized": false
+        "send_authorized": false,
+        "condition_fact": "P7 input-only registered fixed RPDO with no TPDO; device-side availability and consumer conditions are observed but their exact runtime conditions and semantic meaning remain unresolved (no operational meaning is assigned); these are direct fixed registration and consumer paths, distinct from the shared generic RPDO registration/consumer family, and are not gated by the shared generic RPDO software-state qualification; no claim of universal absence of indirect lifecycle influence beyond the established behavior; DLC must equal the registered declared width (2); conditional one-shot extended RTR request path is possible only for an RPDO-only entry under device-side state conditions whose exact meaning is unresolved; the one-shot request opportunity is consumed after a successful enqueue; no periodic outbound polling, re-arm or cadence is proven; RTR receive writes no RPDO data; downstream consumer of the received data is untraced; device-side conditions are not P4 passive-admission filters; P7 input admission owns execution"
       },
       {
         "key": "pdo:517",
@@ -3450,10 +3454,11 @@
         "safety": "mutating",
         "eligibility": "review-only",
         "receive_gate": null,
-        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "input_gate": "P7 input admission / review-only capability metadata; not P4 receive allocation and not proof of firmware unreceivability; explicit validated input operation only if and when P7 authorizes it; DLC must equal the declared width; never transmitted from feedback or presence",
         "conditional": false,
         "default_enabled": false,
-        "send_authorized": false
+        "send_authorized": false,
+        "condition_fact": "P7 input-only registered fixed RPDO with no TPDO; device-side availability and consumer conditions are observed but their exact runtime conditions and semantic meaning remain unresolved (no operational meaning is assigned); these are direct fixed registration and consumer paths, distinct from the shared generic RPDO registration/consumer family, and are not gated by the shared generic RPDO software-state qualification; no claim of universal absence of indirect lifecycle influence beyond the established behavior; DLC must equal the registered declared width (1); conditional one-shot extended RTR request path is possible only for an RPDO-only entry under device-side state conditions whose exact meaning is unresolved; the one-shot request opportunity is consumed after a successful enqueue; no periodic outbound polling, re-arm or cadence is proven; RTR receive writes no RPDO data; downstream consumer of the received data is untraced; device-side conditions are not P4 passive-admission filters; P7 input admission owns execution"
       },
       {
         "key": "pdo:518",
@@ -3473,10 +3478,11 @@
         "safety": "mutating",
         "eligibility": "review-only",
         "receive_gate": null,
-        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "input_gate": "P7 input admission / review-only capability metadata; not P4 receive allocation and not proof of firmware unreceivability; explicit validated input operation only if and when P7 authorizes it; DLC must equal the declared width; never transmitted from feedback or presence",
         "conditional": false,
         "default_enabled": false,
-        "send_authorized": false
+        "send_authorized": false,
+        "condition_fact": "P7 input-only registered fixed RPDO with no TPDO; device-side availability and consumer conditions are observed but their exact runtime conditions and semantic meaning remain unresolved (no operational meaning is assigned); these are direct fixed registration and consumer paths, distinct from the shared generic RPDO registration/consumer family, and are not gated by the shared generic RPDO software-state qualification; no claim of universal absence of indirect lifecycle influence beyond the established behavior; DLC must equal the registered declared width (1); conditional one-shot extended RTR request path is possible only for an RPDO-only entry under device-side state conditions whose exact meaning is unresolved; the one-shot request opportunity is consumed after a successful enqueue; no periodic outbound polling, re-arm or cadence is proven; RTR receive writes no RPDO data; downstream consumer of the received data is untraced; device-side conditions are not P4 passive-admission filters; P7 input admission owns execution"
       },
       {
         "key": "pdo:519",
@@ -3496,10 +3502,11 @@
         "safety": "mutating",
         "eligibility": "review-only",
         "receive_gate": null,
-        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "input_gate": "P7 input admission / review-only capability metadata; not P4 receive allocation and not proof of firmware unreceivability; explicit validated input operation only if and when P7 authorizes it; DLC must equal the declared width; never transmitted from feedback or presence",
         "conditional": false,
         "default_enabled": false,
-        "send_authorized": false
+        "send_authorized": false,
+        "condition_fact": "P7 input-only registered fixed RPDO with no TPDO; device-side availability and consumer conditions are observed but their exact runtime conditions and semantic meaning remain unresolved (no operational meaning is assigned); these are direct fixed registration and consumer paths, distinct from the shared generic RPDO registration/consumer family, and are not gated by the shared generic RPDO software-state qualification; no claim of universal absence of indirect lifecycle influence beyond the established behavior; DLC must equal the registered declared width (1); conditional one-shot extended RTR request path is possible only for an RPDO-only entry under device-side state conditions whose exact meaning is unresolved; the one-shot request opportunity is consumed after a successful enqueue; no periodic outbound polling, re-arm or cadence is proven; RTR receive writes no RPDO data; downstream consumer of the received data is untraced; device-side conditions are not P4 passive-admission filters; P7 input admission owns execution"
       },
       {
         "key": "pdo:520",
@@ -3519,10 +3526,11 @@
         "safety": "mutating",
         "eligibility": "review-only",
         "receive_gate": null,
-        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "input_gate": "P7 input admission / review-only capability metadata; not P4 receive allocation and not proof of firmware unreceivability; explicit validated input operation only if and when P7 authorizes it; DLC must equal the declared width; never transmitted from feedback or presence",
         "conditional": false,
         "default_enabled": false,
-        "send_authorized": false
+        "send_authorized": false,
+        "condition_fact": "P7 input-only registered fixed RPDO with no TPDO; device-side availability and consumer conditions are observed but their exact runtime conditions and semantic meaning remain unresolved (no operational meaning is assigned); these are direct fixed registration and consumer paths, distinct from the shared generic RPDO registration/consumer family, and are not gated by the shared generic RPDO software-state qualification; no claim of universal absence of indirect lifecycle influence beyond the established behavior; DLC must equal the registered declared width (1); conditional one-shot extended RTR request path is possible only for an RPDO-only entry under device-side state conditions whose exact meaning is unresolved; the one-shot request opportunity is consumed after a successful enqueue; no periodic outbound polling, re-arm or cadence is proven; RTR receive writes no RPDO data; downstream consumer of the received data is untraced; device-side conditions are not P4 passive-admission filters; P7 input admission owns execution"
       },
       {
         "key": "pdo:521",
@@ -3542,10 +3550,11 @@
         "safety": "mutating",
         "eligibility": "review-only",
         "receive_gate": null,
-        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "input_gate": "P7 input admission / review-only capability metadata; not P4 receive allocation and not proof of firmware unreceivability; explicit validated input operation only if and when P7 authorizes it; DLC must equal the declared width; never transmitted from feedback or presence",
         "conditional": false,
         "default_enabled": false,
-        "send_authorized": false
+        "send_authorized": false,
+        "condition_fact": "P7 input-only registered fixed RPDO with no TPDO; device-side availability and consumer conditions are observed but their exact runtime conditions and semantic meaning remain unresolved (no operational meaning is assigned); these are direct fixed registration and consumer paths, distinct from the shared generic RPDO registration/consumer family, and are not gated by the shared generic RPDO software-state qualification; no claim of universal absence of indirect lifecycle influence beyond the established behavior; DLC must equal the registered declared width (2); conditional one-shot extended RTR request path is possible only for an RPDO-only entry under device-side state conditions whose exact meaning is unresolved; the one-shot request opportunity is consumed after a successful enqueue; no periodic outbound polling, re-arm or cadence is proven; RTR receive writes no RPDO data; downstream consumer of the received data is untraced; device-side conditions are not P4 passive-admission filters; P7 input admission owns execution"
       },
       {
         "key": "pdo:522",
@@ -3565,10 +3574,11 @@
         "safety": "mutating",
         "eligibility": "review-only",
         "receive_gate": null,
-        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "input_gate": "P7 input admission / review-only capability metadata; not P4 receive allocation and not proof of firmware unreceivability; explicit validated input operation only if and when P7 authorizes it; DLC must equal the declared width; never transmitted from feedback or presence",
         "conditional": false,
         "default_enabled": false,
-        "send_authorized": false
+        "send_authorized": false,
+        "condition_fact": "P7 input-only registered fixed RPDO with no TPDO; device-side availability and consumer conditions are observed but their exact runtime conditions and semantic meaning remain unresolved (no operational meaning is assigned); these are direct fixed registration and consumer paths, distinct from the shared generic RPDO registration/consumer family, and are not gated by the shared generic RPDO software-state qualification; no claim of universal absence of indirect lifecycle influence beyond the established behavior; DLC must equal the registered declared width (2); conditional one-shot extended RTR request path is possible only for an RPDO-only entry under device-side state conditions whose exact meaning is unresolved; the one-shot request opportunity is consumed after a successful enqueue; no periodic outbound polling, re-arm or cadence is proven; RTR receive writes no RPDO data; downstream consumer of the received data is untraced; device-side conditions are not P4 passive-admission filters; P7 input admission owns execution"
       },
       {
         "key": "pdo:523",
@@ -3588,10 +3598,11 @@
         "safety": "mutating",
         "eligibility": "review-only",
         "receive_gate": null,
-        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
+        "input_gate": "P7 input admission / review-only capability metadata; not P4 receive allocation and not proof of firmware unreceivability; explicit validated input operation only if and when P7 authorizes it; DLC must equal the declared width; never transmitted from feedback or presence",
         "conditional": false,
         "default_enabled": false,
-        "send_authorized": false
+        "send_authorized": false,
+        "condition_fact": "P7 input-only registered fixed RPDO with no TPDO; device-side availability and consumer conditions are observed but their exact runtime conditions and semantic meaning remain unresolved (no operational meaning is assigned); these are direct fixed registration and consumer paths, distinct from the shared generic RPDO registration/consumer family, and are not gated by the shared generic RPDO software-state qualification; no claim of universal absence of indirect lifecycle influence beyond the established behavior; DLC must equal the registered declared width (2); conditional one-shot extended RTR request path is possible only for an RPDO-only entry under device-side state conditions whose exact meaning is unresolved; the one-shot request opportunity is consumed after a successful enqueue; no periodic outbound polling, re-arm or cadence is proven; RTR receive writes no RPDO data; downstream consumer of the received data is untraced; device-side conditions are not P4 passive-admission filters; P7 input admission owns execution"
       },
       {
         "key": "pdo:1024",
@@ -3611,11 +3622,11 @@
         "safety": "mutating",
         "eligibility": "review-only",
         "receive_gate": null,
-        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
-        "conditional": false,
+        "input_gate": "P7 input admission / review-only capability metadata; not P4 receive allocation and not proof of firmware unreceivability; explicit validated input operation only if and when P7 authorizes it; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": true,
         "default_enabled": false,
         "send_authorized": false,
-        "condition_fact": "conditional per-group RPDO; message mapping depends on runtime group bit 0; exact group set and multiplicity unresolved; periodic outbound RTR poll with peer count > 0 (clamped 8) and DLC == 2; P7 input admission owns execution"
+        "condition_fact": "P7 input-only conditional per-group RPDO; row offset k = 0 (this row ID 0x400); ID range 0x400..0x407; availability is device-dependent and conditional on device group configuration and per-group peer population; the device group index is independent of row offset k: a qualifying device group can make row k available, and multiple device groups can make the same row ID available with independent per-group destinations; the per-group peer-count requirement increases with row offset k; declared representation selector 2 / UINT16 / 2-byte length; runtime group set, multiplicity, per-group peer counts, peer identity and the exact meaning of device-side registration/availability conditions remain unresolved; conditional one-shot extended RTR request path is possible only for an RPDO-only entry under device-side state conditions whose exact meaning is unresolved; the one-shot request opportunity is consumed after a successful enqueue; no periodic outbound polling, re-arm or cadence is proven; RTR receive writes no RPDO data; P7 input admission owns execution"
       },
       {
         "key": "pdo:1025",
@@ -3635,11 +3646,11 @@
         "safety": "mutating",
         "eligibility": "review-only",
         "receive_gate": null,
-        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
-        "conditional": false,
+        "input_gate": "P7 input admission / review-only capability metadata; not P4 receive allocation and not proof of firmware unreceivability; explicit validated input operation only if and when P7 authorizes it; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": true,
         "default_enabled": false,
         "send_authorized": false,
-        "condition_fact": "conditional per-group RPDO; message mapping depends on runtime group bit 1; exact group set and multiplicity unresolved; periodic outbound RTR poll with peer count > 1 (clamped 8) and DLC == 2; P7 input admission owns execution"
+        "condition_fact": "P7 input-only conditional per-group RPDO; row offset k = 1 (this row ID 0x401); ID range 0x400..0x407; availability is device-dependent and conditional on device group configuration and per-group peer population; the device group index is independent of row offset k: a qualifying device group can make row k available, and multiple device groups can make the same row ID available with independent per-group destinations; the per-group peer-count requirement increases with row offset k; declared representation selector 2 / UINT16 / 2-byte length; runtime group set, multiplicity, per-group peer counts, peer identity and the exact meaning of device-side registration/availability conditions remain unresolved; conditional one-shot extended RTR request path is possible only for an RPDO-only entry under device-side state conditions whose exact meaning is unresolved; the one-shot request opportunity is consumed after a successful enqueue; no periodic outbound polling, re-arm or cadence is proven; RTR receive writes no RPDO data; P7 input admission owns execution"
       },
       {
         "key": "pdo:1026",
@@ -3659,11 +3670,11 @@
         "safety": "mutating",
         "eligibility": "review-only",
         "receive_gate": null,
-        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
-        "conditional": false,
+        "input_gate": "P7 input admission / review-only capability metadata; not P4 receive allocation and not proof of firmware unreceivability; explicit validated input operation only if and when P7 authorizes it; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": true,
         "default_enabled": false,
         "send_authorized": false,
-        "condition_fact": "conditional per-group RPDO; message mapping depends on runtime group bit 2; exact group set and multiplicity unresolved; periodic outbound RTR poll with peer count > 2 (clamped 8) and DLC == 2; P7 input admission owns execution"
+        "condition_fact": "P7 input-only conditional per-group RPDO; row offset k = 2 (this row ID 0x402); ID range 0x400..0x407; availability is device-dependent and conditional on device group configuration and per-group peer population; the device group index is independent of row offset k: a qualifying device group can make row k available, and multiple device groups can make the same row ID available with independent per-group destinations; the per-group peer-count requirement increases with row offset k; declared representation selector 2 / UINT16 / 2-byte length; runtime group set, multiplicity, per-group peer counts, peer identity and the exact meaning of device-side registration/availability conditions remain unresolved; conditional one-shot extended RTR request path is possible only for an RPDO-only entry under device-side state conditions whose exact meaning is unresolved; the one-shot request opportunity is consumed after a successful enqueue; no periodic outbound polling, re-arm or cadence is proven; RTR receive writes no RPDO data; P7 input admission owns execution"
       },
       {
         "key": "pdo:1027",
@@ -3683,11 +3694,11 @@
         "safety": "mutating",
         "eligibility": "review-only",
         "receive_gate": null,
-        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
-        "conditional": false,
+        "input_gate": "P7 input admission / review-only capability metadata; not P4 receive allocation and not proof of firmware unreceivability; explicit validated input operation only if and when P7 authorizes it; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": true,
         "default_enabled": false,
         "send_authorized": false,
-        "condition_fact": "conditional per-group RPDO; message mapping depends on runtime group bit 3; exact group set and multiplicity unresolved; periodic outbound RTR poll with peer count > 3 (clamped 8) and DLC == 2; P7 input admission owns execution"
+        "condition_fact": "P7 input-only conditional per-group RPDO; row offset k = 3 (this row ID 0x403); ID range 0x400..0x407; availability is device-dependent and conditional on device group configuration and per-group peer population; the device group index is independent of row offset k: a qualifying device group can make row k available, and multiple device groups can make the same row ID available with independent per-group destinations; the per-group peer-count requirement increases with row offset k; declared representation selector 2 / UINT16 / 2-byte length; runtime group set, multiplicity, per-group peer counts, peer identity and the exact meaning of device-side registration/availability conditions remain unresolved; conditional one-shot extended RTR request path is possible only for an RPDO-only entry under device-side state conditions whose exact meaning is unresolved; the one-shot request opportunity is consumed after a successful enqueue; no periodic outbound polling, re-arm or cadence is proven; RTR receive writes no RPDO data; P7 input admission owns execution"
       },
       {
         "key": "pdo:1028",
@@ -3707,11 +3718,11 @@
         "safety": "mutating",
         "eligibility": "review-only",
         "receive_gate": null,
-        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
-        "conditional": false,
+        "input_gate": "P7 input admission / review-only capability metadata; not P4 receive allocation and not proof of firmware unreceivability; explicit validated input operation only if and when P7 authorizes it; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": true,
         "default_enabled": false,
         "send_authorized": false,
-        "condition_fact": "conditional per-group RPDO; message mapping depends on runtime group bit 4; exact group set and multiplicity unresolved; periodic outbound RTR poll with peer count > 4 (clamped 8) and DLC == 2; P7 input admission owns execution"
+        "condition_fact": "P7 input-only conditional per-group RPDO; row offset k = 4 (this row ID 0x404); ID range 0x400..0x407; availability is device-dependent and conditional on device group configuration and per-group peer population; the device group index is independent of row offset k: a qualifying device group can make row k available, and multiple device groups can make the same row ID available with independent per-group destinations; the per-group peer-count requirement increases with row offset k; declared representation selector 2 / UINT16 / 2-byte length; runtime group set, multiplicity, per-group peer counts, peer identity and the exact meaning of device-side registration/availability conditions remain unresolved; conditional one-shot extended RTR request path is possible only for an RPDO-only entry under device-side state conditions whose exact meaning is unresolved; the one-shot request opportunity is consumed after a successful enqueue; no periodic outbound polling, re-arm or cadence is proven; RTR receive writes no RPDO data; P7 input admission owns execution"
       },
       {
         "key": "pdo:1029",
@@ -3731,11 +3742,11 @@
         "safety": "mutating",
         "eligibility": "review-only",
         "receive_gate": null,
-        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
-        "conditional": false,
+        "input_gate": "P7 input admission / review-only capability metadata; not P4 receive allocation and not proof of firmware unreceivability; explicit validated input operation only if and when P7 authorizes it; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": true,
         "default_enabled": false,
         "send_authorized": false,
-        "condition_fact": "conditional per-group RPDO; message mapping depends on runtime group bit 5; exact group set and multiplicity unresolved; periodic outbound RTR poll with peer count > 5 (clamped 8) and DLC == 2; P7 input admission owns execution"
+        "condition_fact": "P7 input-only conditional per-group RPDO; row offset k = 5 (this row ID 0x405); ID range 0x400..0x407; availability is device-dependent and conditional on device group configuration and per-group peer population; the device group index is independent of row offset k: a qualifying device group can make row k available, and multiple device groups can make the same row ID available with independent per-group destinations; the per-group peer-count requirement increases with row offset k; declared representation selector 2 / UINT16 / 2-byte length; runtime group set, multiplicity, per-group peer counts, peer identity and the exact meaning of device-side registration/availability conditions remain unresolved; conditional one-shot extended RTR request path is possible only for an RPDO-only entry under device-side state conditions whose exact meaning is unresolved; the one-shot request opportunity is consumed after a successful enqueue; no periodic outbound polling, re-arm or cadence is proven; RTR receive writes no RPDO data; P7 input admission owns execution"
       },
       {
         "key": "pdo:1030",
@@ -3755,11 +3766,11 @@
         "safety": "mutating",
         "eligibility": "review-only",
         "receive_gate": null,
-        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
-        "conditional": false,
+        "input_gate": "P7 input admission / review-only capability metadata; not P4 receive allocation and not proof of firmware unreceivability; explicit validated input operation only if and when P7 authorizes it; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": true,
         "default_enabled": false,
         "send_authorized": false,
-        "condition_fact": "conditional per-group RPDO; message mapping depends on runtime group bit 6; exact group set and multiplicity unresolved; periodic outbound RTR poll with peer count > 6 (clamped 8) and DLC == 2; P7 input admission owns execution"
+        "condition_fact": "P7 input-only conditional per-group RPDO; row offset k = 6 (this row ID 0x406); ID range 0x400..0x407; availability is device-dependent and conditional on device group configuration and per-group peer population; the device group index is independent of row offset k: a qualifying device group can make row k available, and multiple device groups can make the same row ID available with independent per-group destinations; the per-group peer-count requirement increases with row offset k; declared representation selector 2 / UINT16 / 2-byte length; runtime group set, multiplicity, per-group peer counts, peer identity and the exact meaning of device-side registration/availability conditions remain unresolved; conditional one-shot extended RTR request path is possible only for an RPDO-only entry under device-side state conditions whose exact meaning is unresolved; the one-shot request opportunity is consumed after a successful enqueue; no periodic outbound polling, re-arm or cadence is proven; RTR receive writes no RPDO data; P7 input admission owns execution"
       },
       {
         "key": "pdo:1031",
@@ -3779,11 +3790,11 @@
         "safety": "mutating",
         "eligibility": "review-only",
         "receive_gate": null,
-        "input_gate": "explicit validated input operation only; DLC must equal the declared width; never transmitted from feedback or presence",
-        "conditional": false,
+        "input_gate": "P7 input admission / review-only capability metadata; not P4 receive allocation and not proof of firmware unreceivability; explicit validated input operation only if and when P7 authorizes it; DLC must equal the declared width; never transmitted from feedback or presence",
+        "conditional": true,
         "default_enabled": false,
         "send_authorized": false,
-        "condition_fact": "conditional per-group RPDO; message mapping depends on runtime group bit 7; exact group set and multiplicity unresolved; periodic outbound RTR poll with peer count > 7 (clamped 8) and DLC == 2; P7 input admission owns execution"
+        "condition_fact": "P7 input-only conditional per-group RPDO; row offset k = 7 (this row ID 0x407); ID range 0x400..0x407; availability is device-dependent and conditional on device group configuration and per-group peer population; the device group index is independent of row offset k: a qualifying device group can make row k available, and multiple device groups can make the same row ID available with independent per-group destinations; the per-group peer-count requirement increases with row offset k; declared representation selector 2 / UINT16 / 2-byte length; runtime group set, multiplicity, per-group peer counts, peer identity and the exact meaning of device-side registration/availability conditions remain unresolved; conditional one-shot extended RTR request path is possible only for an RPDO-only entry under device-side state conditions whose exact meaning is unresolved; the one-shot request opportunity is consumed after a successful enqueue; no periodic outbound polling, re-arm or cadence is proven; RTR receive writes no RPDO data; P7 input admission owns execution"
       },
       {
         "key": "pdo:1281",

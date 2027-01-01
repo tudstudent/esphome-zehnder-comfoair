@@ -1,6 +1,22 @@
 # Optional airflow constraints (PDO 230)
 
-Include `packages/airflow_constraints.yml` alongside the base/dashboard package.
+`packages/airflow_constraints.yml` is opt-in and disabled by default: no base
+or dashboard package includes it. Add it alongside the normal base/dashboard
+package (or include it in a device YAML that already uses the base package),
+for example:
+
+```yaml
+packages:
+  yoziru.esphome-zehnder-comfoair:
+    url: https://github.com/yoziru/esphome-zehnder-comfoair.git
+    ref: ${zehnder_comfoair_ref}
+    files: [zehnder-comfoair-q-m5stack-atoms3.dashboard.yml]
+  yoziru.esphome-zehnder-comfoair.airflow_constraints:
+    url: https://github.com/yoziru/esphome-zehnder-comfoair.git
+    ref: ${zehnder_comfoair_ref}
+    files: [packages/airflow_constraints.yml]
+```
+
 It appends PDO 230 to the existing requests and adds a selected receive entry
 `{endpoint: 230, receive: wildcard, cache: true, expose: true}` plus a
 post-commit `zehnder_comfoair_q.on_pdo` trigger that calls the stored-only
@@ -24,6 +40,27 @@ when set alone) and labels grouped reasons; this is a deliberate presentation
 choice whose physical/validity meaning is unproven and must not be read as a
 device contract. Malformed lengths leave the last state unchanged; feedback
 never controls ventilation.
+
+## Validation
+
+After installing the pinned ESPHome version from `requirements.txt`, validate
+your own YAML with:
+
+```sh
+esphome config <your-device.yaml>
+```
+
+To validate the checked-in opt-in fixture locally, copy `secrets.yaml.example`
+to `tests/firmware/secrets.yaml` (fixture-only mock secrets, matching CI) and
+run:
+
+```sh
+esphome config tests/firmware/airflow_constraints.yml
+```
+
+The fixture combines the m5stack-atoms3 base with this optional package.
+`make validate-config TARGET=<yaml>` is a Makefile wrapper for the same check;
+the direct `esphome config` commands are authoritative.
 
 The host startup suite checks actual package/request merging and CAN-to-text
 fixtures for all-zero, bit-45/-46 patterns, grouped reasons, CO2ZoneX8 and bit

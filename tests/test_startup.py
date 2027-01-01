@@ -85,6 +85,11 @@ def run(climate: bool) -> None:
             ]
         )
     if climate:
+        # These two frames per case are the existing configured climate
+        # thermostat's P6/application profile action consuming PDO 274 source
+        # access (and mode changes). They are NOT emitted by P4 passive PDO
+        # serving: the per-row serving phases below run with the thermostat OFF
+        # and the no-climate build never emits them.
         # Let the real thermostat's minimum run/off timers expire between actions.
         cases = [
             (0, "0xc8, 0x00", "HEAT", 2, "heating selects Warm"),  # 20.0 C

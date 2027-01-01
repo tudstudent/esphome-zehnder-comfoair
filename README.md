@@ -178,9 +178,65 @@ without HA entities or processing; entity serving is an optional consumer of the
 accepted stored state. The separate definition catalogue, explicit selection and
 result-gated receive/serve pipeline are described in
 [docs/selected-pdo-raw-boundary.md](docs/selected-pdo-raw-boundary.md). The
-existing 46 PDO bindings' wire types, configuration, scaling, sentinels,
-application presentation, related controls and known limits are summarized in
-[docs/pdo-bindings.md](docs/pdo-bindings.md).
+existing 46 PDO bindings' wire types, configuration, scaling, application
+presentation (including boundary conventions that are not proven device
+sentinels or physical units), related controls and known limits are summarized
+in [docs/pdo-bindings.md](docs/pdo-bindings.md).
+
+### Optional diagnostic packages
+
+Two optional packages are shipped but remain disabled by default; no base or
+dashboard package includes them:
+
+- `packages/modulated_fan_speed.yml` adds a diagnostic sensor for PDO 226
+  (`Modulated Fan Speed`) that shows the exact received raw UINT16 wire value
+  unchanged. See [docs/modulated-fan-speed.md](docs/modulated-fan-speed.md).
+- `packages/airflow_constraints.yml` adds a diagnostic text sensor for PDO 230
+  (`Airflow Constraints`) that shows the exact 64-bit raw hex value plus an
+  application bit-label presentation. See
+  [docs/airflow-constraints.md](docs/airflow-constraints.md).
+
+To enable an optional package, add it alongside your normal base/dashboard
+package in the `packages:` list of your device YAML (or include it in your own
+device YAML that already includes the base package). Add only the package(s)
+you want; each is independent. For example, alongside the AtomS3 dashboard
+package:
+
+```yaml
+packages:
+  yoziru.esphome-zehnder-comfoair:
+    url: https://github.com/yoziru/esphome-zehnder-comfoair.git
+    ref: ${zehnder_comfoair_ref}
+    files: [zehnder-comfoair-q-m5stack-atoms3.dashboard.yml]
+  yoziru.esphome-zehnder-comfoair.modulated_fan_speed:
+    url: https://github.com/yoziru/esphome-zehnder-comfoair.git
+    ref: ${zehnder_comfoair_ref}
+    files: [packages/modulated_fan_speed.yml]
+  yoziru.esphome-zehnder-comfoair.airflow_constraints:
+    url: https://github.com/yoziru/esphome-zehnder-comfoair.git
+    ref: ${zehnder_comfoair_ref}
+    files: [packages/airflow_constraints.yml]
+```
+
+After installing the pinned ESPHome version from `requirements.txt`, validate
+your own YAML with:
+
+```sh
+esphome config <your-device.yaml>
+```
+
+To validate the checked-in opt-in fixtures locally, copy `secrets.yaml.example`
+to `tests/firmware/secrets.yaml` (fixture-only mock secrets, matching CI) and
+run:
+
+```sh
+esphome config tests/firmware/modulated_fan_speed.yml
+esphome config tests/firmware/airflow_constraints.yml
+```
+
+Each fixture combines the m5stack-atoms3 base with its optional package. As a
+convenience, `make validate-config TARGET=<yaml>` wraps the same check; the
+direct `esphome config` commands are authoritative.
 
 ## Credits
 

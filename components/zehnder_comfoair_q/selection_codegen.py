@@ -3,16 +3,19 @@
 
 The shipped five-profile PDO census is the sole definition authority. Selection
 does not infer polling, cache or exposure. Unknown and input-only receive
-definitions fail closed. Representation selector/type/width/signedness/endianness
-consistency is validated against the accepted shared P2 declaration authority in
-``declaration_validation.py`` instead of a second local representation table;
-the PDO numeric pipeline accepts only adopted fixed-width numeric representations.
-The ``conditional`` boolean is receive-availability metadata only (currently the
-ComfoCool-presence flag for 784/785/801-803); the exact established input
-conditions and unknowns are projected in each row's ``condition_fact`` field and
-P7 owns input admission. The receive contract is group-independent: the received
-group byte and full origin are actual sample provenance, not per-row definition
-metadata, a selector key or a filter.
+definitions fail closed under P4/P7 admission policy: refusing to allocate P4
+receive for input-only rows is P7 input-admission scope policy, not absence of a
+firmware RPDO receive path. Representation
+selector/type/width/signedness/endianness consistency is validated against the
+accepted shared P2 declaration authority in ``declaration_validation.py``
+instead of a second local representation table; the PDO numeric pipeline accepts
+only adopted fixed-width numeric representations. The ``conditional`` boolean is
+receive-availability metadata only (currently 13 conditional input-only rows:
+ComfoCool 784/785/801-803 and CO2 per-group 1024-1031); each row's
+``condition_fact`` projects bounded established conditions and unknowns, not an
+exact full execution contract, and P7 owns input admission. The receive contract
+is group-independent: the received group byte and full origin are actual sample
+provenance, not per-row definition metadata, a selector key or a filter.
 """
 
 from __future__ import annotations
@@ -271,7 +274,10 @@ def compile_pdo_selections(entries: object, documents: object | None = None) -> 
             # Explicit disabled: static identity validated, then omitted from RX.
             continue
         if not definition.passive_receive_allowed:
-            raise PdoSelectionError(f"endpoint {entry.endpoint} is input-only and cannot be received")
+            raise PdoSelectionError(
+                f"endpoint {entry.endpoint} is input-only: P4 receive refusal is P4/P7 input-admission policy, "
+                "not absence of a firmware RPDO receive path"
+            )
         selections.append(
             PdoSelectionPlan(
                 definition=definition,

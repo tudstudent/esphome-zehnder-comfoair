@@ -1,9 +1,12 @@
 # Next-change duration PDOs (81/82)
 
 PDOs 81/82 are UINT32 / 4-byte unsigned little-endian values on the wire. Their
-physical time unit and any human sentinel meaning are not established; the old
-"seconds" and "no scheduled change" readings are inherited application
-presentation, not proven physical facts.
+physical time unit and any device-side sentinel meaning are NOT established by
+the firmware or the reference image. The `"seconds"`/duration labels,
+`d`/`h`/`m`/`s` formatting, `n/a` output for `0xffffffff` (and negative direct
+formatter inputs), and any "no scheduled change" reading are application
+presentation/boundary conventions inherited from the original application, not
+proven device sentinels or physical units.
 
 The ESP host does not re-quantize received values: the selected pipeline stores
 the exact received four-byte unsigned value and original bytes. Any precision
@@ -22,9 +25,19 @@ entities retain the exact received value. The text entities
 (`next_fan_change_in`/`next_bypass_change_in`) format the exact stored uint32
 with `seconds_to_human_readable` (including `n/a` for `0xffffffff` and negative
 direct inputs). Do not use the ESPHome float sensor's `get_raw_state()` as an
-exact integer source for values above 2^24. Those labels are presentation
-choices, not wire facts. Malformed lengths leave the last stored sample and
-both entities unchanged.
+exact integer source for values above 2^24. The `n/a` mapping, `"seconds"`/
+duration labels and `d`/`h`/`m`/`s` formatting are application presentation
+conventions, not wire facts, proven device sentinels or physical units; the
+store and original bytes remain exact regardless. Malformed lengths leave the
+last stored sample and both entities unchanged.
+
+The same qualification applies to other raw-scaled and boundary-labelled
+bindings. For example, PDO 212 presents the received wire INT16 as an
+application multiply by `0.1` with a `°C` label, and `-32768` is handled as an
+ordinary boundary input. Its physical unit, target meaning and whether
+`-32768` has any special device meaning are NOT proven: the `0.1` scaling,
+`°C` label and boundary conventions are application-side presentation, not
+device facts or proven device sentinels.
 
 `make test` / the host startup suite prove exact bytes and uint32 storage in
 the component store, the float32 precision boundary (for example 0x01000001 is

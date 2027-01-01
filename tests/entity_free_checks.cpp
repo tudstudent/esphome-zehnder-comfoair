@@ -88,12 +88,12 @@ check(grouped != nullptr && grouped->identity.group == 0x80 &&
       "entity-free real RX admits a non-bit0 group with exact provenance");
 
 bus.receive(82, std::vector<uint8_t>{0xff, 0xff, 0xff, 0xff});
-const auto *sentinel = id(comfoair).get_raw_state({82, true, 0, 0});
-check(sentinel != nullptr && sentinel->value.raw == 4294967295ULL && !sentinel->value.is_signed &&
-      sentinel->encoded_length == 4 && sentinel->encoded[0] == 0xff &&
-      sentinel->encoded[3] == 0xff,
-      "entity-free sentinel is stored exactly as UINT32");
-check(sentinel != nullptr && sentinel->commit_id > repeated_snapshot.commit_id,
+const auto *boundary_value = id(comfoair).get_raw_state({82, true, 0, 0});
+check(boundary_value != nullptr && boundary_value->value.raw == 4294967295ULL &&
+      !boundary_value->value.is_signed && boundary_value->encoded_length == 4 &&
+      boundary_value->encoded[0] == 0xff && boundary_value->encoded[3] == 0xff,
+      "entity-free all-ones application-boundary value is stored exactly as UINT32");
+check(boundary_value != nullptr && boundary_value->commit_id > repeated_snapshot.commit_id,
       "entity-free cross-endpoint accepted commit identity continues monotonically");
 check(id(comfoair).get_raw_state(key81) != nullptr &&
       id(comfoair).get_raw_state(key81)->value.raw == 16777217,

@@ -85,6 +85,11 @@ def check_package_configuration() -> None:
     assert "on_frame" not in bus[0], "physical canbus must not keep a raw receive binding"
     component = package["zehnder_comfoair_q"]["on_frame"]
     assert len(component) == 1, "raw dump is the sole external CAN frame consumer"
+    for default in ("base", "dashboard"):
+        text = (ROOT / f"packages/{default}.yml").read_text()
+        assert "airflow_constraints" not in text and "modulated_fan_speed" not in text, (
+            f"packages/{default}.yml must keep both optional packages disabled by default"
+        )
     for name in ("airflow_constraints", "modulated_fan_speed"):
         optional = yaml.safe_load((ROOT / f"packages/{name}.yml").read_text())
         assert "canbus" not in optional
@@ -225,6 +230,20 @@ def check_generated_bindings() -> None:
     assert "configure_frame_listeners(2)" in source, (
         "merged all46/three-callback host must reserve the internal root plus its one raw diagnostic"
     )
+    assert re.search(
+        r"if \(!comfoair->set_pdo_selection\(.*?\)\) \{\s*"
+        r'ESP_LOGE\("comfoairq", "PDO selection configuration failed"\);\s*'
+        r"comfoair->mark_failed\(\);\s*\}",
+        source,
+        flags=re.DOTALL,
+    ), "generated selection refusal must mark the component failed"
+    assert re.search(
+        r"if \(!comfoair->add_pdo_commit_callback\(.*?\)\) \{\s*"
+        r'ESP_LOGE\("comfoairq", "PDO commit callback registration failed"\);\s*'
+        r"comfoair->mark_failed\(\);\s*\}",
+        source,
+        flags=re.DOTALL,
+    ), "generated commit-callback refusal must mark the component failed"
     print("PASS: actual all46 generated stored-only serving bindings")
 
 

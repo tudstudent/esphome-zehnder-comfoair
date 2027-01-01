@@ -184,7 +184,7 @@ async def to_code(config):
         )
         cg.add(
             cg.RawStatement(
-                f'if (!{var}->set_pdo_selection({vector})) {{ ESP_LOGE("comfoairq", "PDO selection configuration failed"); }}'
+                f'if (!{var}->set_pdo_selection({vector})) {{ ESP_LOGE("comfoairq", "PDO selection configuration failed"); {var}->mark_failed(); }}'
             )
         )
 
@@ -194,7 +194,7 @@ async def to_code(config):
             cg.RawStatement(
                 f"if (!{var}->add_pdo_commit_callback("
                 f"zehnder_comfoair_q::PdoCommitTrigger::callback, {trigger})) "
-                f'{{ ESP_LOGE("comfoairq", "PDO commit callback registration failed"); }}'
+                f'{{ ESP_LOGE("comfoairq", "PDO commit callback registration failed"); {var}->mark_failed(); }}'
             )
         )
         await automation.build_automation(

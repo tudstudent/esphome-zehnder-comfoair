@@ -370,6 +370,29 @@ id(temperature_profile).update();
 check(!id(temperature_profile).has_state(), "polling must not invent a temperature profile");
 check(bus.sent.empty(), "polling must not send profile commands");
 
+// PDO 65 feedback regression from fresh boot/fan-off: legal uint8 bytes
+// 4..255 are not mapped fan speeds. They must stay exact raw/text
+// presentation and manufacture no fan/select/switch control intent or CAN
+// traffic, regardless of clamp behavior in ESPHome's FanCall.
+check(!id(comfoair_fan).state && id(comfoair_fan).speed == 0,
+      "fresh boot starts with the fan off before PDO 65 feedback");
+for (const uint8_t unmapped : {uint8_t(0x04), uint8_t(0x0a), uint8_t(0xff)}) {
+  bus.sent.clear();
+  bus.requests.clear();
+  bus.receive(65, std::vector<uint8_t>{unmapped});
+  const auto *sample = id(comfoair).get_raw_state({65, true, 0, 0});
+  check(sample != nullptr && sample->representation == zehnder_comfoair_q::Representation::UINT8 &&
+        sample->value.raw == unmapped && sample->encoded_length == 1 && sample->encoded[0] == unmapped,
+        "fresh-boot PDO 65 unmapped byte keeps exact raw store/bytes");
+  check(id(fan_level_raw).get_raw_state() == float(unmapped) &&
+        id(fan_level).state == std::to_string(int(unmapped)),
+        "fresh-boot PDO 65 unmapped byte stays raw/text presentation");
+  check(!id(comfoair_fan).state && id(comfoair_fan).speed == 0,
+        "fresh-boot PDO 65 unmapped feedback does not change the fan");
+  check(bus.sent.empty() && bus.requests.empty(),
+        "fresh-boot PDO 65 0x04/0x0a/0xff feedback causes zero frames/requests");
+}
+
 bus.receive(67, 2);
 check(id(temperature_profile).state == "Warm", "profile PDO updates the sensor");
 check(id(temperature_profile_select).current_option() == "Warm", "profile PDO updates the select");
@@ -397,6 +420,35 @@ for (bool mode_first : {false, true}) {
     if (level != 0)
       check(id(comfoair_fan).speed == level, "fan PDO updates speed");
     check(bus.sent.empty(), "fan/mode feedback must not change the unit's mode or level");
+  }
+}
+
+// PDO 65 unmapped feedback from fan-on speed 1 and speed 2 preconditions:
+// mapped feedback arms each precondition without traffic, then every legal
+// unmapped byte must cause zero outbound frames/requests and leave the fan
+// speed/state untouched while the exact raw value and text presentation update.
+for (const uint8_t precondition_speed : {uint8_t(1), uint8_t(2)}) {
+  bus.sent.clear();
+  bus.requests.clear();
+  bus.receive(65, std::vector<uint8_t>{precondition_speed});
+  check(id(comfoair_fan).state && id(comfoair_fan).speed == precondition_speed &&
+        bus.sent.empty() && bus.requests.empty(),
+        "mapped PDO 65 feedback arms fan-on speed precondition without commands");
+  for (const uint8_t unmapped : {uint8_t(0x04), uint8_t(0x0a), uint8_t(0xff)}) {
+    bus.sent.clear();
+    bus.requests.clear();
+    bus.receive(65, std::vector<uint8_t>{unmapped});
+    const auto *sample = id(comfoair).get_raw_state({65, true, 0, 0});
+    check(sample != nullptr && sample->value.raw == unmapped &&
+          sample->encoded_length == 1 && sample->encoded[0] == unmapped,
+          "fan-on PDO 65 unmapped byte keeps exact raw store/bytes");
+    check(id(fan_level_raw).get_raw_state() == float(unmapped) &&
+          id(fan_level).state == std::to_string(int(unmapped)),
+          "fan-on PDO 65 unmapped byte stays raw/text presentation");
+    check(id(comfoair_fan).state && id(comfoair_fan).speed == precondition_speed,
+          "fan-on PDO 65 unmapped feedback preserves fan state and speed");
+    check(bus.sent.empty() && bus.requests.empty(),
+          "fan-on speed 1/2 PDO 65 0x04/0x0a/0xff feedback causes zero frames/requests");
   }
 }
 
@@ -503,6 +555,15 @@ check(!id(comfoair).configure_frame_listeners(2),
 {
   zehnder_comfoair_q::CanFrameTrigger orphan(nullptr, 0, 0, true);
   check(orphan.is_failed(), "raw trigger construction reports a missing parent transport");
+}
+{
+  // Transport connect failure must expose the failed component state, not a
+  // silently running unconfigured pipeline.
+  zehnder_comfoair_q::ZehnderComfoAirQ orphan_core;
+  check(orphan_core.configure_frame_listeners(1), "orphan component reserves its root listener");
+  orphan_core.setup();
+  check(orphan_core.is_failed(), "transport connect failure marks the component failed");
+  check(bus.sent.empty(), "failed transport connect schedules no outbound traffic");
 }
 
 // Every migrated binding uses the actual transport/store route in this build.

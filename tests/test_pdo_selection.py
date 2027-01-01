@@ -46,7 +46,7 @@ def main() -> None:
     check(sum("receive" in r["bridge_roles"] for r in rows) == 150)
     check(sum(r["bridge_roles"] == ["input"] for r in rows) == 24)
     check(sum(r["registration"] == "not-registered" for r in rows) == 6)
-    check(sum(r["conditional"] for r in rows) == 5)
+    check(sum(r["conditional"] for r in rows) == 13)
 
     # The complete projected safety field must match the pinned safety
     # classification fixture.
@@ -59,28 +59,144 @@ def main() -> None:
 
     # Exact established input-only conditions/unknowns are projected
     # without turning them into P4 receive obligations (P7 owns input admission).
-    for bit, row in enumerate(row for row in rows if 1024 <= row["id"] <= 1031):
-        check(row["id"] == 1024 + bit)
+    rows_by_id = {row["id"]: row for row in rows}
+    fixed_input_only = set(range(513, 524))
+    conditional_input_only = {784, 785, 801, 802, 803} | set(range(1024, 1032))
+    input_only_rows = [row for row in rows if row["bridge_roles"] == ["input"]]
+    check(len(input_only_rows) == 24)
+    check({row["id"] for row in input_only_rows} == fixed_input_only | conditional_input_only)
+    check(len(fixed_input_only) == 11 and len(conditional_input_only) == 13)
+    check(not (fixed_input_only & conditional_input_only))
+    check({row["id"] for row in input_only_rows if row["conditional"]} == conditional_input_only)
+    check({row["id"] for row in input_only_rows if not row["conditional"]} == fixed_input_only)
+    conditional_ids = {row["id"] for row in rows if row["conditional"]}
+    check(len(conditional_ids) == 13 and conditional_ids == conditional_input_only)
+    check(conditional_ids <= {row["id"] for row in input_only_rows})
+    check(not (conditional_ids & fixed_input_only))
+    check(all("condition_fact" in row for row in input_only_rows))
+    check(sum("condition_fact" in row for row in rows) == 24)
+    check(all(isinstance(row["condition_fact"], str) and row["condition_fact"] for row in input_only_rows))
+
+    # Input-only gate is P7 admission/review-only capability metadata, never
+    # P4 receive allocation or a firmware-unreceivability claim.
+    input_only_gate = (
+        "P7 input admission / review-only capability metadata; not P4 receive allocation and not proof of "
+        "firmware unreceivability; explicit validated input operation only if and when P7 authorizes it; "
+        "DLC must equal the declared width; never transmitted from feedback or presence"
+    )
+    check(all(row["input_gate"] == input_only_gate for row in input_only_rows))
+    check(all(row["receive_gate"] is None for row in input_only_rows))
+
+    # CO2 per-group RPDOs: device group index is independent of row offset k.
+    co2_facts: list[str] = []
+    for k in range(8):
+        row = rows_by_id[1024 + k]
+        check(row["id"] == 1024 + k)
         check(row["bridge_roles"] == ["input"])
+        check(row["conditional"] is True)
         fact = row["condition_fact"]
-        expected = (
-            f"conditional per-group RPDO; message mapping depends on runtime group bit {bit}; "
-            f"exact group set and multiplicity unresolved; periodic outbound RTR poll with peer count > {bit} "
-            f"(clamped 8) and DLC == 2; P7 input admission owns execution"
-        )
-        check(fact == expected)
+        check(isinstance(fact, str) and bool(fact))
+        co2_facts.append(fact)
+        check(f"row offset k = {k} (this row ID 0x{0x400 + k:03x})" in fact)
+        check("ID range 0x400..0x407" in fact)
+        check("device-dependent" in fact)
+        check("conditional on device group configuration and per-group peer population" in fact)
+        check("device group index is independent of row offset k" in fact)
+        check("a qualifying device group can make row k available" in fact)
+        check("multiple device groups can make the same row ID available with independent per-group destinations" in fact)
+        check("per-group peer-count requirement increases with row offset k" in fact)
+        check("declared representation selector 2 / UINT16 / 2-byte length" in fact)
+        check("runtime group set, multiplicity, per-group peer counts, peer identity" in fact)
+        check("exact meaning of device-side registration/availability conditions remain unresolved" in fact)
+        check("conditional one-shot extended RTR request path" in fact)
+        check("only for an RPDO-only entry under device-side state conditions whose exact meaning is unresolved" in fact)
+        check("one-shot request opportunity is consumed after a successful enqueue" in fact)
+        check("no periodic outbound polling, re-arm or cadence is proven" in fact)
+        check("RTR receive writes no RPDO data" in fact)
+        check("P7 input admission owns execution" in fact)
+    check(len(set(co2_facts)) == 8)
+
+    # Fixed RPDO-only rows carry documented device-dependent conditions,
+    # one-shot RTR qualification and direct-fixed scope distinct from generic RPDO.
+    for endpoint in range(513, 524):
+        row = rows_by_id[endpoint]
+        width = row["representation"]["width"]
+        check(row["conditional"] is False)
+        check(row["bridge_roles"] == ["input"])
+        check(width in (1, 2))
+        fact = row["condition_fact"]
+        check(isinstance(fact, str) and bool(fact))
+        check("registered fixed RPDO with no TPDO" in fact)
+        check("device-side availability and consumer conditions are observed" in fact)
+        check("exact runtime conditions and semantic meaning remain unresolved" in fact)
+        check("direct fixed registration and consumer paths" in fact)
+        check("distinct from the shared generic RPDO registration/consumer family" in fact)
+        check("not gated by the shared generic RPDO software-state qualification" in fact)
+        check("no claim of universal absence of indirect lifecycle influence beyond the established behavior" in fact)
+        check(f"DLC must equal the registered declared width ({width})" in fact)
+        check("conditional one-shot extended RTR request path" in fact)
+        check("one-shot request opportunity is consumed after a successful enqueue" in fact)
+        check("no periodic outbound polling, re-arm or cadence is proven" in fact)
+        check("RTR receive writes no RPDO data" in fact)
+        check("downstream consumer of the received data is untraced" in fact)
+        check("device-side conditions are not P4 passive-admission filters" in fact)
+        check("P7 input admission owns execution" in fact)
+
+    # ComfoCool rows: device-dependent startup availability, unknowns not absence.
     comfocool_rows = {row["id"]: row for row in rows if row["id"] in {784, 785, 801, 802, 803}}
     check(set(comfocool_rows) == {784, 785, 801, 802, 803})
     check(all(row["bridge_roles"] == ["input"] for row in comfocool_rows.values()))
-    for endpoint in (784, 801, 802, 803):
-        check(
-            "startup connection state 1" in comfocool_rows[endpoint]["condition_fact"]
-            and "does not prove ComfoCool absent" in comfocool_rows[endpoint]["condition_fact"]
-        )
-    check(
-        "startup connection state 2" in comfocool_rows[785]["condition_fact"]
-        and "does not prove ComfoCool absent" in comfocool_rows[785]["condition_fact"]
+    check(all(row["conditional"] is True for row in comfocool_rows.values()))
+    availability_phrase = (
+        "784/801-803 are available only in one startup connection phase; "
+        "785 is available in that phase and in a subsequent startup connection phase"
     )
+    for endpoint in (784, 785, 801, 802, 803):
+        fact = comfocool_rows[endpoint]["condition_fact"]
+        check(isinstance(fact, str) and bool(fact))
+        check("device-dependent conditional availability during ComfoCool startup connection" in fact)
+        check(availability_phrase in fact)
+        check("exact runtime device state, configuration and station conditions are unresolved" in fact)
+        check("does not prove ComfoCool absent" in fact)
+        check("P7 input admission owns execution" in fact)
+    check("physical unit/quantity and meaning unresolved" in comfocool_rows[784]["condition_fact"])
+    for endpoint in (801, 802, 803):
+        check("physical unit/quantity, remote producer, scale and side unresolved" in comfocool_rows[endpoint]["condition_fact"])
+    check("physical unit/quantity unresolved" in comfocool_rows[785]["condition_fact"])
+
+    # No condition_fact anywhere may carry superseded periodic-poll wording or
+    # unproven gate/flag semantic labels.
+    forbidden_fact_phrases = (
+        "periodic outbound RTR poll",
+        "periodic-RTR",
+        "not already configured",
+        "session/group",
+        "peer index j =",
+    )
+    check(all(all(phrase not in row.get("condition_fact", "") for phrase in forbidden_fact_phrases) for row in rows))
+
+    # PDO 212 keeps both/receive+input metadata but its input gate is explicit:
+    # registered RPDO protocol entry exists, no established application consumer/target.
+    pdo212 = rows_by_id[212]
+    check(pdo212["oem_direction"] == "both")
+    check(pdo212["bridge_roles"] == ["receive", "input"])
+    check(
+        pdo212["input_gate"]
+        == (
+            "registered RPDO CN protocol entry exists, but no application consumer or target is currently "
+            "established (not proof of absence); bridge_roles/input_gate are review-only capability metadata "
+            "and do NOT authorize input; current bindings keep PDO 212 read-only; explicit validated input "
+            "operation only if later authorized; DLC must equal the declared width; never transmitted from "
+            "feedback or presence"
+        )
+    )
+    pdo212_gate = pdo212["input_gate"]
+    check("registered RPDO CN protocol entry exists" in pdo212_gate)
+    check("no application consumer or target is currently established (not proof of absence)" in pdo212_gate)
+    check("review-only capability metadata" in pdo212_gate and "do NOT authorize input" in pdo212_gate)
+    check("keep PDO 212 read-only" in pdo212_gate)
+    check("DLC must equal the declared width" in pdo212_gate)
+    check("never transmitted from feedback or presence" in pdo212_gate)
 
     # Uniform group-independent passive contract: rows and the definition plan
     # expose only the declared endpoint/type/width/role/condition structure.
@@ -206,6 +322,50 @@ def main() -> None:
     check("catalogue_codegen" not in source and "rmi_units" not in source)
     check("canonical_representation(" in source and "SELECTORS =" not in source)
     check("declaration_validation.py" in source)
+    # P4 receive refusal is P4/P7 admission policy, not firmware unreceivability;
+    # conditional is receive-availability metadata for 13 conditional input-only rows.
+    check("not absence of a firmware RPDO receive path" in source)
+    check("P4/P7 input-admission policy" in source)
+    check("P7 input-admission scope policy" in source)
+    check("13 conditional input-only rows" in source)
+    check("bounded established conditions and unknowns" in source)
+    check("exact full execution contract" in source)
+    boundary_doc = (ROOT / "docs/selected-pdo-raw-boundary.md").read_text()
+    boundary_norm = " ".join(boundary_doc.split())
+    check("not-already-configured" not in boundary_doc and "corresponding to the row" not in boundary_doc)
+    check("device group index is independent of row offset" in boundary_norm)
+    check("multiple device groups can make the same row ID available" in boundary_norm)
+    check("per-group peer-count requirement increases with row offset" in boundary_norm)
+    check("conditional one-shot extended RTR request path" in boundary_norm)
+    check("one-shot request opportunity is consumed after a successful enqueue" in boundary_norm)
+    check("no periodic outbound" in boundary_norm and "re-arm or cadence" in boundary_norm)
+    check("RTR receive writes no RPDO data" in boundary_norm)
+    check("does not prove ComfoCool absent" in boundary_norm)
+    check("no application consumer or target is currently established (not proof of absence)" in boundary_norm)
+    bindings_doc = " ".join((ROOT / "docs/pdo-bindings.md").read_text().split())
+    check("PDO 212 has a registered RPDO CN protocol entry" in bindings_doc)
+    check("no application consumer or target is currently established (not proof of absence)" in bindings_doc)
+    # Direct fixed 513-523 scope vs separately scoped shared generic RPDO qualification.
+    fixed_start = boundary_norm.index("Fixed RPDO-only 513")
+    generic_start = boundary_norm.index("Shared generic RPDO qualification")
+    rtr_start = boundary_norm.index("P7 RTR qualification")
+    conditional_start = boundary_norm.index("The `conditional` boolean")
+    check(fixed_start < generic_start < rtr_start < conditional_start)
+    fixed_section = boundary_norm[fixed_start:generic_start]
+    generic_section = boundary_norm[generic_start:rtr_start]
+    rtr_section = boundary_norm[rtr_start:conditional_start]
+    check("direct fixed registration and consumer paths" in fixed_section)
+    check("distinct from the shared generic RPDO registration/consumer family" in fixed_section)
+    check("not gated by the shared generic RPDO software-state qualification" in fixed_section)
+    check("no claim of universal absence of indirect lifecycle influence" in fixed_section)
+    check("shared generic RPDO" in generic_section)
+    check("software state" in generic_section and "unresolved" in generic_section)
+    check("does not apply to the direct fixed 513" in generic_section)
+    check("no specific operational state, service meaning or refresh guard is established" in generic_section)
+    check("conditional one-shot extended RTR request path" in rtr_section)
+    check("one-shot request opportunity is consumed after a successful enqueue" in rtr_section)
+    check("no periodic outbound" in rtr_section and "RTR receive writes no RPDO data" in rtr_section)
+    check("session/group" not in boundary_doc)
     # All four frozen selection dataclasses must also be slotted.
     slotted = compiler.compile_pdo_selections([{"endpoint": 81, "receive": "wildcard", "cache": True}])
     parsed_entry = compiler._parse_entry({"endpoint": 81, "receive": "wildcard"}, 0)

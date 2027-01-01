@@ -210,7 +210,7 @@ Only the physical CAN bus is mocked; component, codec, store and callbacks are
 production code. Production `test_startup.py` covers all46 existing bindings,
 filters, feedback and external controls, including explicit per-row production
 serving/filter proof in `startup_serving_pre.cpp`, `startup_serving_mid.cpp` and
-`startup_serving_post.cpp` (typical/boundary/sentinel inputs, actual
+`startup_serving_post.cpp` (typical/application-boundary/convention inputs, actual
 listener->selection->shared decode/store->on_pdo->serving-helper->entity output,
 receive-value sweep, malformed last-good/no-republish, result/expose gating
 and no TX). The wire-contract versus application-presentation

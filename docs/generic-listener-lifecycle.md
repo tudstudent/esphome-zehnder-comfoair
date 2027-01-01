@@ -81,7 +81,9 @@ budget, registers `this` once (`add_frame_listener(this)`) and records success;
 a zero count, duplicate/refused registration or locked transport returns false
 without silently presenting a working root. The replaced setup-time registration
 is removed; `setup()` only connects the transport and marks the component failed
-if the pre-connect root registration is missing.
+(returning without scheduling requests) if the pre-connect root registration is
+missing or the transport connect fails. Generated selection/callback
+configuration refusals also mark the component failed instead of only logging.
 
 During code generation, `components/zehnder_comfoair_q/__init__.py` computes:
 

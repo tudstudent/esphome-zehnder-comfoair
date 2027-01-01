@@ -7,10 +7,11 @@ fan:
     speed_count: 3
     restore_mode: NO_RESTORE
     on_turn_on:
-      # PDO feedback uses fan.turn_on too; do not echo it back as an Auto command.
+      # Mapped PDO feedback (0..3) uses fan.turn_on too; do not echo it back as
+      # an Auto command. Unmapped raw bytes 4..255 never match a fan speed.
       - if:
           condition:
-            lambda: return !id(fan_level_raw).has_state() || int(id(fan_level_raw).state) != id(comfoair_fan).speed;
+            lambda: return !id(fan_level_raw).has_state() || int(id(fan_level_raw).state) < 0 || int(id(fan_level_raw).state) > 3 || int(id(fan_level_raw).state) != id(comfoair_fan).speed;
           then:
             - switch.turn_on: auto_ventilation
     on_turn_off:
@@ -23,7 +24,7 @@ fan:
             and:
               - fan.is_on: comfoair_fan
               - not:
-                  lambda: return id(fan_level_raw).has_state() && int(id(fan_level_raw).state) == id(comfoair_fan).speed;
+                  lambda: return id(fan_level_raw).has_state() && int(id(fan_level_raw).state) >= 0 && int(id(fan_level_raw).state) <= 3 && int(id(fan_level_raw).state) == id(comfoair_fan).speed;
           then:
             - select.set:
                 id: fan_level_select

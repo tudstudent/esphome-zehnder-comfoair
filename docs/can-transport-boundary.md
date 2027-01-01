@@ -153,7 +153,10 @@ See [selected PDO raw access](selected-pdo-raw-boundary.md) and
 - Existing request lists, request delay/interval, command builders, fragmentation
   and sequence handling, including all existing request and command frames.
 - No new requests or controls are implied by passive selection, cache or expose;
-  selected PDO receive/serving remains read-only.
+  passive selected-PDO receive/serving remains read-only and transmits nothing.
+  Explicitly configured application actions stay distinct (for example the
+  default climate thermostat's PDO 274/mode profile action, owned by
+  P6/application controls; see [existing PDO bindings](pdo-bindings.md)).
 
 ## Validation Limits
 
