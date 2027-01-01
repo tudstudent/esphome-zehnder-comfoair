@@ -313,6 +313,96 @@ wiring; the component and automation schema are the same as the production
 packages. A malformed, wrong-width or unselected frame leaves the previous
 stored sample and identity unchanged.
 
+## Test-only privileged high-water fixture
+
+`RawStateStore`'s accepted-commit high-water mark is private and is normally
+advanced only by accepted `commit()` calls. To let tests exercise the real
+terminal identity boundary without exposing a production setter, the store
+header declares a narrowly named privileged test fixture only when the whole
+test target explicitly opts in with `ZEHNDER_RAW_STATE_TEST_ACCESS` before any
+header inclusion:
+
+```sh
+g++ ... -DZEHNDER_RAW_STATE_TEST_ACCESS=1 ...
+```
+
+The guard is absent by default and must be absent from production and SDK
+configurations. `HOST` selection alone is not an opt-in. The fixture support
+definition is test support in `tests/raw_state_test_fixture.h`, not runtime
+component code. The guarded declarations add only the fixture type forward
+declaration and a friend declaration; they add no data member, alignment, vtable,
+heap allocation, runtime branch, second counter or production API.
+
+### Fixture contract
+
+`RawStateStorePrivilegedTestFixture` provides two static template operations on
+a real `RawStateStore` instance:
+
+| Operation | Contract |
+| --- | --- |
+| `seed_high_water(store, high_water)` | Sets the existing `last_commit_id_` high-water mark to `high_water` and returns `true`. Returns `false` without modifying the store if `high_water` is below the current high-water or below any retained sample's `commit_id`. Valid targets include `UINT64_MAX - 2`, `UINT64_MAX - 1` and `UINT64_MAX`. |
+| `high_water(store)` | Read-only observation of that same high-water mark for assertions. |
+
+Seeding changes only the existing high-water mark. It does not alter selection,
+presence, retained sample values, exact encoded bytes, accepted `commit_id`
+values, `received_ms`, CAN origin or borrowed sample pointers. It does not
+create a sample for an absent identity and does not reduce an existing
+high-water, so retained identity history stays possible.
+
+### Usage constraints
+
+- Seed only an owned, configured, quiescent test fixture before the tested
+  operation; never seed during a callback, drain or transaction.
+- A chosen high-water must not precede the prior high-water or retained sample
+  identities; the fixture rejects an attempted lowering.
+- Use separate fresh fixtures for different lower seeds. Do not reset live
+  production sequences or rely on reused identities.
+- Define the guard for every translation unit in the test executable before any
+  header inclusion (for example as a whole-target compiler/build flag). Do not
+  define it in a lambda, a late header or a single translation unit. Do not mix
+  default and opted-in class definitions in one executable even though the
+  object layout matches; that is an ODR violation. Keep test executables
+  separate from production and SDK binaries.
+- The fixture is setup/observation only. Requests, reception, callbacks, copies
+  and serving continue to use the real public store and component APIs.
+
+Example (compile the whole test target with `-DZEHNDER_RAW_STATE_TEST_ACCESS=1`):
+
+```cpp
+#include <array>
+#include <cstdint>
+
+#include "raw_state_store.h"
+#include "raw_state_test_fixture.h"
+
+using Store = zehnder_comfoair_q::RawStateStore<uint16_t, 2, 8>;
+using Fixture = zehnder_comfoair_q::RawStateStorePrivilegedTestFixture;
+
+const std::array<Store::Selection, 2> selections{{
+    {uint16_t(81), zehnder_comfoair_q::Representation::UINT32, 0},
+    {uint16_t(82), zehnder_comfoair_q::Representation::UINT32, 0},
+}};
+Store store;  // owned, configured, quiescent fixture
+store.configure(selections);
+Fixture::seed_high_water(store, UINT64_MAX - 1);
+// A valid public commit now receives UINT64_MAX; the next returns
+// zehnder_comfoair_q::RawStateCommit::IDENTITY_EXHAUSTED.
+```
+
+Later layers that need to seed an actual configured store (for example a
+component's shared store in a later test bridge) must follow the same
+whole-target guard rule and reach the real instance without introducing ordinary
+mutable production access. This P3 fixture does not add those later-layer
+accessors or friend declarations.
+
+Verification: `python -B tests/test_raw_state_seam.py` compiles a default
+negative probe that must fail with the private `last_commit_id_` access error,
+compiles and runs the opted-in real-store checks (including the terminal
+`UINT64_MAX - 2` / `UINT64_MAX - 1` / `UINT64_MAX` boundaries, copy/reconfigure
+preservation, state invariance and multi-translation-unit guard consistency),
+and compares `sizeof`/`alignof`/type traits in separate default and opted-in
+builds.
+
 ## Verification
 
 - `tests/raw_state_checks.cpp`, compiled by `tests/test_raw_state.py` with
@@ -345,11 +435,21 @@ stored sample and identity unchanged.
 - `tests/test_protocol_source_contract.py` guards the shared representation
   authority, the removed legacy decoder symbols and the real P2 decode call on
   the component receive path; it is supplementary structural evidence.
+- `tests/test_raw_state_seam.py` compiles `tests/raw_state_seam_default_probe.cpp`
+  without the guard and requires the private `last_commit_id_` access error,
+  then compiles `tests/raw_state_seam_checks.cpp` with
+  `tests/raw_state_seam_peer.cpp` under the whole-target opt-in guard to prove
+  real-store terminal seeding (`UINT64_MAX - 2`, `UINT64_MAX - 1`, `UINT64_MAX`),
+  rejection/last-good/absence invariance, copy and configure/reconfigure
+  high-water preservation, multi-translation-unit consistency and that separate
+  default/opted-in `tests/raw_state_layout_probe.cpp` builds report identical
+  sizes, alignments and type traits.
 
 Commands:
 
 ```sh
 python -B tests/test_raw_state.py
+python -B tests/test_raw_state_seam.py
 python -B tests/test_entity_free.py
 python -B tests/test_pdo_decode.py
 ESPHOME_VERSION=2026.10.1 make test

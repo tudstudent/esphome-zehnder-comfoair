@@ -70,6 +70,33 @@ validity/lookup/match/overlap behavior and no heap allocation per numeric or
 TEXT commit. See `docs/raw-state-store.md`; the real duration
 receive/store/serve path stays in `test_startup.py`.
 
+## Privileged raw-state test fixture seam
+
+`python -B tests/test_raw_state_seam.py` checks the explicitly opted-in,
+test-build-only fixture access to `RawStateStore`'s existing accepted-commit
+high-water mark. The guard is `ZEHNDER_RAW_STATE_TEST_ACCESS`, defined for the
+whole test target before header inclusion; it is absent by default, absent from
+production/SDK configurations, and `HOST` alone does not opt in. The fixture
+support definition is `tests/raw_state_test_fixture.h`, never runtime component
+code.
+
+- The default/non-opt-in compile of `tests/raw_state_seam_default_probe.cpp`
+  must fail specifically with the private `last_commit_id_` access error.
+- The opted-in compile of `tests/raw_state_seam_checks.cpp` plus
+  `tests/raw_state_seam_peer.cpp` uses the same guard in both translation units
+  and exercises the real store: default zero/first identity one; seeding
+  `UINT64_MAX - 2`, `UINT64_MAX - 1` and `UINT64_MAX` on fresh configured
+  fixtures; exact-fit then terminal rejection without identity reuse or
+  mutation; prior-last-good, absent and rejection invariance; copy
+  construction/assignment carrying high-water and owned values independently;
+  configure/reconfigure preserving high-water; no heap allocation from seeding.
+- `tests/raw_state_layout_probe.cpp` is compiled in two separate consistent
+  builds (default and opted-in) and must report identical `sizeof`/`alignof`/type
+  traits; mixed default/opted-in translation units in one executable are an ODR
+  violation and are never used. Keep test executables separate from production
+  and SDK builds. See `docs/raw-state-store.md` for the fixture contract, usage
+  constraints and the rule later layer test bridges must follow.
+
 ## Entity-free raw-state host checks
 
 `python tests/test_entity_free.py` generates a real host configuration with only

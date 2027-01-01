@@ -129,6 +129,17 @@ inline bool advance_commit_identity(uint64_t &last, uint64_t &next) {
     return true;
 }
 
+#if defined(ZEHNDER_RAW_STATE_TEST_ACCESS)
+// Test-build-only privileged fixture access to the store's existing
+// accepted-commit identity high-water mark. The fixture support definition lives
+// in test support (`tests/raw_state_test_fixture.h`), never in runtime code.
+// The guard must be defined for every translation unit of the test executable
+// before this header is included, and must never be defined by production or
+// SDK builds. No production setter, mutable store handle or extra state is
+// added.
+struct RawStateStorePrivilegedTestFixture;
+#endif
+
 // Fixed-capacity persistent source store.
 //
 // `Capacity` bounds selected storage identities and `MaxEncodedBytes` bounds the
@@ -309,6 +320,12 @@ private:
     // Never decremented or reused; configure clears samples but not this sequence;
     // a rejected commit does not consume an id.
     uint64_t last_commit_id_ = 0;
+#if defined(ZEHNDER_RAW_STATE_TEST_ACCESS)
+    // Explicit test-build opt-in only: the test support fixture may seed and
+    // observe the existing high-water mark. Default/production builds never
+    // define the guard, so no privileged access exists there.
+    friend struct RawStateStorePrivilegedTestFixture;
+#endif
 };
 
 } // namespace zehnder_comfoair_q
