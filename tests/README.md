@@ -25,6 +25,32 @@ registration and construction-time trigger failure propagation, with no
 protocol-specific or phantom internal listener. Runtime and emitted-code proof
 live in the CAN transport and host checks; this script is not a runtime test.
 
+## Pure representation and RMI wire codec checks
+
+`python -B tests/test_pdo_decode.py` compiles `tests/pdo_decode_checks.cpp` and
+`tests/rmi_codec_checks.cpp` with `g++ -std=c++20 -Wall -Wextra -Werror` and runs
+them without ESPHome.
+
+- The representation checks cover one BOOL authority for all 256 one-byte values
+  normalized to canonical unsigned 0/1 with input bytes unchanged (including the
+  named current `02`/`ff` vectors), exact numeric widths and literal byte order
+  (including unsigned `UINT64` bit 63), signed sign-extension and `INT64` limits,
+  raw `VERSION`, bounded TEXT capacity/NUL/consumption rules, unknown and
+  unadopted INT32/TIME rejection, canonical-value fitting and atomic failures.
+- The RMI codec checks cover validated identifier encode/parse and literal
+  sender bits, the fourteen established wire error codes plus unknown/`0x2D`
+  retention, GET request/reply and flag failures, TEXT boundaries, group-count-
+  first multi-GET request/reply ordering and offsets, no fixed sixteen-group
+  protocol limit, the 256-byte assembly bound and atomic failures.
+- `python -B tests/test_protocol_declarations.py` validates the shared protocol
+  declarations catalogue and negative mutations without ESPHome.
+- `python -B tests/test_protocol_source_contract.py` is supplementary structural
+  evidence for removed legacy code and decoder/executor separation, not runtime
+  proof.
+
+The production duration and command-sender migrations are exercised by
+`test_startup.py`; the host suite also checks the exact command identifier bits.
+
 ## CAN transport checks
 
 `python tests/test_can_transport.py` compiles the real `CanTransport` helper and

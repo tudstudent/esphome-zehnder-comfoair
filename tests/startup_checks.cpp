@@ -6,6 +6,9 @@ bus.sent.clear();
 
 // Literal payloads reconstruct through the actual component's public CAN boundary.
 uint32_t previous_sequence = 0;
+const uint32_t expected_command_ids[] = {0x1f03006au, 0x1f05406au, 0x1f07406au,
+                                         0x1f01406au, 0x1f03006au};
+size_t command_case = 0;
 for (size_t length : {8u, 9u, 14u, 15u, 4u}) {
   std::vector<uint8_t> payload(length);
   for (size_t i = 0; i < length; i++)
@@ -23,6 +26,8 @@ for (size_t length : {8u, 9u, 14u, 15u, 4u}) {
     check(frame.can_id == bus.sent.front().can_id && (frame.can_id & 0x3f) == 0x2a &&
           ((frame.can_id >> 6) & 0x3f) == 1 && ((frame.can_id >> 14) & 1) == fragmented,
           "command fragments share destination, local node, sequence and fragmentation flag");
+    check(frame.can_id == expected_command_ids[command_case],
+          "command identifier keeps the exact literal base, request, sequence, multi and node bits");
     if (fragmented)
       check(frame.data[0] == (i | (i + 1 == bus.sent.size() ? 0x80 : 0)),
             "only the final fragment has its final marker");
@@ -34,6 +39,7 @@ for (size_t length : {8u, 9u, 14u, 15u, 4u}) {
   if (length != 8)
     check(sequence == ((previous_sequence + 1) & 3), "command sequence advances and wraps modulo four");
   previous_sequence = sequence;
+  command_case++;
 }
 bus.sent.clear();
 
@@ -58,12 +64,28 @@ check(bus.sent.empty(), "numeric PDO decoding never sends control commands");
 
 bus.receive(81, std::vector<uint8_t>{0x00, 0x00, 0x00, 0x80});
 check(id(next_fan_change_in).state == "24855d3h14m8s", "UINT32 duration above INT32_MAX is not a no-change sentinel");
+check(id(next_fan_change_in_raw).get_raw_state() == 2147483648.0f,
+      "UINT32 duration above INT32_MAX keeps the exact raw boundary");
 bus.receive(82, std::vector<uint8_t>{0xfe, 0xff, 0xff, 0xff});
 check(id(next_bypass_change_in).state == "49710d6h28m14s", "UINT32 duration adjacent to sentinel remains exact");
 bus.receive(81, std::vector<uint8_t>{0xff, 0xff, 0xff, 0xff});
 check(id(next_fan_change_in).state == "n/a", "all-ones duration sentinel means no scheduled change");
 bus.receive(82, std::vector<uint8_t>{1, 2, 3});
 check(id(next_bypass_change_in).state == "49710d6h28m14s", "malformed duration does not replace real state");
+check(bus.sent.empty(), "duration PDO feedback is read-only");
+
+// Wrong-width duration frames must leave both published representations intact.
+bus.receive(82, std::vector<uint8_t>{0x00, 0x00, 0x00, 0x80});
+check(id(next_bypass_change_in_raw).get_raw_state() == 2147483648.0f &&
+      id(next_bypass_change_in).state == "24855d3h14m8s",
+      "UINT32 duration raw boundary and formatted text stay exact");
+for (size_t width = 0; width <= 8; width++) {
+  if (width == 4) continue;
+  bus.receive(82, std::vector<uint8_t>(width, 0x11));
+  check(id(next_bypass_change_in_raw).get_raw_state() == 2147483648.0f &&
+        id(next_bypass_change_in).state == "24855d3h14m8s",
+        "wrong-width duration preserves both raw and formatted state");
+}
 check(bus.sent.empty(), "duration PDO feedback is read-only");
 
 for (const auto &entry : std::vector<std::pair<std::vector<uint8_t>, float>>{

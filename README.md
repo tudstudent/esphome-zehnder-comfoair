@@ -161,6 +161,12 @@ production receive bindings use. See
 [docs/generic-listener-lifecycle.md](docs/generic-listener-lifecycle.md) for the
 bounded listener reservation, registration failure and connect freeze contract.
 
+Exact wire decoding for explicitly declared types, shared protocol declarations
+and pure RMI wire contracts are described in
+[docs/typed-decoder-foundation.md](docs/typed-decoder-foundation.md),
+[docs/protocol-declarations.md](docs/protocol-declarations.md) and
+[docs/rmi-wire-codecs.md](docs/rmi-wire-codecs.md).
+
 ## Credits
 
 Based on the original repo: https://github.com/felixstorm/esphome-custom-components

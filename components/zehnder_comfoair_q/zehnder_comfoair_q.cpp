@@ -1,4 +1,5 @@
 #include "zehnder_comfoair_q.h"
+#include "rmi_codec.h"
 
 namespace zehnder_comfoair_q
 {
@@ -90,7 +91,18 @@ namespace zehnder_comfoair_q
     void ZehnderComfoAirQ::send_command(const std::vector<uint8_t> &command)
     {
         auto is_multi_message_command = command.size() > 8;
-        auto can_id = get_command_can_id_(is_multi_message_command, get_command_next_sequence_number_());
+        RmiIdentifier identifier;
+        identifier.source = this->local_node_id_;
+        identifier.destination = 0x01; // the ComfoAir Q unit
+        identifier.sequence = get_command_next_sequence_number_();
+        identifier.request = true;
+        identifier.multi = is_multi_message_command;
+        uint32_t can_id = 0;
+        if (!make_rmi_identifier(identifier, can_id))
+        {
+            ESP_LOGE(TAG, "Invalid command RMI identifier fields");
+            return;
+        }
 
         if (is_multi_message_command)
         {
@@ -113,16 +125,6 @@ namespace zehnder_comfoair_q
         {
             send_can_message_(can_id, false, command);
         }
-    }
-
-    uint32_t ZehnderComfoAirQ::get_command_can_id_(bool is_multi_message_command, uint8_t sequence_number)
-    {
-        return 0x1f << 24 |
-               sequence_number << 17 |
-               1 << 16 | // is_request
-               (is_multi_message_command ? 1 : 0) << 14 |
-               0x01 << 6 | // destination node: the ComfoAir Q unit
-               this->local_node_id_;
     }
 
     uint8_t ZehnderComfoAirQ::get_command_next_sequence_number_()

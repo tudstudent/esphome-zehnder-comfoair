@@ -44,3 +44,18 @@ This disables fixture noise, not production scheduling or the real delayed callb
 The host transport checks only fake the ESPHome Canbus API; they are not a driver
 or an ESPHome runtime test. Full host startup/feedback/command cases remain in
 `test_startup.py` and run on supported POSIX CI.
+
+## Shared protocol foundation
+
+| Contract | Primary owner / credible regression |
+| --- | --- |
+| Shared representation selector/width/sign/canonical rules and one BOOL normalization | `pdo_decode_checks.cpp` via `test_pdo_decode.py`; pure literal checks |
+| Bounded TEXT capacity/termination and consumed boundaries | Pure representation and RMI codec checks |
+| Identifier field validation, exact sender bits and legacy packer removal | `rmi_codec_checks.cpp`; literal command IDs in `startup_checks.cpp`; supplementary `test_protocol_source_contract.py` |
+| GET/multi-GET wire shapes, ordering, offsets, error-code table and unknown raw codes | `rmi_codec_checks.cpp` |
+| Declared catalogue identity/representation consistency and explicit unknowns | `test_protocol_declarations.py` |
+| Duration decode through the shared representation codec | Existing `startup_checks.cpp` duration boundary/wrong-width cases |
+
+The source-contract script does not replace codec or host runtime checks. Read
+execution, selection/admission, store, outcomes and serving remain later-layer
+responsibilities and are not claimed by these tests.

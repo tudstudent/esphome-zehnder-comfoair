@@ -3,6 +3,7 @@
 #include <esphome.h>
 #include "airflow_constraints.h"
 #include "can_transport.h"
+#include "representation.h"
 #include <cmath>
 
 using namespace esphome; // needed for ESP_LOGx to work
@@ -165,11 +166,13 @@ namespace zehnder_comfoair_q
         static void publish_duration_state(sensor::Sensor *raw, text_sensor::TextSensor *formatted,
                                            const std::vector<uint8_t> &message)
         {
-            if (message.size() != 4)
+            // Duration PDOs declare a four-byte little-endian UINT32. Decode it
+            // through the shared exact representation codec instead of a private byte loop.
+            RepresentationValue value;
+            if (decode_representation(Representation::UINT32, message.data(), message.size(), 0, value) !=
+                DecodeStatus::OK)
                 return;
-            uint32_t seconds = 0;
-            for (size_t i = 0; i < 4; i++)
-                seconds |= uint32_t(message[i]) << (8 * i);
+            const uint32_t seconds = uint32_t(value.numeric.raw);
             raw->publish_state(seconds);
             formatted->publish_state(seconds_to_human_readable(seconds));
         }
@@ -213,8 +216,6 @@ namespace zehnder_comfoair_q
 
         uint8_t local_node_id_ = 0x2a;
 
-        // Builds the CAN id of a command frame sent from this node to the ComfoAir Q unit (node 0x01).
-        uint32_t get_command_can_id_(bool is_multi_message_command, uint8_t sequence_number);
         uint8_t get_command_next_sequence_number_();
         uint8_t command_sequence_number_ = 0;
 

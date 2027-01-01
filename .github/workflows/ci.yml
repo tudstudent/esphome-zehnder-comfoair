@@ -18,6 +18,12 @@ jobs:
         run: python -B tests/test_listener_source_contract.py
       - name: Run CAN transport host and code generation checks
         run: uv run --with esphome==$(grep '^esphome==' requirements.txt | cut -d'=' -f3) python tests/test_can_transport.py
+      - name: Run pure representation and RMI wire codec checks
+        run: python -B tests/test_pdo_decode.py
+      - name: Validate shared protocol declarations
+        run: python -B tests/test_protocol_declarations.py
+      - name: Check shared protocol source contract
+        run: python -B tests/test_protocol_source_contract.py
       - name: Run host tests with ASan and UBSan
         run: ESPHOME_TEST_SANITIZE=1 make test
       - name: Check iterator bounds
