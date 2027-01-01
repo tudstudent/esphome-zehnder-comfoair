@@ -24,6 +24,8 @@ jobs:
         run: python -B tests/test_protocol_declarations.py
       - name: Check shared protocol source contract
         run: python -B tests/test_protocol_source_contract.py
+      - name: Run pure raw-state store checks
+        run: python tests/test_raw_state.py
       - name: Run host tests with ASan and UBSan
         run: ESPHOME_TEST_SANITIZE=1 make test
       - name: Check iterator bounds

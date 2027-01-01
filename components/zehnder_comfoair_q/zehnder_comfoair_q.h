@@ -1,10 +1,22 @@
 #pragma once
 
 #include <esphome.h>
+#include "esphome/core/defines.h"
+#ifdef USE_BINARY_SENSOR
+#include "esphome/components/binary_sensor/binary_sensor.h"
+#endif
+#ifdef USE_SENSOR
+#include "esphome/components/sensor/sensor.h"
+#endif
+#ifdef USE_TEXT_SENSOR
+#include "esphome/components/text_sensor/text_sensor.h"
+#endif
 #include "airflow_constraints.h"
 #include "can_transport.h"
 #include "representation.h"
+#include "raw_state_store.h"
 #include <cmath>
+#include <type_traits>
 
 using namespace esphome; // needed for ESP_LOGx to work
 using namespace esphome::canbus;
@@ -12,6 +24,33 @@ using namespace esphome::canbus;
 namespace zehnder_comfoair_q
 {
     static const char *const TAG = "comfoairq";
+
+    namespace detail
+    {
+        // Entity publication helpers exist only for compiled entity kinds.
+        template <class T>
+        struct is_publishable_numeric_entity
+            : std::bool_constant<
+#ifdef USE_SENSOR
+                  std::is_base_of<sensor::Sensor, T>::value ||
+#endif
+#ifdef USE_BINARY_SENSOR
+                  std::is_base_of<binary_sensor::BinarySensor, T>::value ||
+#endif
+                  false>
+        {
+        };
+
+        template <class T>
+        struct is_publishable_text_entity
+            : std::bool_constant<
+#ifdef USE_TEXT_SENSOR
+                  std::is_base_of<text_sensor::TextSensor, T>::value ||
+#endif
+                  false>
+        {
+        };
+    } // namespace detail
 
     enum VentilationLevel : uint8_t
     {
@@ -47,6 +86,18 @@ namespace zehnder_comfoair_q
         BALANCE_MODE_SUPPLY_ONLY = 1,
         BALANCE_MODE_EXHAUST_ONLY = 2,
     };
+
+    // PR3 explicitly selects exactly the two existing duration sources. This is
+    // not a general endpoint table; broader source selection belongs to later work.
+    // The shared store core is keyed by explicit uint16 endpoint identity with the
+    // classic CAN eight-byte encoded bound; PDO identity policy and larger source
+    // capacities belong to their consuming layers.
+    using DurationRawStateStore = RawStateStore<uint16_t, 2, 8>;
+    using DurationRawStateSample = RawStateSample<uint16_t, 8>;
+    inline constexpr std::array<DurationRawStateStore::Selection, 2> DURATION_RAW_STATE_SELECTIONS{{
+        {81, Representation::UINT32, 0},
+        {82, Representation::UINT32, 0},
+    }};
 
     class ZehnderComfoAirQ : public PollingComponent
     {
@@ -123,13 +174,13 @@ namespace zehnder_comfoair_q
         // keep template functions in here to make sure they get implemented for all required types by being used from lambdas inside yaml
 
         template <class T, typename U,
-                  typename std::enable_if<std::is_base_of<sensor::Sensor, T>::value || std::is_base_of<binary_sensor::BinarySensor, T>::value, bool>::type = true>
+                  typename std::enable_if<detail::is_publishable_numeric_entity<T>::value, bool>::type = true>
         static void publish_state(T *state_id, U state_value)
         {
             id(state_id).publish_state(state_value);
         }
         template <class T, typename U,
-                  typename std::enable_if<std::is_base_of<text_sensor::TextSensor, T>::value, bool>::type = true>
+                  typename std::enable_if<detail::is_publishable_text_entity<T>::value, bool>::type = true>
         static void publish_state(T *state_id, U state_value)
         {
             id(state_id).publish_state(to_string(state_value));
@@ -163,19 +214,32 @@ namespace zehnder_comfoair_q
             return can_id >> 14;
         }
 
-        static void publish_duration_state(sensor::Sensor *raw, text_sensor::TextSensor *formatted,
-                                           const std::vector<uint8_t> &message)
+        // Real consumer read API for the exact raw store. Returns nullptr when
+        // the endpoint is unselected or no valid sample has arrived yet.
+        const DurationRawStateSample *get_raw_state(uint16_t endpoint_id) const
         {
-            // Duration PDOs declare a four-byte little-endian UINT32. Decode it
-            // through the shared exact representation codec instead of a private byte loop.
-            RepresentationValue value;
-            if (decode_representation(Representation::UINT32, message.data(), message.size(), 0, value) !=
-                DecodeStatus::OK)
-                return;
-            const uint32_t seconds = uint32_t(value.numeric.raw);
-            raw->publish_state(seconds);
-            formatted->publish_state(seconds_to_human_readable(seconds));
+            return raw_state_store_.get_raw_state(endpoint_id);
         }
+
+        // Entity-free duration receive path. The frame is decoded once through
+        // the shared P2 representation codec as the declared four-byte
+        // little-endian UINT32, then committed to the selected raw store with
+        // its origin and bridge receipt time. Returns the store outcome; only
+        // STORED changes stored state. No serving entity or processing component
+        // is required or referenced.
+        RawStateCommit receive_duration_state(const std::vector<uint8_t> &message, uint16_t endpoint_id,
+                                             uint32_t can_id, bool extended,
+                                             bool remote_transmission_request);
+
+#if defined(USE_SENSOR) && defined(USE_TEXT_SENSOR)
+        // Optional serving consumer of the accepted stored sample. Available
+        // only when sensor and text_sensor components are compiled; entity-free
+        // configurations call receive_duration_state() and read get_raw_state().
+        // Both entity pointers must be non-null.
+        void publish_duration_state(sensor::Sensor *raw, text_sensor::TextSensor *formatted,
+                                    const std::vector<uint8_t> &message, uint16_t endpoint_id,
+                                    uint32_t can_id, bool extended, bool remote_transmission_request);
+#endif
 
         static std::string seconds_to_human_readable(int64_t seconds)
         {
@@ -208,6 +272,12 @@ namespace zehnder_comfoair_q
 
     protected:
         CanTransport transport_;
+
+        DurationRawStateStore raw_state_store_{};
+#if defined(USE_SENSOR) && defined(USE_TEXT_SENSOR)
+        void publish_stored_duration_(uint16_t endpoint_id, sensor::Sensor *raw,
+                                      text_sensor::TextSensor *formatted);
+#endif
 
         std::vector<uint16_t> request_ids_{};
         uint32_t request_delay_;

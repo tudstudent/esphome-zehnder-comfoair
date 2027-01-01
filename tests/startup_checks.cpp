@@ -4,6 +4,30 @@ auto &bus = *id(test_bus);
 check(bus.sent.empty(), "setup must not write ventilation settings");
 bus.sent.clear();
 
+// The exact raw duration store stays empty until real telemetry arrives;
+// absence is distinct from the numeric value zero.
+check(id(comfoair).get_raw_state(81) == nullptr && id(comfoair).get_raw_state(82) == nullptr,
+      "raw duration store has no sample before the first receive");
+check(id(comfoair).get_raw_state(80) == nullptr,
+      "unselected endpoints are absent from the raw store");
+
+// Independent value comparison proves a rejected frame cannot mutate any field
+// of the stored sample; comparing two pointers to the same mutable slot cannot.
+auto same_raw_sample = [](const zehnder_comfoair_q::DurationRawStateSample &left,
+                          const zehnder_comfoair_q::DurationRawStateSample &right) {
+  if (left.identity != right.identity || left.representation != right.representation ||
+      left.value.raw != right.value.raw || left.value.is_signed != right.value.is_signed ||
+      left.encoded_length != right.encoded_length || left.text_length != right.text_length ||
+      left.received_ms != right.received_ms || left.commit_id != right.commit_id ||
+      left.origin.can_id != right.origin.can_id || left.origin.extended != right.origin.extended ||
+      left.origin.remote_transmission_request != right.origin.remote_transmission_request)
+    return false;
+  for (size_t i = 0; i < left.encoded_length; i++)
+    if (left.encoded[i] != right.encoded[i])
+      return false;
+  return true;
+};
+
 // Literal payloads reconstruct through the actual component's public CAN boundary.
 uint32_t previous_sequence = 0;
 const uint32_t expected_command_ids[] = {0x1f03006au, 0x1f05406au, 0x1f07406au,
@@ -62,27 +86,113 @@ for (const auto &payload : std::vector<std::vector<uint8_t>>{{}, {1, 2, 3}, {1, 
 }
 check(bus.sent.empty(), "numeric PDO decoding never sends control commands");
 
+const uint32_t fan_before = millis();
 bus.receive(81, std::vector<uint8_t>{0x00, 0x00, 0x00, 0x80});
+const uint32_t fan_after = millis();
+const auto *fan_sample = id(comfoair).get_raw_state(81);
+check(fan_sample != nullptr && fan_sample->representation == zehnder_comfoair_q::Representation::UINT32 &&
+      fan_sample->identity == 81 && fan_sample->value.raw == 0x80000000u && fan_sample->encoded_length == 4 &&
+      fan_sample->encoded[0] == 0x00 && fan_sample->encoded[1] == 0x00 &&
+      fan_sample->encoded[2] == 0x00 && fan_sample->encoded[3] == 0x80,
+      "duration 81 stores the exact UINT32 bits and original encoded bytes");
+check(fan_sample != nullptr && fan_sample->origin.can_id == ((81u << 14) | 0x41) &&
+      fan_sample->origin.extended && !fan_sample->origin.remote_transmission_request,
+      "duration 81 stores the full CAN id and extended/RTR origin");
+check(fan_sample != nullptr && fan_sample->received_ms >= fan_before &&
+      fan_sample->received_ms <= fan_after,
+      "duration 81 receipt timestamp is the bridge receive time");
 check(id(next_fan_change_in).state == "24855d3h14m8s", "UINT32 duration above INT32_MAX is not a no-change sentinel");
 check(id(next_fan_change_in_raw).get_raw_state() == 2147483648.0f,
       "UINT32 duration above INT32_MAX keeps the exact raw boundary");
+check(fan_sample != nullptr && fan_sample->commit_id != 0,
+      "duration 81 stores a nonzero accepted commit identity");
+const zehnder_comfoair_q::DurationRawStateSample first_fan_snapshot = *fan_sample;
+bus.receive(81, std::vector<uint8_t>{0x00, 0x00, 0x00, 0x80});
+const auto *repeated_fan = id(comfoair).get_raw_state(81);
+check(repeated_fan != nullptr && repeated_fan->value.raw == 0x80000000u &&
+      repeated_fan->commit_id == first_fan_snapshot.commit_id + 1,
+      "repeated identical duration receive gets a fresh accepted commit identity");
+check(first_fan_snapshot.commit_id != 0 && first_fan_snapshot.value.raw == 0x80000000u,
+      "copied duration snapshot retains its original identity and value");
+check(id(comfoair).get_raw_state(82) == nullptr,
+      "duration 82 stays absent while only 81 has been received");
 bus.receive(82, std::vector<uint8_t>{0xfe, 0xff, 0xff, 0xff});
+const auto *bypass_sample = id(comfoair).get_raw_state(82);
+check(bypass_sample != nullptr && bypass_sample->value.raw == 0xfffffffeu &&
+      bypass_sample->encoded_length == 4 &&
+      bypass_sample->encoded[0] == 0xfe && bypass_sample->encoded[1] == 0xff &&
+      bypass_sample->encoded[2] == 0xff && bypass_sample->encoded[3] == 0xff,
+      "duration 82 stores the adjacent-sentinel UINT32 exactly");
 check(id(next_bypass_change_in).state == "49710d6h28m14s", "UINT32 duration adjacent to sentinel remains exact");
+
+// Serving reentry: an entity callback receives the outer stored sample and
+// triggers a nested real RX commit. The callback-owned snapshot and the outer
+// formatted publication must retain the outer event identity and value.
+static bool reentry_active = false;
+static bool reentry_outer_seen = false;
+static zehnder_comfoair_q::DurationRawStateSample reentry_outer_sample;
+static uint64_t reentry_nested_commit_id = 0;
+id(next_fan_change_in_raw).add_on_raw_state_callback([](float) {
+  if (!reentry_active)
+    return;
+  reentry_active = false;
+  const auto *current = id(comfoair).get_raw_state(81);
+  if (current == nullptr)
+    return;
+  reentry_outer_sample = *current;
+  reentry_outer_seen = true;
+  id(test_bus).receive(81, std::vector<uint8_t>{9, 0, 0, 0});
+  const auto *nested = id(comfoair).get_raw_state(81);
+  if (nested != nullptr)
+    reentry_nested_commit_id = nested->commit_id;
+});
+reentry_active = true;
+bus.receive(81, std::vector<uint8_t>{7, 0, 0, 0});
+check(reentry_outer_seen && reentry_outer_sample.value.raw == 7 &&
+      reentry_outer_sample.commit_id != 0,
+      "reentrant duration callback observes the outer event sample identity");
+check(reentry_nested_commit_id == reentry_outer_sample.commit_id + 1,
+      "nested real RX during duration publication allocates the next identity");
+const auto *reentrant_final = id(comfoair).get_raw_state(81);
+check(reentrant_final != nullptr && reentrant_final->value.raw == 9 &&
+      reentrant_final->commit_id == reentry_nested_commit_id,
+      "nested real RX replaces stored state while callback snapshot keeps outer identity");
+check(id(next_fan_change_in).state == "7s",
+      "outer formatted duration keeps its own event value through reentry");
+
 bus.receive(81, std::vector<uint8_t>{0xff, 0xff, 0xff, 0xff});
+fan_sample = id(comfoair).get_raw_state(81);
+check(fan_sample != nullptr && fan_sample->value.raw == 0xffffffffu &&
+      fan_sample->encoded[0] == 0xff && fan_sample->encoded[3] == 0xff,
+      "all-ones sentinel is stored exactly, not as zero or absence");
 check(id(next_fan_change_in).state == "n/a", "all-ones duration sentinel means no scheduled change");
+check(id(next_fan_change_in_raw).get_raw_state() > 0,
+      "sentinel is not filtered out of the existing raw publication");
+const zehnder_comfoair_q::DurationRawStateSample bypass_snapshot = *bypass_sample;
 bus.receive(82, std::vector<uint8_t>{1, 2, 3});
 check(id(next_bypass_change_in).state == "49710d6h28m14s", "malformed duration does not replace real state");
+const auto *bypass_after_malformed = id(comfoair).get_raw_state(82);
+check(bypass_after_malformed != nullptr && same_raw_sample(bypass_snapshot, *bypass_after_malformed),
+      "malformed duration leaves the entire prior sample, origin and timestamp intact");
 check(bus.sent.empty(), "duration PDO feedback is read-only");
 
-// Wrong-width duration frames must leave both published representations intact.
+// Wrong-width duration frames must leave the stored sample and both published
+// representations intact. Width 9 is outside classic CAN and stays in the pure
+// codec/store tests rather than the fixed 8-byte test bus buffer.
 bus.receive(82, std::vector<uint8_t>{0x00, 0x00, 0x00, 0x80});
 check(id(next_bypass_change_in_raw).get_raw_state() == 2147483648.0f &&
       id(next_bypass_change_in).state == "24855d3h14m8s",
       "UINT32 duration raw boundary and formatted text stay exact");
+const auto *bypass_before_widths = id(comfoair).get_raw_state(82);
+const zehnder_comfoair_q::DurationRawStateSample bypass_widths_snapshot = *bypass_before_widths;
+const float bypass_widths_published = id(next_bypass_change_in_raw).get_raw_state();
 for (size_t width = 0; width <= 8; width++) {
   if (width == 4) continue;
   bus.receive(82, std::vector<uint8_t>(width, 0x11));
-  check(id(next_bypass_change_in_raw).get_raw_state() == 2147483648.0f &&
+  const auto *current = id(comfoair).get_raw_state(82);
+  check(current != nullptr && same_raw_sample(bypass_widths_snapshot, *current),
+        "wrong-width duration preserves the entire stored sample, origin and timestamp");
+  check(id(next_bypass_change_in_raw).get_raw_state() == bypass_widths_published &&
         id(next_bypass_change_in).state == "24855d3h14m8s",
         "wrong-width duration preserves both raw and formatted state");
 }

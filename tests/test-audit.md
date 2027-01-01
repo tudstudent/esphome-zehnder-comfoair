@@ -57,5 +57,17 @@ or an ESPHome runtime test. Full host startup/feedback/command cases remain in
 | Duration decode through the shared representation codec | Existing `startup_checks.cpp` duration boundary/wrong-width cases |
 
 The source-contract script does not replace codec or host runtime checks. Read
-execution, selection/admission, store, outcomes and serving remain later-layer
-responsibilities and are not claimed by these tests.
+execution, selection/admission, outcomes and serving remain later-layer
+responsibilities and are not claimed by these tests; the P3 shared
+persistent-source core is covered below.
+
+## Shared persistent-source store
+
+| Contract | Primary owner / credible regression |
+| --- | --- |
+| Canonical P2 representation adoption, exact bits/bytes, BOOL normalization and original wire bytes | `raw_state_checks.cpp` via `test_raw_state.py`; `pdo_decode_checks.cpp`; generated duration boundary cases in `startup_checks.cpp` |
+| Explicit bounded selection, atomic configure/reconfigure and accepted-ID high-water lifecycle | `raw_state_checks.cpp`; pure configure/reconfigure cases |
+| Accepted commit identity, rejection atomicity/non-consumption, exhaustion boundary, copies and borrowed lifetime | `raw_state_checks.cpp`; real reentry case in `startup_checks.cpp` |
+| Bounded larger/TEXT retention, malformed/over-bound rejection and result-partition isolation | `raw_state_checks.cpp`; pure literal expectations |
+| Real duration receive/store/serve and entity-free raw access without shadow decode or TX | `startup_checks.cpp`, `entity_free_checks.cpp` via `test_startup.py` and `test_entity_free.py`; generated binding assertions in `test_can_transport.py` |
+| Removal of legacy decoder symbols and real P2 decode call on the receive path | Supplementary structural `test_protocol_source_contract.py` |

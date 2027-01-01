@@ -51,6 +51,36 @@ them without ESPHome.
 The production duration and command-sender migrations are exercised by
 `test_startup.py`; the host suite also checks the exact command identifier bits.
 
+## Pure raw-state store checks
+
+`python tests/test_raw_state.py` compiles `tests/raw_state_checks.cpp` the same
+way and without ESPHome. It checks the shared persistent-source core: absent
+versus zero, unconfigured/empty/invalid/duplicate/overlapping selections and
+atomic configure/reconfigure lifecycle (clearing samples without identity
+reuse), endpoint and partition separation, exact `UINT32`/`INT64`/narrower/`BOOL`
+bits and original bytes with canonical BOOL normalization/rejection, retained
+encoded bytes and origin, atomic rejection of wrong type/width/value/unselected
+updates, same-value receipt refresh, accepted commit identity distinct from
+timestamp (same-time repeats, rejection retention/no consumption, copied
+snapshots, borrowed-slot replacement and exhaustion boundary), wrap-safe uint32
+ages with caller-owned staleness, exact nine-byte/full-capacity `TEXT` retention
+with explicit capacity and caller-buffer mutation, malformed/over-bound `TEXT`
+rejection, rejected cross-partition isolation, custom identity-policy
+validity/lookup/match/overlap behavior and no heap allocation per numeric or
+TEXT commit. See `docs/raw-state-store.md`; the real duration
+receive/store/serve path stays in `test_startup.py`.
+
+## Entity-free raw-state host checks
+
+`python tests/test_entity_free.py` generates a real host configuration with only
+the component, CAN transport and a raw `on_frame` automation calling
+`receive_duration_state`; no sensor, binary_sensor or text_sensor component is
+configured. It compiles the firmware, verifies those entity defines are absent,
+then runs `tests/entity_free_checks.cpp` to exercise real PDO 81/82 RX, exact raw
+reads, commit identities, malformed/unselected rejection and no TX/solicitation.
+The same environment variables as `test_startup.py` select ASan/UBSan or iterator
+bounds builds.
+
 ## CAN transport checks
 
 `python tests/test_can_transport.py` compiles the real `CanTransport` helper and

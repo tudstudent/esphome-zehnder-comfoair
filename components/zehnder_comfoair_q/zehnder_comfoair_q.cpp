@@ -5,6 +5,9 @@ namespace zehnder_comfoair_q
 {
     void ZehnderComfoAirQ::setup()
     {
+        if (!this->raw_state_store_.configure(DURATION_RAW_STATE_SELECTIONS))
+            ESP_LOGE(TAG, "Invalid duration raw-state selection");
+
         if (!this->transport_.connect())
             ESP_LOGE(TAG, "CAN transport has no canbus component to connect to");
 
@@ -52,6 +55,54 @@ namespace zehnder_comfoair_q
         // ZehnderComfoAirQ does not care for the data length to be set corectly on transmission requests, so there is no need to send any data
         this->send_can_message_((pdo_id << 14) + 0x40 + this->local_node_id_, true);
     }
+
+    RawStateCommit ZehnderComfoAirQ::receive_duration_state(const std::vector<uint8_t> &message,
+                                                            uint16_t endpoint_id, uint32_t can_id, bool extended,
+                                                            bool remote_transmission_request)
+    {
+        // Exactly one decode of the declared UINT32 duration representation.
+        RepresentationValue value;
+        if (decode_representation(Representation::UINT32, message.data(), message.size(), 0, value) !=
+            DecodeStatus::OK)
+            return RawStateCommit::WIDTH_MISMATCH;
+
+        RawStateOrigin origin;
+        origin.can_id = can_id;
+        origin.extended = extended;
+        origin.remote_transmission_request = remote_transmission_request;
+
+        // The bridge receipt time is captured only for a validly received frame.
+        const uint32_t received_ms = millis();
+        return raw_state_store_.commit(endpoint_id, value, received_ms, origin);
+    }
+
+#if defined(USE_SENSOR) && defined(USE_TEXT_SENSOR)
+    void ZehnderComfoAirQ::publish_duration_state(sensor::Sensor *raw, text_sensor::TextSensor *formatted,
+                                                  const std::vector<uint8_t> &message, uint16_t endpoint_id,
+                                                  uint32_t can_id, bool extended, bool remote_transmission_request)
+    {
+        if (receive_duration_state(message, endpoint_id, can_id, extended, remote_transmission_request) !=
+            RawStateCommit::STORED)
+            return;
+
+        // Serve from the authoritative stored sample, not the local decode.
+        publish_stored_duration_(endpoint_id, raw, formatted);
+    }
+
+    void ZehnderComfoAirQ::publish_stored_duration_(uint16_t endpoint_id, sensor::Sensor *raw,
+                                                    text_sensor::TextSensor *formatted)
+    {
+        const DurationRawStateSample *current = raw_state_store_.get_raw_state(endpoint_id);
+        if (current == nullptr || current->representation != Representation::UINT32)
+            return;
+        // Own a snapshot for the whole publication. A reentrant receive in an
+        // entity callback may replace the slot; this event keeps its own value.
+        const DurationRawStateSample sample = *current;
+        const uint32_t seconds = uint32_t(sample.value.raw);
+        raw->publish_state(seconds);
+        formatted->publish_state(seconds_to_human_readable(seconds));
+    }
+#endif
 
     void ZehnderComfoAirQ::set_level(uint8_t level)
     {
