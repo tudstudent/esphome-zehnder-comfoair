@@ -156,8 +156,10 @@ Optional: for the ventilation card with the arrows, see [`docs/home-assistant/ex
 
 Raw CAN send/receive is handled by the component's transport boundary; see
 [docs/can-transport-boundary.md](docs/can-transport-boundary.md) for frame
-ownership, error behavior and the `zehnder_comfoair_q.on_frame` automation that
-production receive bindings use. See
+ownership, error behavior and the diagnostic `zehnder_comfoair_q.on_frame`
+automation. Production PDO receive/serving uses `pdo_selection` and result-gated
+`on_pdo` stored-only serving through the component's selected-PDO frame listener;
+see [docs/selected-pdo-raw-boundary.md](docs/selected-pdo-raw-boundary.md). See
 [docs/generic-listener-lifecycle.md](docs/generic-listener-lifecycle.md) for the
 bounded listener reservation, registration failure and connect freeze contract.
 
@@ -173,7 +175,12 @@ core retains canonical P2 representation values, exact encoded bytes,
 origin/time and accepted commit identity with explicit capacity, configure
 atomicity and partition-isolated identities. Selected samples are readable
 without HA entities or processing; entity serving is an optional consumer of the
-accepted stored state.
+accepted stored state. The separate definition catalogue, explicit selection and
+result-gated receive/serve pipeline are described in
+[docs/selected-pdo-raw-boundary.md](docs/selected-pdo-raw-boundary.md). The
+existing 46 PDO bindings' wire types, configuration, scaling, sentinels,
+application presentation, related controls and known limits are summarized in
+[docs/pdo-bindings.md](docs/pdo-bindings.md).
 
 ## Credits
 

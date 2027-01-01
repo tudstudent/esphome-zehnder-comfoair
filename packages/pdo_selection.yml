@@ -1,0 +1,49 @@
+# One explicit production selection authority for the 44 default PDO bindings.
+# Shared by the base/dashboard packages and the host fixture. request_ids stays
+# the independent ordered RTR source; this file never implies polling.
+zehnder_comfoair_q:
+  pdo_selection:
+    - {endpoint: 16,  receive: wildcard, cache: true, expose: true}
+    - {endpoint: 49,  receive: wildcard, cache: true, expose: true}
+    - {endpoint: 54,  receive: wildcard, cache: true, expose: true}
+    - {endpoint: 55,  receive: wildcard, cache: true, expose: true}
+    - {endpoint: 56,  receive: wildcard, cache: true, expose: true}
+    - {endpoint: 65,  receive: wildcard, cache: true, expose: true}
+    - {endpoint: 66,  receive: wildcard, cache: true, expose: true}
+    - {endpoint: 67,  receive: wildcard, cache: true, expose: true}
+    - {endpoint: 81,  receive: wildcard, cache: true, expose: true}
+    - {endpoint: 82,  receive: wildcard, cache: true, expose: true}
+    - {endpoint: 117, receive: wildcard, cache: true, expose: true}
+    - {endpoint: 118, receive: wildcard, cache: true, expose: true}
+    - {endpoint: 119, receive: wildcard, cache: true, expose: true}
+    - {endpoint: 120, receive: wildcard, cache: true, expose: true}
+    - {endpoint: 121, receive: wildcard, cache: true, expose: true}
+    - {endpoint: 122, receive: wildcard, cache: true, expose: true}
+    - {endpoint: 128, receive: wildcard, cache: true, expose: true}
+    - {endpoint: 129, receive: wildcard, cache: true, expose: true}
+    - {endpoint: 130, receive: wildcard, cache: true, expose: true}
+    - {endpoint: 192, receive: wildcard, cache: true, expose: true}
+    - {endpoint: 209, receive: wildcard, cache: true, expose: true}
+    - {endpoint: 210, receive: wildcard, cache: true, expose: true}
+    - {endpoint: 211, receive: wildcard, cache: true, expose: true}
+    - {endpoint: 212, receive: wildcard, cache: true, expose: true}
+    - {endpoint: 213, receive: wildcard, cache: true, expose: true}
+    - {endpoint: 214, receive: wildcard, cache: true, expose: true}
+    - {endpoint: 215, receive: wildcard, cache: true, expose: true}
+    - {endpoint: 216, receive: wildcard, cache: true, expose: true}
+    - {endpoint: 217, receive: wildcard, cache: true, expose: true}
+    - {endpoint: 218, receive: wildcard, cache: true, expose: true}
+    - {endpoint: 220, receive: wildcard, cache: true, expose: true}
+    - {endpoint: 221, receive: wildcard, cache: true, expose: true}
+    - {endpoint: 225, receive: wildcard, cache: true, expose: true}
+    - {endpoint: 227, receive: wildcard, cache: true, expose: true}
+    - {endpoint: 274, receive: wildcard, cache: true, expose: true}
+    - {endpoint: 275, receive: wildcard, cache: true, expose: true}
+    - {endpoint: 276, receive: wildcard, cache: true, expose: true}
+    - {endpoint: 277, receive: wildcard, cache: true, expose: true}
+    - {endpoint: 278, receive: wildcard, cache: true, expose: true}
+    - {endpoint: 290, receive: wildcard, cache: true, expose: true}
+    - {endpoint: 291, receive: wildcard, cache: true, expose: true}
+    - {endpoint: 292, receive: wildcard, cache: true, expose: true}
+    - {endpoint: 293, receive: wildcard, cache: true, expose: true}
+    - {endpoint: 294, receive: wildcard, cache: true, expose: true}

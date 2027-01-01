@@ -1,9 +1,10 @@
-"""Supplementary source checks for the P1 generic listener lifecycle.
+"""Supplementary source checks for the generic listener lifecycle and P4 composition.
 
 Runtime registration, rejection, lifetime and failure behavior are checked by
 tests/can_transport_checks.cpp (through tests/test_can_transport.py) and by
-tests/test_startup.py. This script only prevents the generic P1 seam from
-drifting toward protocol-specific or phantom internal-listener behavior.
+tests/test_startup.py. This script only prevents the generic transport seam
+from drifting and checks that the cumulative P4 selected-PDO root contributes
+its one real listener through the accepted pre-connect configuration seam.
 """
 
 from __future__ import annotations
@@ -99,7 +100,7 @@ def check_transport(header: str, implementation: str) -> None:
 
 
 def check_callers(trigger: str, root_header: str, root_source: str, codegen: str) -> None:
-    """Check construction-time raw trigger registration and protocol-neutral root codegen."""
+    """Check construction-time raw triggers and the P4 root's pre-connect registration."""
     require(
         "add_frame_listener(this)" in trigger and "mark_failed();" in trigger,
         "raw trigger construction must register and propagate failure explicitly",
@@ -109,34 +110,39 @@ def check_callers(trigger: str, root_header: str, root_source: str, codegen: str
         "the replaced setup-time raw trigger registration must be removed",
     )
     require(
-        "class ZehnderComfoAirQ : public PollingComponent" in root_header
-        and "public CanFrameListener" not in root_header,
-        "the P1 root must not register itself as an internal listener",
+        "class ZehnderComfoAirQ : public PollingComponent, public CanFrameListener" in root_header,
+        "the cumulative P4 selected-PDO root must implement CanFrameListener",
     )
     require(
-        "bool configure_frame_listeners(std::size_t capacity)" in root_header
-        and "this->transport_.reserve_frame_listeners(capacity)" in root_header,
-        "the root must expose the protocol-neutral reserve seam only",
+        "bool configure_frame_listeners(std::size_t listener_count)" in root_header
+        and "this->transport_.reserve_frame_listeners(listener_count)" in root_header
+        and "this->transport_.add_frame_listener(this)" in root_header
+        and "this->root_listener_registered_ = true;" in root_header,
+        "the root must reserve its slot, register itself before connect and record success",
     )
     require(
         "add_frame_listener" not in root_source and "configure_frame_listeners" not in root_source,
         "root setup must not add an internal listener or configure after construction",
     )
     require(
-        "listener_count = len(config.get(CONF_ON_FRAME, []))" in codegen,
-        "codegen must reserve exactly the configured raw on_frame trigger count",
+        "root_listener_registered_" in root_source and "mark_failed();" in root_source,
+        "root setup must surface a missing pre-connect listener configuration as failure",
     )
     require(
-        "configure_frame_listeners({listener_count})" in codegen
-        and "mark_failed();" in codegen,
-        "codegen must emit the reservation failure check",
+        "listener_count = 1 + len(config.get(CONF_ON_FRAME, []))" in codegen,
+        "codegen must reserve the internal PDO root plus each configured raw on_frame trigger",
     )
     require(
-        "CORE" not in codegen
-        and "zehnder_comfoair_read" not in codegen
-        and "command_sequence_guard" not in codegen
-        and "on_pdo" not in codegen,
-        "generic P1 codegen must not import read state, PDO callbacks or sequence guards",
+        "configure_frame_listeners({listener_count})" in codegen and "mark_failed();" in codegen,
+        "codegen must emit the reservation/registration failure check",
+    )
+    require(
+        "CORE" not in codegen and "zehnder_comfoair_read" not in codegen and "command_sequence_guard" not in codegen,
+        "P4 codegen must not import read state or sequence guards",
+    )
+    require(
+        "len(on_pdo)" in codegen and "ZEHNDER_PDO_COMMIT_CALLBACK_CAPACITY" in codegen,
+        "on_pdo callbacks stay bounded separately and are not counted as transport listeners",
     )
 
 
@@ -151,7 +157,7 @@ def main() -> None:
 
     check_transport(header, implementation)
     check_callers(trigger, root_header, root_source, codegen)
-    print("PASS: P1 generic listener source contract (supplementary to runtime checks)")
+    print("PASS: generic listener lifecycle and P4 root composition source contract (supplementary)")
 
 
 if __name__ == "__main__":

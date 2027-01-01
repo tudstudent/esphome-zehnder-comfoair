@@ -3,7 +3,7 @@
 // Shared pure representation contract for the established Zehnder wire types.
 //
 // The selector codes, declared widths, signedness and byte order match the
-// R1.10.0 protocol representation table. A selector always determines the
+// Shared protocol representation table. A selector always determines the
 // required width; a payload length never determines a type.
 //
 // Adopted decode support in this foundation:

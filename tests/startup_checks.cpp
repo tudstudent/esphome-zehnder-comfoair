@@ -6,19 +6,29 @@ bus.sent.clear();
 
 // The exact raw duration store stays empty until real telemetry arrives;
 // absence is distinct from the numeric value zero.
-check(id(comfoair).get_raw_state(81) == nullptr && id(comfoair).get_raw_state(82) == nullptr,
+check(id(comfoair).get_raw_state({81,true,0,0}) == nullptr && id(comfoair).get_raw_state({82,true,0,0}) == nullptr,
       "raw duration store has no sample before the first receive");
-check(id(comfoair).get_raw_state(80) == nullptr,
+check(id(comfoair).get_raw_state({80,true,0,0}) == nullptr,
       "unselected endpoints are absent from the raw store");
+
+// Raw publish callbacks fire before sensor filters, so malformed frames that
+// leave the displayed value unchanged are still detectable as a republish.
+static uint32_t fan_raw_publishes = 0;
+static uint32_t fan_text_publishes = 0;
+static uint32_t bypass_raw_publishes = 0;
+static uint32_t bypass_text_publishes = 0;
+id(next_fan_change_in_raw).add_on_raw_state_callback([](float) { ++fan_raw_publishes; });
+id(next_fan_change_in).add_on_raw_state_callback([](const std::string &) { ++fan_text_publishes; });
+id(next_bypass_change_in_raw).add_on_raw_state_callback([](float) { ++bypass_raw_publishes; });
+id(next_bypass_change_in).add_on_raw_state_callback([](const std::string &) { ++bypass_text_publishes; });
 
 // Independent value comparison proves a rejected frame cannot mutate any field
 // of the stored sample; comparing two pointers to the same mutable slot cannot.
-auto same_raw_sample = [](const zehnder_comfoair_q::DurationRawStateSample &left,
-                          const zehnder_comfoair_q::DurationRawStateSample &right) {
-  if (left.identity != right.identity || left.representation != right.representation ||
+auto same_raw_sample = [](const zehnder_comfoair_q::PdoStateSample &left,
+                          const zehnder_comfoair_q::PdoStateSample &right) {
+  if (left.commit_id != right.commit_id || left.identity.endpoint != right.identity.endpoint || left.identity.node != right.identity.node || left.identity.group != right.identity.group || left.identity.any_node != right.identity.any_node || left.representation != right.representation ||
       left.value.raw != right.value.raw || left.value.is_signed != right.value.is_signed ||
-      left.encoded_length != right.encoded_length || left.text_length != right.text_length ||
-      left.received_ms != right.received_ms || left.commit_id != right.commit_id ||
+      left.encoded_length != right.encoded_length || left.received_ms != right.received_ms ||
       left.origin.can_id != right.origin.can_id || left.origin.extended != right.origin.extended ||
       left.origin.remote_transmission_request != right.origin.remote_transmission_request)
     return false;
@@ -78,20 +88,54 @@ for (const auto &entry : std::vector<std::pair<uint16_t, sensor::Sensor *>>{
   bus.receive(entry.first, std::vector<uint8_t>{0x40, 0x9c}); // 40000 unsigned
   check(entry.second->get_raw_state() == 40000, "documented UINT16 PDO retains values above 32767");
 }
-bus.receive(276, std::vector<uint8_t>{0x85, 0xff}); // -123 tenths C
-check(std::abs(id(outdoor_air_temp).state + 12.3f) < 0.001f, "INT16 PDO preserves negative temperature");
+// Existing production BOOL bindings 210/211 (Heating/Cooling Season): any
+// non-zero wire byte normalizes to canonical true and refreshes both the exact
+// store and the real on_pdo serving entities without transmitting.
+bus.receive(210, std::vector<uint8_t>{0xff});
+const auto *heating_ff = id(comfoair).get_raw_state({210,true,0,0});
+check(heating_ff != nullptr && heating_ff->representation == zehnder_comfoair_q::Representation::BOOL &&
+      heating_ff->value.raw == 1 && !heating_ff->value.is_signed &&
+      heating_ff->encoded_length == 1 && heating_ff->encoded[0] == 0xff &&
+      heating_ff->origin.can_id == ((210u << 14) | 0x41) && heating_ff->commit_id != 0,
+      "PDO 210 ff stores canonical BOOL true with the original byte and origin");
+check(id(heating_season_raw).get_raw_state() == 1 && id(heating_season).state,
+      "PDO 210 ff publishes Heating Season true through production serving");
+bus.receive(211, std::vector<uint8_t>{0x02});
+const auto *cooling_two = id(comfoair).get_raw_state({211,true,0,0});
+check(cooling_two != nullptr && cooling_two->representation == zehnder_comfoair_q::Representation::BOOL &&
+      cooling_two->value.raw == 1 && cooling_two->encoded_length == 1 &&
+      cooling_two->encoded[0] == 0x02,
+      "PDO 211 02 stores canonical BOOL true with the original byte");
+check(id(cooling_season_raw).get_raw_state() == 1 && id(cooling_season).state,
+      "PDO 211 02 publishes Cooling Season true through production serving");
+bus.receive(210, std::vector<uint8_t>{0x00});
+check(id(heating_season_raw).get_raw_state() == 0 && !id(heating_season).state,
+      "PDO 210 00 publishes Heating Season false");
+const auto *heating_before_malformed = id(comfoair).get_raw_state({210,true,0,0});
+const zehnder_comfoair_q::PdoStateSample heating_snapshot = *heating_before_malformed;
+bus.receive(210, std::vector<uint8_t>{0x01, 0x02});
+const auto *heating_after_malformed = id(comfoair).get_raw_state({210,true,0,0});
+check(heating_after_malformed != nullptr &&
+      same_raw_sample(heating_snapshot, *heating_after_malformed) &&
+      !id(heating_season).state,
+      "wrong-width BOOL frame retains last-good store and published state");
+check(bus.sent.empty(), "BOOL 210/211 feedback publishes without transmitting");
+bus.receive(276, std::vector<uint8_t>{0x85, 0xff}); // -123 raw; configured app raw/10 presentation
+check(std::abs(id(outdoor_air_temp).state + 12.3f) < 0.001f, "INT16 PDO preserves negative raw/10 application presentation");
 for (const auto &payload : std::vector<std::vector<uint8_t>>{{}, {1, 2, 3}, {1, 2, 3, 4, 5}}) {
   bus.receive(129, payload);
   check(id(energy_ytd).get_raw_state() == 40000, "unsupported PDO widths do not publish invented state");
 }
 check(bus.sent.empty(), "numeric PDO decoding never sends control commands");
 
+const uint32_t fan_raw_before_valid = fan_raw_publishes;
+const uint32_t fan_text_before_valid = fan_text_publishes;
 const uint32_t fan_before = millis();
 bus.receive(81, std::vector<uint8_t>{0x00, 0x00, 0x00, 0x80});
 const uint32_t fan_after = millis();
-const auto *fan_sample = id(comfoair).get_raw_state(81);
+const auto *fan_sample = id(comfoair).get_raw_state({81,true,0,0});
 check(fan_sample != nullptr && fan_sample->representation == zehnder_comfoair_q::Representation::UINT32 &&
-      fan_sample->identity == 81 && fan_sample->value.raw == 0x80000000u && fan_sample->encoded_length == 4 &&
+      fan_sample->value.raw == 0x80000000u && fan_sample->encoded_length == 4 &&
       fan_sample->encoded[0] == 0x00 && fan_sample->encoded[1] == 0x00 &&
       fan_sample->encoded[2] == 0x00 && fan_sample->encoded[3] == 0x80,
       "duration 81 stores the exact UINT32 bits and original encoded bytes");
@@ -101,59 +145,64 @@ check(fan_sample != nullptr && fan_sample->origin.can_id == ((81u << 14) | 0x41)
 check(fan_sample != nullptr && fan_sample->received_ms >= fan_before &&
       fan_sample->received_ms <= fan_after,
       "duration 81 receipt timestamp is the bridge receive time");
-check(id(next_fan_change_in).state == "24855d3h14m8s", "UINT32 duration above INT32_MAX is not a no-change sentinel");
+check(id(next_fan_change_in).state == "24855d3h14m8s", "UINT32 above INT32_MAX keeps exact application duration text");
 check(id(next_fan_change_in_raw).get_raw_state() == 2147483648.0f,
       "UINT32 duration above INT32_MAX keeps the exact raw boundary");
+check(fan_raw_publishes == fan_raw_before_valid + 1 &&
+      fan_text_publishes == fan_text_before_valid + 1,
+      "a stored duration publishes each existing entity exactly once");
 check(fan_sample != nullptr && fan_sample->commit_id != 0,
       "duration 81 stores a nonzero accepted commit identity");
-const zehnder_comfoair_q::DurationRawStateSample first_fan_snapshot = *fan_sample;
+const zehnder_comfoair_q::PdoStateSample first_fan_snapshot = *fan_sample;
 bus.receive(81, std::vector<uint8_t>{0x00, 0x00, 0x00, 0x80});
-const auto *repeated_fan = id(comfoair).get_raw_state(81);
+const auto *repeated_fan = id(comfoair).get_raw_state({81,true,0,0});
 check(repeated_fan != nullptr && repeated_fan->value.raw == 0x80000000u &&
       repeated_fan->commit_id == first_fan_snapshot.commit_id + 1,
       "repeated identical duration receive gets a fresh accepted commit identity");
 check(first_fan_snapshot.commit_id != 0 && first_fan_snapshot.value.raw == 0x80000000u,
       "copied duration snapshot retains its original identity and value");
-check(id(comfoair).get_raw_state(82) == nullptr,
+check(id(comfoair).get_raw_state({82,true,0,0}) == nullptr,
       "duration 82 stays absent while only 81 has been received");
 bus.receive(82, std::vector<uint8_t>{0xfe, 0xff, 0xff, 0xff});
-const auto *bypass_sample = id(comfoair).get_raw_state(82);
+const auto *bypass_sample = id(comfoair).get_raw_state({82,true,0,0});
 check(bypass_sample != nullptr && bypass_sample->value.raw == 0xfffffffeu &&
       bypass_sample->encoded_length == 4 &&
       bypass_sample->encoded[0] == 0xfe && bypass_sample->encoded[1] == 0xff &&
       bypass_sample->encoded[2] == 0xff && bypass_sample->encoded[3] == 0xff,
-      "duration 82 stores the adjacent-sentinel UINT32 exactly");
-check(id(next_bypass_change_in).state == "49710d6h28m14s", "UINT32 duration adjacent to sentinel remains exact");
+      "duration 82 stores the all-ones-adjacent UINT32 exactly");
+check(id(next_bypass_change_in).state == "49710d6h28m14s", "UINT32 adjacent to all-ones keeps exact application duration text");
 
 // Serving reentry: an entity callback receives the outer stored sample and
-// triggers a nested real RX commit. The callback-owned snapshot and the outer
-// formatted publication must retain the outer event identity and value.
+// triggers a nested real RX commit. The callback-owned snapshot, all event
+// callbacks and the outer formatted publication must retain the outer event
+// identity/value while the exact store advances to the nested commit.
 static bool reentry_active = false;
 static bool reentry_outer_seen = false;
-static zehnder_comfoair_q::DurationRawStateSample reentry_outer_sample;
+static zehnder_comfoair_q::PdoStateSample reentry_outer_sample;
 static uint64_t reentry_nested_commit_id = 0;
 id(next_fan_change_in_raw).add_on_raw_state_callback([](float) {
   if (!reentry_active)
     return;
   reentry_active = false;
-  const auto *current = id(comfoair).get_raw_state(81);
+  const auto *current = id(comfoair).get_raw_state({81,true,0,0});
   if (current == nullptr)
     return;
   reentry_outer_sample = *current;
   reentry_outer_seen = true;
   id(test_bus).receive(81, std::vector<uint8_t>{9, 0, 0, 0});
-  const auto *nested = id(comfoair).get_raw_state(81);
+  const auto *nested = id(comfoair).get_raw_state({81,true,0,0});
   if (nested != nullptr)
     reentry_nested_commit_id = nested->commit_id;
 });
 reentry_active = true;
 bus.receive(81, std::vector<uint8_t>{7, 0, 0, 0});
 check(reentry_outer_seen && reentry_outer_sample.value.raw == 7 &&
-      reentry_outer_sample.commit_id != 0,
+      reentry_outer_sample.commit_id != 0 &&
+      reentry_outer_sample.identity.endpoint == 81,
       "reentrant duration callback observes the outer event sample identity");
 check(reentry_nested_commit_id == reentry_outer_sample.commit_id + 1,
       "nested real RX during duration publication allocates the next identity");
-const auto *reentrant_final = id(comfoair).get_raw_state(81);
+const auto *reentrant_final = id(comfoair).get_raw_state({81,true,0,0});
 check(reentrant_final != nullptr && reentrant_final->value.raw == 9 &&
       reentrant_final->commit_id == reentry_nested_commit_id,
       "nested real RX replaces stored state while callback snapshot keeps outer identity");
@@ -161,19 +210,28 @@ check(id(next_fan_change_in).state == "7s",
       "outer formatted duration keeps its own event value through reentry");
 
 bus.receive(81, std::vector<uint8_t>{0xff, 0xff, 0xff, 0xff});
-fan_sample = id(comfoair).get_raw_state(81);
+fan_sample = id(comfoair).get_raw_state({81,true,0,0});
 check(fan_sample != nullptr && fan_sample->value.raw == 0xffffffffu &&
       fan_sample->encoded[0] == 0xff && fan_sample->encoded[3] == 0xff,
-      "all-ones sentinel is stored exactly, not as zero or absence");
-check(id(next_fan_change_in).state == "n/a", "all-ones duration sentinel means no scheduled change");
+      "all-ones UINT32 is stored exactly, not as zero or absence");
+check(id(next_fan_change_in).state == "n/a", "application duration presentation renders all-ones as n/a");
 check(id(next_fan_change_in_raw).get_raw_state() > 0,
-      "sentinel is not filtered out of the existing raw publication");
-const zehnder_comfoair_q::DurationRawStateSample bypass_snapshot = *bypass_sample;
+      "all-ones UINT32 is not filtered out of the existing raw publication");
+const zehnder_comfoair_q::PdoStateSample bypass_snapshot = *bypass_sample;
+const uint32_t fan_raw_before_malformed = fan_raw_publishes;
+const uint32_t fan_text_before_malformed = fan_text_publishes;
+const uint32_t bypass_raw_before_malformed = bypass_raw_publishes;
+const uint32_t bypass_text_before_malformed = bypass_text_publishes;
 bus.receive(82, std::vector<uint8_t>{1, 2, 3});
 check(id(next_bypass_change_in).state == "49710d6h28m14s", "malformed duration does not replace real state");
-const auto *bypass_after_malformed = id(comfoair).get_raw_state(82);
+const auto *bypass_after_malformed = id(comfoair).get_raw_state({82,true,0,0});
 check(bypass_after_malformed != nullptr && same_raw_sample(bypass_snapshot, *bypass_after_malformed),
       "malformed duration leaves the entire prior sample, origin and timestamp intact");
+check(fan_raw_publishes == fan_raw_before_malformed &&
+      fan_text_publishes == fan_text_before_malformed &&
+      bypass_raw_publishes == bypass_raw_before_malformed &&
+      bypass_text_publishes == bypass_text_before_malformed,
+      "malformed duration does not republish either entity");
 check(bus.sent.empty(), "duration PDO feedback is read-only");
 
 // Wrong-width duration frames must leave the stored sample and both published
@@ -183,20 +241,59 @@ bus.receive(82, std::vector<uint8_t>{0x00, 0x00, 0x00, 0x80});
 check(id(next_bypass_change_in_raw).get_raw_state() == 2147483648.0f &&
       id(next_bypass_change_in).state == "24855d3h14m8s",
       "UINT32 duration raw boundary and formatted text stay exact");
-const auto *bypass_before_widths = id(comfoair).get_raw_state(82);
-const zehnder_comfoair_q::DurationRawStateSample bypass_widths_snapshot = *bypass_before_widths;
+const auto *bypass_before_widths = id(comfoair).get_raw_state({82,true,0,0});
+const zehnder_comfoair_q::PdoStateSample bypass_widths_snapshot = *bypass_before_widths;
 const float bypass_widths_published = id(next_bypass_change_in_raw).get_raw_state();
+const uint32_t fan_raw_before_widths = fan_raw_publishes;
+const uint32_t fan_text_before_widths = fan_text_publishes;
+const uint32_t bypass_raw_before_widths = bypass_raw_publishes;
+const uint32_t bypass_text_before_widths = bypass_text_publishes;
 for (size_t width = 0; width <= 8; width++) {
   if (width == 4) continue;
   bus.receive(82, std::vector<uint8_t>(width, 0x11));
-  const auto *current = id(comfoair).get_raw_state(82);
+  const auto *current = id(comfoair).get_raw_state({82,true,0,0});
   check(current != nullptr && same_raw_sample(bypass_widths_snapshot, *current),
         "wrong-width duration preserves the entire stored sample, origin and timestamp");
   check(id(next_bypass_change_in_raw).get_raw_state() == bypass_widths_published &&
         id(next_bypass_change_in).state == "24855d3h14m8s",
         "wrong-width duration preserves both raw and formatted state");
+  check(fan_raw_publishes == fan_raw_before_widths &&
+        fan_text_publishes == fan_text_before_widths &&
+        bypass_raw_publishes == bypass_raw_before_widths &&
+        bypass_text_publishes == bypass_text_before_widths,
+        "wrong-width duration does not republish either entity");
 }
 check(bus.sent.empty(), "duration PDO feedback is read-only");
+
+// The component receive entry enforces the same frame class and identity as the
+// production filtered route for direct callers, without changing the store.
+const auto *fan_before_direct_rejections = id(comfoair).get_raw_state({81,true,0,0});
+const zehnder_comfoair_q::PdoStateSample fan_direct_snapshot = *fan_before_direct_rejections;
+const uint32_t fan_raw_before_direct = fan_raw_publishes;
+const uint32_t fan_text_before_direct = fan_text_publishes;
+check(id(comfoair).receive_pdo(81, std::vector<uint8_t>{0, 0, 0, 0},
+                               (81u << 14) | 0x41, true, true) ==
+          zehnder_comfoair_q::PdoReceiveResult::REJECTED_FRAME,
+      "direct receive rejects an RTR frame");
+check(id(comfoair).receive_pdo(81, std::vector<uint8_t>{0, 0, 0, 0},
+                               (81u << 14) | 0x41, false, false) ==
+          zehnder_comfoair_q::PdoReceiveResult::REJECTED_FRAME,
+      "direct receive rejects a standard (non-extended) frame");
+check(id(comfoair).receive_pdo(81, std::vector<uint8_t>{0, 0, 0, 0},
+                               (81u << 14) | 0x41 | 0x10000000u, true, false) ==
+          zehnder_comfoair_q::PdoReceiveResult::REJECTED_FRAME,
+      "direct receive rejects a frame with identifier bit 28 set");
+check(id(comfoair).receive_pdo(82, std::vector<uint8_t>{0, 0, 0, 0},
+                               (81u << 14) | 0x41, true, false) ==
+          zehnder_comfoair_q::PdoReceiveResult::REJECTED_FRAME,
+      "direct receive rejects a frame whose identity disagrees with the endpoint");
+check(id(comfoair).get_raw_state({81,true,0,0}) != nullptr &&
+      same_raw_sample(fan_direct_snapshot, *id(comfoair).get_raw_state({81,true,0,0})) &&
+      id(comfoair).get_raw_state({82,true,0,0}) != nullptr,
+      "direct receive rejections leave stored samples untouched");
+check(fan_raw_publishes == fan_raw_before_direct && fan_text_publishes == fan_text_before_direct,
+      "direct receive rejections do not republish duration entities");
+check(bus.sent.empty(), "direct receive rejections send no commands");
 
 for (const auto &entry : std::vector<std::pair<std::vector<uint8_t>, float>>{
          {{0, 0}, 0}, {{0x2c, 0x01}, 300}, {{0xff, 0xff}, 65535}}) {
@@ -215,7 +312,7 @@ for (const auto &entry : std::vector<std::pair<std::vector<uint8_t>, std::string
          {{0, 0, 0, 0, 0, 0x20, 0, 0x80}, "0x8000200000000000: Unknown(bit 63)"}}) {
   bus.receive(230, entry.first);
   check(id(airflow_constraints).state == entry.second,
-        "constraints retain all bits and interpret validity, grouped reasons and high/unknown bits");
+        "configured constraints text retains exact hex and application bit-label presentation");
 }
 bus.receive(230, std::vector<uint8_t>{1});
 check(id(airflow_constraints).state == "0x8000200000000000: Unknown(bit 63)" && bus.sent.empty(),
@@ -377,13 +474,14 @@ check(bus.sent.size() == 2 && bus.sent[1].data[6] == 0,
 
 bus.sent.clear();
 
-// The four configured raw triggers registered during construction, before setup
-// connected the transport. The registry is now frozen and failed constructions
-// expose ESPHome's failed state without changing the active listeners.
+// The selected-PDO root registered before connect, and the configured raw
+// diagnostic trigger registered during construction before setup connected the
+// transport. The registry is now frozen and failed constructions expose
+// ESPHome's failed state without changing the active listeners.
 check(!id(comfoair).is_failed(), "component with configured raw listeners completed setup");
-check(!id(comfoair).get_transport()->reserve_frame_listeners(5),
+check(!id(comfoair).get_transport()->reserve_frame_listeners(2),
       "transport listener budget is locked after setup connect");
-check(!id(comfoair).configure_frame_listeners(5),
+check(!id(comfoair).configure_frame_listeners(2),
       "root listener configuration is refused after setup connect");
 {
   zehnder_comfoair_q::CanFrameTrigger late(id(comfoair).get_transport(), 0, 0, true);
@@ -406,3 +504,108 @@ check(!id(comfoair).configure_frame_listeners(5),
   zehnder_comfoair_q::CanFrameTrigger orphan(nullptr, 0, 0, true);
   check(orphan.is_failed(), "raw trigger construction reports a missing parent transport");
 }
+
+// Every migrated binding uses the actual transport/store route in this build.
+struct ExpectedPdo { uint16_t endpoint; zehnder_comfoair_q::Representation type; unsigned width; };
+const ExpectedPdo migrated[] = {
+    {16, zehnder_comfoair_q::Representation::UINT8, 1},
+    {49, zehnder_comfoair_q::Representation::UINT8, 1},
+    {54, zehnder_comfoair_q::Representation::UINT8, 1},
+    {55, zehnder_comfoair_q::Representation::UINT8, 1},
+    {56, zehnder_comfoair_q::Representation::UINT8, 1},
+    {65, zehnder_comfoair_q::Representation::UINT8, 1},
+    {66, zehnder_comfoair_q::Representation::UINT8, 1},
+    {67, zehnder_comfoair_q::Representation::UINT8, 1},
+    {81, zehnder_comfoair_q::Representation::UINT32, 4},
+    {82, zehnder_comfoair_q::Representation::UINT32, 4},
+    {117, zehnder_comfoair_q::Representation::UINT8, 1},
+    {118, zehnder_comfoair_q::Representation::UINT8, 1},
+    {119, zehnder_comfoair_q::Representation::UINT16, 2},
+    {120, zehnder_comfoair_q::Representation::UINT16, 2},
+    {121, zehnder_comfoair_q::Representation::UINT16, 2},
+    {122, zehnder_comfoair_q::Representation::UINT16, 2},
+    {128, zehnder_comfoair_q::Representation::UINT16, 2},
+    {129, zehnder_comfoair_q::Representation::UINT16, 2},
+    {130, zehnder_comfoair_q::Representation::UINT16, 2},
+    {192, zehnder_comfoair_q::Representation::UINT16, 2},
+    {209, zehnder_comfoair_q::Representation::INT16, 2},
+    {210, zehnder_comfoair_q::Representation::BOOL, 1},
+    {211, zehnder_comfoair_q::Representation::BOOL, 1},
+    {212, zehnder_comfoair_q::Representation::INT16, 2},
+    {213, zehnder_comfoair_q::Representation::UINT16, 2},
+    {214, zehnder_comfoair_q::Representation::UINT16, 2},
+    {215, zehnder_comfoair_q::Representation::UINT16, 2},
+    {216, zehnder_comfoair_q::Representation::UINT16, 2},
+    {217, zehnder_comfoair_q::Representation::UINT16, 2},
+    {218, zehnder_comfoair_q::Representation::UINT16, 2},
+    {220, zehnder_comfoair_q::Representation::INT16, 2},
+    {221, zehnder_comfoair_q::Representation::INT16, 2},
+    {225, zehnder_comfoair_q::Representation::UINT8, 1},
+    {226, zehnder_comfoair_q::Representation::UINT16, 2},
+    {227, zehnder_comfoair_q::Representation::UINT8, 1},
+    {230, zehnder_comfoair_q::Representation::UINT64, 8},
+    {274, zehnder_comfoair_q::Representation::INT16, 2},
+    {275, zehnder_comfoair_q::Representation::INT16, 2},
+    {276, zehnder_comfoair_q::Representation::INT16, 2},
+    {277, zehnder_comfoair_q::Representation::INT16, 2},
+    {278, zehnder_comfoair_q::Representation::INT16, 2},
+    {290, zehnder_comfoair_q::Representation::UINT8, 1},
+    {291, zehnder_comfoair_q::Representation::UINT8, 1},
+    {292, zehnder_comfoair_q::Representation::UINT8, 1},
+    {293, zehnder_comfoair_q::Representation::UINT8, 1},
+    {294, zehnder_comfoair_q::Representation::UINT8, 1}
+};
+for (const auto &expected : migrated) {
+  bus.receive(expected.endpoint, std::vector<uint8_t>(expected.width,0));
+  const auto *sample = id(comfoair).get_raw_state({expected.endpoint,true,0,0});
+  check(sample && sample->representation == expected.type && sample->encoded_length == expected.width && sample->value.raw == 0,
+        "all46 real selected receive bindings commit their declared exact type/width");
+}
+// Group-independent passive receive on the real transport listener for all46:
+// rotate representative non-bit0 groups including zero/high-bit; exact group,
+// node and full origin survive while production stored-only serving runs.
+const uint8_t non_bit0_groups[] = {0, 2, 4, 0x2a, 0x80};
+for (size_t i = 0; i < sizeof(migrated) / sizeof(migrated[0]); ++i) {
+  const auto &expected = migrated[i];
+  const uint8_t group = non_bit0_groups[i % (sizeof(non_bit0_groups) / sizeof(non_bit0_groups[0]))];
+  const uint32_t can_id = (uint32_t(expected.endpoint) << 14) | (uint32_t(group) << 6) | 1u;
+  bus.receive_with_id(can_id, std::vector<uint8_t>(expected.width, 0));
+  const auto *sample = id(comfoair).get_raw_state({expected.endpoint,true,0,0});
+  check(sample && sample->representation == expected.type && sample->encoded_length == expected.width &&
+        sample->value.raw == 0 && sample->identity.group == group && sample->identity.node == 1 &&
+        sample->origin.can_id == can_id && sample->origin.extended && !sample->origin.remote_transmission_request,
+        "all46 real selected receive bindings admit non-bit0 groups and retain exact provenance");
+}
+bus.receive_with_id((276u << 14) | (0x2au << 6) | 1u, std::vector<uint8_t>{0x85, 0xff});
+const auto *temperature_group = id(comfoair).get_raw_state({276,true,0,0});
+check(temperature_group != nullptr && temperature_group->identity.group == 0x2a &&
+      temperature_group->origin.can_id == ((276u << 14) | (0x2au << 6) | 1u) &&
+      std::abs(id(outdoor_air_temp).state + 12.3f) < 0.001f,
+      "default276 non-bit0 group reaches store and stored-only serving");
+bus.receive_with_id((81u << 14) | (0x80u << 6) | 1u, std::vector<uint8_t>{7, 0, 0, 0});
+const auto *duration_group = id(comfoair).get_raw_state({81,true,0,0});
+check(duration_group != nullptr && duration_group->identity.group == 0x80 &&
+      duration_group->origin.can_id == ((81u << 14) | (0x80u << 6) | 1u) &&
+      id(next_fan_change_in).state == "7s",
+      "duration81 high-bit group reaches store and stored-only serving");
+bus.receive_with_id((226u << 14) | (0x2au << 6) | 1u, std::vector<uint8_t>{0x2c, 0x01});
+const auto *modulated_group = id(comfoair).get_raw_state({226,true,0,0});
+check(modulated_group != nullptr && modulated_group->identity.group == 0x2a &&
+      modulated_group->origin.can_id == ((226u << 14) | (0x2au << 6) | 1u) &&
+      id(modulated_fan_speed).state == 300,
+      "optional226 non-bit0 group reaches store and stored-only serving");
+check(bus.sent.empty(), "all46 telemetry and stored-only serving do not send controls");
+bus.receive(230,std::vector<uint8_t>{255,255,255,255,255,255,255,255});
+const auto *wide = id(comfoair).get_raw_state({230,true,0,0});
+check(wide && wide->value.raw == UINT64_MAX, "optional230 exact all-bits raw store");
+const float power_before_wide = id(power).state;
+check(wide && !zehnder_comfoair_q::serve_pdo_sensor(id(comfoair), id(power), {230,true,0,0}, wide->received_ms, wide->commit_id) &&
+      (id(power).state == power_before_wide || (std::isnan(id(power).state) && std::isnan(power_before_wide))),
+      "wide float serving refuses silent rounding");
+check(wide && zehnder_comfoair_q::serve_pdo_text(id(comfoair), id(airflow_constraints), {230,true,0,0}, wide->received_ms, wide->commit_id) &&
+      id(airflow_constraints).state == "18446744073709551615", "optional exact decimal text serving retains UINT64_MAX");
+check(wide && !zehnder_comfoair_q::serve_pdo_text(id(comfoair), id(airflow_constraints), {230,true,0,0}, wide->received_ms+1, wide->commit_id),
+      "stored-only serving rejects a different event timestamp");
+bus.receive(49,255);
+bus.receive(65,0);
+bus.sent.clear();

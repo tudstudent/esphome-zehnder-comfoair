@@ -3,8 +3,9 @@
 This test intentionally does not import or build ESPHome: the store header must
 stay a standalone, explicitly selected, exact-value contract consuming the shared
 P2 representation definitions with no sensor, clock, logging or CAN dependency.
+The checks also include the migrated P4 selected-PDO policy/identity coverage.
 See tests/test_startup.py for the real ESPHome host runtime that exercises the
-duration receive/store/serve path.
+selected PDO receive/store/serve path.
 """
 
 from __future__ import annotations
