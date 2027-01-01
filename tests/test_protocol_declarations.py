@@ -310,12 +310,6 @@ def main() -> None:
     assert sum(1 for item in properties if item["selector"] == 9) == 9
     assert sum(1 for item in properties if item["selector"] == 11) == 5
 
-    node_text = next(item for item in properties if item["unit"] == 1 and item["property"] == 8 and item["profile"] == "comfoair")
-    node_text_facts = node_text["text"]
-    assert node_text_facts is not None
-    assert node_text["type"] == "text" and node_text["width"] is None
-    assert node_text_facts["read_decode"]["max_bytes"] == 32
-    assert node_text_facts["multi_get"] is True
     node_serial = next(
         item for item in properties if item["unit"] == 1 and item["property"] == 4 and item["profile"] == "comfoair"
     )
@@ -335,18 +329,62 @@ def main() -> None:
         row["profile"] == "comfoair" and row["unit"] == 37 and row["property"] == 1 and row["subunit_scope"]["kind"] == "range"
         for row in properties
     )
+    for prop_id, capacity in ((8, 32), (11, 32), (12, 32), (13, 3)):
+        row = next(
+            item for item in properties if item["profile"] == "comfoair" and item["unit"] == 1 and item["property"] == prop_id
+        )
+        facts = row["text"]
+        assert facts is not None
+        assert (row["selector"], row["type"], row["width"], row["signedness"]) == (9, "text", None, "text")
+        assert row["read"] == {
+            "supported": True,
+            "type_byte": "actual",
+            "range_query": "not-rangeable",
+            "side_effects": "none-proven",
+        }
+        assert row["eligibility"] == "review-only"
+        assert row["gate"] == {"kind": "none", "detail": "GET getter is pure and ungated; GET side-effects none-proven"}
+        assert set_facts_of(row) == {
+            "gate": {
+                "kind": "application-mode-4-5",
+                "detail": "SET requires application mode 4/5; outside returns 0x1F; mode >8 asserts",
+            },
+            "text_max_bytes": capacity,
+        }
+        assert facts == {
+            "oem_input_capacity_bytes": None,
+            "capacity_source": "caller-local",
+            "nul_terminated": True,
+            "nul_in_capacity": "unverified",
+            "read_decode": {"mode": "caller-local", "max_bytes": None},
+            "write_bound": {"max_bytes": capacity},
+            "multi_get": True,
+            "local_encoded_capacity_incl_nul": capacity,
+        }
     hmi_text = next(item for item in properties if item["unit"] == 26 and item["property"] == 4 and item["profile"] == "comfoair")
     hmi_text_facts = hmi_text["text"]
     assert hmi_text_facts is not None
-    assert hmi_text_facts["read_decode"]["max_bytes"] == 32
-    assert hmi_text_facts["multi_get"] is True
+    assert (hmi_text["selector"], hmi_text["type"], hmi_text["width"]) == (9, "text", None)
+    assert hmi_text["eligibility"] == "control"
+    assert hmi_text["gate"] == {"kind": "none", "detail": "none"}
+    assert "set_facts" not in hmi_text
+    assert hmi_text_facts == {
+        "oem_input_capacity_bytes": None,
+        "capacity_source": "caller-local",
+        "nul_terminated": True,
+        "nul_in_capacity": "unverified",
+        "read_decode": {"mode": "caller-local", "max_bytes": None},
+        "write_bound": {"max_bytes": 32},
+        "multi_get": True,
+        "local_encoded_capacity_incl_nul": 32,
+    }
     node20 = next(item for item in properties if item["profile"] == "comfoair" and item["unit"] == 1 and item["property"] == 20)
     node20_text = node20["text"]
     assert node20_text is not None
     assert node20["eligibility"] == "review-only"
     assert node20["gate"] == {"kind": "none", "detail": "GET has no mode or empty-text gate; NUL-only text results are valid"}
     assert "set_facts" in node20
-    assert node20["set_facts"] == {
+    assert set_facts_of(node20) == {
         "gate": {"kind": "none", "detail": "No mode gate; SET rejects an empty first byte"},
         "rejects_empty_first_byte": True,
         "text_max_bytes": 32,
@@ -357,24 +395,136 @@ def main() -> None:
     assert node20_text["local_encoded_capacity_incl_nul"] == 32
     assert node20_text["multi_get"] is True and node20_text["nul_terminated"] is True
     assert node20_text["nul_in_capacity"] == "unverified"
-    for prop_id, capacity in ((8, 32), (11, 32), (12, 32), (13, 3)):
-        row = next(
-            item for item in properties if item["profile"] == "comfoair" and item["unit"] == 1 and item["property"] == prop_id
-        )
-        facts = row["text"]
-        assert facts is not None
-        assert row["eligibility"] == "review-only"
+    assert not any(row["text"] and row["text"]["capacity_source"] == "accepted-oem-input" for row in properties)
+    for row_index, identity, selector, type_name, signedness in (
+        (66, (30, 10), 6, "int16", "signed"),
+        (72, (30, 17), 2, "uint16", "unsigned"),
+    ):
+        row = properties[row_index]
+        assert (
+            row["profile"],
+            row["unit"],
+            row["property"],
+            row["selector"],
+            row["type"],
+            row["width"],
+            row["signedness"],
+            row["endianness"],
+        ) == ("comfoair", *identity, selector, type_name, 2, signedness, "little")
+        assert row["subunit_scope"] == {"kind": "range", "first": 1, "last": 1}
+        assert row["eligibility"] == "control"
+        assert row["read"] == {
+            "supported": True,
+            "type_byte": "actual",
+            "range_query": "range+step",
+            "side_effects": "none-proven",
+        }
         assert row["gate"] == {
+            "kind": "none",
+            "detail": "GET getter ungated; SET-only condition recorded in set_facts; GET side-effects none-proven",
+        }
+        assert set_facts_of(row) == {
+            "gate": {
+                "kind": "set-only-condition",
+                "detail": "SET requires its condition to be satisfied; if false, SET returns status 0x20; not a GET gate",
+            }
+        }
+        assert row["text"] is None
+    assert not any(row["gate"] == {"kind": "unresolved-or-conditional", "detail": ""} for row in properties)
+    assert not any(
+        row["gate"]
+        == {
             "kind": "unresolved-or-conditional",
             "detail": "GET gate not demonstrated; SET-only mode condition recorded in set_facts",
         }
-        assert "set_facts" in row
-        assert row["set_facts"] == {
-            "gate": {"kind": "application-mode-4-5", "detail": ": state in {4,5} >8 asserts"},
-            "text_max_bytes": capacity,
+        for row in properties
+    )
+
+    valve02 = properties[17]
+    assert (
+        valve02["profile"],
+        valve02["unit"],
+        valve02["property"],
+        valve02["selector"],
+        valve02["type"],
+        valve02["width"],
+        valve02["eligibility"],
+    ) == ("comfoair", 22, 2, 2, "uint16", 2, "review-only")
+    assert valve02["subunit_scope"] == {"kind": "range", "first": 1, "last": 2}
+    assert valve02["read"] == {
+        "supported": True,
+        "type_byte": "actual",
+        "range_query": "range+step",
+        "side_effects": "none-proven",
+    }
+    assert valve02["gate"] == {"kind": "none", "detail": "GET reads feedback field; ungated; GET side-effects none-proven"}
+    assert set_facts_of(valve02) == {
+        "gate": {
+            "kind": "application-mode-4-5",
+            "detail": "SET requires application mode 4/5; outside returns 0x1F; "
+            "raw > 1000 reaches no-return assert, not a normal 0x1E range error",
         }
-        assert facts["read_decode"]["max_bytes"] == capacity and facts["write_bound"] == {"max_bytes": capacity}
-        assert facts["multi_get"] is True
+    }
+    preheater04 = properties[25]
+    assert (
+        preheater04["profile"],
+        preheater04["unit"],
+        preheater04["property"],
+        preheater04["selector"],
+        preheater04["type"],
+        preheater04["width"],
+        preheater04["eligibility"],
+    ) == ("comfoair", 25, 4, 2, "uint16", 2, "review-only")
+    assert preheater04["subunit_scope"] == {"kind": "range", "first": 1, "last": 1}
+    assert preheater04["read"]["side_effects"] == "none-proven"
+    assert preheater04["gate"] == {
+        "kind": "none",
+        "detail": "GET is ungated; GET side-effects none-proven; SET-only mode condition recorded in set_facts",
+    }
+    assert set_facts_of(preheater04) == {
+        "gate": {"kind": "application-mode-4-5", "detail": "SET requires application mode 4/5; outside returns 0x1F"}
+    }
+    preheater05 = properties[26]
+    assert (
+        preheater05["profile"],
+        preheater05["unit"],
+        preheater05["property"],
+        preheater05["selector"],
+        preheater05["type"],
+        preheater05["width"],
+        preheater05["eligibility"],
+    ) == ("comfoair", 25, 5, 1, "uint8", 1, "review-only")
+    assert preheater05["subunit_scope"] == {"kind": "range", "first": 1, "last": 1}
+    assert preheater05["read"]["side_effects"] == "none-proven"
+    assert preheater05["gate"] == {
+        "kind": "none",
+        "detail": "GET is not mode-gated; application modes 4/5 read live source, other modes return "
+        "cached-default source (source selection, not denial); GET side-effects none-proven",
+    }
+    assert set_facts_of(preheater05) == {
+        "gate": {
+            "kind": "application-mode-4-5",
+            "detail": "SET requires application mode 4/5; outside returns 0x1F; shared 0..100 check returns 0x1E outside",
+        }
+    }
+    preheater02 = properties[23]
+    assert (
+        preheater02["profile"],
+        preheater02["unit"],
+        preheater02["property"],
+        preheater02["selector"],
+        preheater02["type"],
+        preheater02["width"],
+        preheater02["eligibility"],
+    ) == ("comfoair", 25, 2, 0, "bool", 1, "review-only")
+    assert preheater02["text"] is None and preheater02["gate"] is None and "set_facts" not in preheater02
+    assert preheater02["read"] == {
+        "supported": True,
+        "type_byte": "actual",
+        "range_query": "not-rangeable",
+        "side_effects": "device-reset-possible",
+    }
+
     rf_row = next(item for item in properties if item["profile"] == "comfoair" and item["unit"] == 27 and item["property"] == 2)
     assert rf_row["selector"] == 0 and rf_row["type"] == "bool"
     assert rf_row["eligibility"] == "observe" and rf_row["gate"] is None
@@ -391,26 +541,35 @@ def main() -> None:
     assert all(query["send_authorized"] is False for query in peers)
     assert all(item["send_authorized"] is False for item in constructors)
 
-    version_spec = validation.canonical_representation(0x0B)
-    assert version_spec.type_name == "cn_version"
-    assert version_spec.width == 4
-    assert version_spec.signedness == "unsigned"
-    assert version_spec.endianness == "little"
-    assert version_spec.range_capable is True
-    assert version_spec.adopted is True
+    expected_representations: dict[int, tuple[str, int | None, str, str, bool, bool]] = {
+        0x00: ("bool", 1, "boolean", "not-applicable", False, True),
+        0x01: ("uint8", 1, "unsigned", "not-applicable", True, True),
+        0x02: ("uint16", 2, "unsigned", "little", True, True),
+        0x03: ("uint32", 4, "unsigned", "little", True, True),
+        0x04: ("uint64", 8, "unsigned", "little", True, True),
+        0x05: ("int8", 1, "signed", "not-applicable", True, True),
+        0x06: ("int16", 2, "signed", "little", True, True),
+        0x07: ("int32", 4, "signed", "little", True, False),
+        0x08: ("int64", 8, "signed", "little", True, True),
+        0x09: ("text", None, "text", "not-applicable", False, True),
+        0x0A: ("cn_time", 4, "unsigned", "little", True, False),
+        0x0B: ("cn_version", 4, "unsigned", "little", False, True),
+    }
+    assert set(validation.CANONICAL_REPRESENTATIONS) == set(expected_representations)
+    for selector, expected in expected_representations.items():
+        spec = validation.CANONICAL_REPRESENTATIONS[selector]
+        assert (
+            spec.selector,
+            spec.type_name,
+            spec.width,
+            spec.signedness,
+            spec.endianness,
+            spec.range_capable,
+            spec.adopted,
+        ) == (selector, *expected)
+    assert validation.canonical_representation(0x0B).range_capable is False
+    assert validation.canonical_representation(0x00).range_capable is False
     assert validation.canonical_representation(0x09).type_name == "text"
-    time_spec = validation.CANONICAL_REPRESENTATIONS[0x0A]
-    assert time_spec.type_name == "cn_time"
-    assert time_spec.width == 4
-    assert time_spec.signedness == "unsigned"
-    assert time_spec.endianness == "little"
-    assert time_spec.adopted is False
-    int32_spec = validation.CANONICAL_REPRESENTATIONS[0x07]
-    assert int32_spec.type_name == "int32"
-    assert int32_spec.width == 4
-    assert int32_spec.signedness == "signed"
-    assert int32_spec.endianness == "little"
-    assert int32_spec.adopted is False
     for unsupported, label in ((0x07, "int32"), (0x0A, "cn_time")):
         try:
             validation.canonical_representation(unsupported)
@@ -418,6 +577,55 @@ def main() -> None:
             assert "not adopted" in str(error) and label in str(error)
         else:
             raise AssertionError(f"unadopted selector 0x{unsupported:02x} was accepted")
+
+    expected_nonrangeable_fixed_rows = [
+        ("comfoair", 1, 6, 0x0B, "cn_version", 4),
+        ("comfoair", 1, 7, 0x0B, "cn_version", 4),
+        ("comfoair", 1, 9, 0x0B, "cn_version", 4),
+        ("comfoair", 1, 10, 0x0B, "cn_version", 4),
+        ("comfoair", 23, 2, 0x00, "bool", 1),
+        ("comfoair", 25, 2, 0x00, "bool", 1),
+        ("comfoair", 26, 5, 0x00, "bool", 1),
+        ("comfoair", 26, 6, 0x00, "bool", 1),
+        ("comfoair", 26, 8, 0x00, "bool", 1),
+        ("comfoair", 27, 2, 0x00, "bool", 1),
+        ("comfoair", 27, 3, 0x00, "bool", 1),
+        ("comfoair", 30, 15, 0x00, "bool", 1),
+        ("comfoair", 32, 4, 0x00, "bool", 1),
+        ("comfoair", 32, 5, 0x00, "bool", 1),
+        ("comfoair", 32, 8, 0x00, "bool", 1),
+        ("comfoair", 32, 12, 0x00, "bool", 1),
+        ("comfoair", 33, 2, 0x00, "bool", 1),
+        ("comfoair", 34, 2, 0x00, "bool", 1),
+        ("comfoair", 35, 2, 0x00, "bool", 1),
+        ("comfoair", 37, 3, 0x00, "bool", 1),
+        ("comfoair", 37, 8, 0x00, "bool", 1),
+        ("comfoair", 43, 8, 0x00, "bool", 1),
+        ("common", 2, 5, 0x0B, "cn_version", 4),
+    ]
+    fixed_bool_or_version_rows = [item for item in properties if item["selector"] in {0x00, 0x0B}]
+    assert [
+        (row["profile"], row["unit"], row["property"], row["selector"], row["type"], row["width"])
+        for row in fixed_bool_or_version_rows
+    ] == expected_nonrangeable_fixed_rows
+    for row in fixed_bool_or_version_rows:
+        assert row["read"]["supported"] is True
+        assert row["read"]["type_byte"] == "actual"
+        assert row["read"]["range_query"] == "not-rangeable"
+        assert set(row["read"]) <= {"supported", "type_byte", "range_query", "side_effects", "side_effects_detail"}
+        assert row["text"] is None
+    side_effect_rows = {
+        (row["unit"], row["property"]): row["read"]["side_effects"]
+        for row in fixed_bool_or_version_rows
+        if row["read"]["side_effects"] != "none-proven"
+    }
+    assert side_effect_rows == {(25, 2): "device-reset-possible", (27, 2): "lazy-state-initialization-possible"}
+    assert all(row["read"]["range_query"] == "not-rangeable" for row in properties if row["selector"] == 9)
+    range_rows = [row for row in properties if row["read"]["range_query"] == "range+step"]
+    assert len(range_rows) == 137
+    assert all(row["selector"] in {0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x0A} for row in range_rows)
+    assert not any(row["read"]["range_query"] == "range+step-asymmetric" for row in properties)
+    assert sum(1 for row in properties if row["read"]["range_query"] == "not-rangeable") == 32
 
     version_rows = [item for item in properties if item["selector"] == 0x0B]
     assert [(row["profile"], row["unit"], row["property"]) for row in version_rows] == [
@@ -431,6 +639,7 @@ def main() -> None:
         row["type"] == "cn_version" and row["width"] == 4 and row["signedness"] == "unsigned" and row["endianness"] == "little"
         for row in version_rows
     )
+    assert all(row["read"]["range_query"] == "not-rangeable" for row in version_rows)
     version_peers = [query for query in peers if query["selector"] == 0x0B]
     assert len(version_peers) == 1
     version_peer = version_peers[0]
@@ -699,10 +908,42 @@ def main() -> None:
         "must be null unless capacity_source is accepted-oem-input",
         "caller-local capacity has OEM input",
     )
+
+    def accepted_oem_read_capacity_mismatch(d: DeclarationDocument) -> None:
+        block = text_for(d, node08_index)
+        block["capacity_source"] = "accepted-oem-input"
+        block["oem_input_capacity_bytes"] = 32
+        block["read_decode"] = {"mode": "oem-capacity", "max_bytes": 31}
+
     mutate(
-        lambda d: set_field(text_for(d, node08_index), "read_decode", {"mode": "oem-capacity", "max_bytes": 31}),
+        accepted_oem_read_capacity_mismatch,
         "must equal oem_input_capacity_bytes for accepted-oem-input",
         "accepted-oem read capacity mismatch",
+    )
+
+    accepted_oem_control = copy.deepcopy(document)
+    accepted_oem_block = text_for(accepted_oem_control, node08_index)
+    accepted_oem_block["capacity_source"] = "accepted-oem-input"
+    accepted_oem_block["oem_input_capacity_bytes"] = 32
+    accepted_oem_block["read_decode"] = {"mode": "oem-capacity", "max_bytes": 32}
+    expect_accepted(validation, accepted_oem_control, "accepted-oem truthful shape")
+
+    def caller_local_get_maximum_must_be_null(d: DeclarationDocument) -> None:
+        text_for(d, node08_index)["read_decode"] = {"mode": "caller-local", "max_bytes": 32}
+
+    mutate(
+        caller_local_get_maximum_must_be_null,
+        "caller-local property requires mode 'caller-local' and null GET max_bytes",
+        "caller-local GET max drift",
+    )
+
+    def node08_set_bound_disagrees(d: DeclarationDocument) -> None:
+        text_for(d, node08_index)["write_bound"] = {"max_bytes": 31}
+
+    mutate(
+        node08_set_bound_disagrees,
+        "disagrees with text.write_bound.max_bytes",
+        "node08 SET bound mismatch",
     )
     mutate(
         lambda d: remove_field(d["properties"][rf_index]["read"], "side_effects_detail"),
@@ -714,15 +955,36 @@ def main() -> None:
         "side_effects_detail: expected non-empty string",
         "RF lazy side-effect detail empty",
     )
+    bool_row = next(index for index, row in enumerate(document["properties"]) if row["selector"] == 0x00)
     mutate(
         lambda d: d["properties"][text_row]["read"].update(range_query="range+step"),
-        "text selector must be declared not-rangeable",
+        "non-rangeable selector 0x09 must be declared not-rangeable",
         "text descriptor",
     )
     mutate(
+        lambda d: d["properties"][bool_row]["read"].update(range_query="range+step"),
+        "non-rangeable selector 0x00 must be declared not-rangeable",
+        "BOOL range claim",
+    )
+    mutate(
+        lambda d: d["properties"][bool_row]["read"].update(range_query="range+step-asymmetric"),
+        "non-rangeable selector 0x00 must be declared not-rangeable",
+        "BOOL asymmetric claim",
+    )
+    mutate(
+        lambda d: d["properties"][version_row]["read"].update(range_query="range+step"),
+        "non-rangeable selector 0x0b must be declared not-rangeable",
+        "VERSION range claim",
+    )
+    mutate(
         lambda d: d["properties"][numeric_row]["read"].update(range_query="not-rangeable"),
-        "fixed-width selector requires a range+step declaration",
+        "range-capable selector 0x01 requires a range+step declaration",
         "numeric range missing",
+    )
+    mutate(
+        lambda d: d["properties"][numeric_row]["read"].update(range_query="range+step-asymmetric"),
+        "range-capable selector 0x01 requires a range+step declaration",
+        "range-capable asymmetric rejected",
     )
     mutate(
         lambda d: d["units"].append(copy.deepcopy(d["units"][0])),
@@ -818,6 +1080,12 @@ def main() -> None:
         "PASS: protocol declaration validation (27 units, 169 properties, "
         "96 peer queries, 21 read constructors; negative cases rejected)"
     )
+
+
+def set_facts_of(row: PropertyRow) -> SetFacts:
+    """Return the required set_facts object from one property row."""
+    assert "set_facts" in row
+    return row["set_facts"]
 
 
 def set_facts_for(document: DeclarationDocument, index: int) -> SetFacts:

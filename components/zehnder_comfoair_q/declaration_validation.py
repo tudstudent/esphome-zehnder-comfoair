@@ -33,7 +33,7 @@ class RepresentationSpec:
 
 
 _CANONICAL_REPRESENTATIONS = {
-    0x00: RepresentationSpec(0x00, "bool", 1, "boolean", "not-applicable", True),
+    0x00: RepresentationSpec(0x00, "bool", 1, "boolean", "not-applicable", False),
     0x01: RepresentationSpec(0x01, "uint8", 1, "unsigned", "not-applicable", True),
     0x02: RepresentationSpec(0x02, "uint16", 2, "unsigned", "little", True),
     0x03: RepresentationSpec(0x03, "uint32", 4, "unsigned", "little", True),
@@ -44,7 +44,7 @@ _CANONICAL_REPRESENTATIONS = {
     0x08: RepresentationSpec(0x08, "int64", 8, "signed", "little", True),
     0x09: RepresentationSpec(0x09, "text", None, "text", "not-applicable", False),
     0x0A: RepresentationSpec(0x0A, "cn_time", 4, "unsigned", "little", True, adopted=False),
-    0x0B: RepresentationSpec(0x0B, "cn_version", 4, "unsigned", "little", True),
+    0x0B: RepresentationSpec(0x0B, "cn_version", 4, "unsigned", "little", False),
 }
 CANONICAL_REPRESENTATIONS: Mapping[int, RepresentationSpec] = MappingProxyType(_CANONICAL_REPRESENTATIONS)
 
@@ -210,7 +210,13 @@ def _validate_gate(value: object, where: str) -> None:
         _loose_string(gate["detail"], f"{where}.detail")
 
 
-def _validate_text_block(value: object, where: str, capacity_key: str) -> None:
+def _validate_text_block(
+    value: object,
+    where: str,
+    capacity_key: str,
+    *,
+    property_get_semantics: bool = False,
+) -> None:
     text = _mapping(value, where)
     required = frozenset(
         {
@@ -238,6 +244,10 @@ def _validate_text_block(value: object, where: str, capacity_key: str) -> None:
             raise DeclarationError(f"{where}.{capacity_key}: required for accepted-oem-input")
     elif declared_capacity is not None:
         raise DeclarationError(f"{where}.{capacity_key}: must be null unless capacity_source is accepted-oem-input")
+    if property_get_semantics and capacity_source not in {"accepted-oem-input", "caller-local"}:
+        raise DeclarationError(
+            f"{where}.capacity_source: property GET capacity source must be accepted-oem-input or caller-local"
+        )
     local_capacity = _optional_int(
         text["local_encoded_capacity_incl_nul"],
         f"{where}.local_encoded_capacity_incl_nul",
@@ -245,8 +255,13 @@ def _validate_text_block(value: object, where: str, capacity_key: str) -> None:
     read_decode = _mapping(text["read_decode"], f"{where}.read_decode")
     if "mode" not in read_decode or "max_bytes" not in read_decode:
         raise DeclarationError(f"{where}.read_decode: requires mode and max_bytes")
-    _string(read_decode["mode"], f"{where}.read_decode.mode")
+    read_mode = _string(read_decode["mode"], f"{where}.read_decode.mode")
     max_bytes = _optional_int(read_decode["max_bytes"], f"{where}.read_decode.max_bytes")
+    if property_get_semantics and capacity_source == "caller-local" and (read_mode != "caller-local" or max_bytes is not None):
+        raise DeclarationError(
+            f"{where}.read_decode: caller-local property requires mode 'caller-local' and null GET max_bytes; "
+            "use local_encoded_capacity_incl_nul for a caller-local budget"
+        )
     if capacity_source == "accepted-oem-input" and max_bytes != declared_capacity:
         raise DeclarationError(f"{where}.read_decode.max_bytes: must equal {capacity_key} for accepted-oem-input")
     if multi_get and max_bytes is None and local_capacity is None:
@@ -402,10 +417,14 @@ def _validate_properties(value: object, units: Mapping[tuple[str, int], int]) ->
             raise DeclarationError(f"{where}.read.type_byte: unknown value {type_byte!r}")
         range_query = _string(read["range_query"], f"{where}.read.range_query")
         if spec.range_capable:
-            if range_query not in {"range+step", "range+step-asymmetric"}:
-                raise DeclarationError(f"{where}.read.range_query: fixed-width selector requires a range+step declaration")
+            if range_query != "range+step":
+                raise DeclarationError(
+                    f"{where}.read.range_query: range-capable selector 0x{spec.selector:02x} requires a range+step declaration"
+                )
         elif range_query != "not-rangeable":
-            raise DeclarationError(f"{where}.read.range_query: text selector must be declared not-rangeable")
+            raise DeclarationError(
+                f"{where}.read.range_query: non-rangeable selector 0x{spec.selector:02x} must be declared not-rangeable"
+            )
         side_effects = _string(read["side_effects"], f"{where}.read.side_effects")
         if "side_effects_detail" in read:
             _string(read["side_effects_detail"], f"{where}.read.side_effects_detail")
@@ -415,7 +434,12 @@ def _validate_properties(value: object, units: Mapping[tuple[str, int], int]) ->
         if spec.type_name == "text":
             if prop["text"] is None:
                 raise DeclarationError(f"{where}.text: text selector requires text facts")
-            _validate_text_block(prop["text"], f"{where}.text", "oem_input_capacity_bytes")
+            _validate_text_block(
+                prop["text"],
+                f"{where}.text",
+                "oem_input_capacity_bytes",
+                property_get_semantics=True,
+            )
         elif prop["text"] is not None:
             raise DeclarationError(f"{where}.text: non-text selector cannot carry text facts")
         if "set_facts" in prop:

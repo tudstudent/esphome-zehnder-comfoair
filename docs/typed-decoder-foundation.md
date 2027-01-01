@@ -78,9 +78,15 @@ not supported-operation counts or validated permissions. Declared identities,
 selectors, widths, layouts, conditions, operation-specific GET/SET
 qualifications, side effects and unknowns are preserved, including the explicit
 unit 32 property 13 non-granting eligibility exception and the RF-state lazy
-GET side effect; no row allocates storage, exposes entities, requests data or
-authorizes control, and `multi_get`/capacity metadata is not operation
-permission. See [docs/protocol-declarations.md](protocol-declarations.md).
+GET side effect. Range capability is declared only for selectors
+`0x01..0x08`/`0x0A`; BOOL, TEXT and VERSION are non-rangeable metadata.
+GET gates, SET-only guards/conditions and TEXT provenance are operation-specific:
+caller-local decode budgets are distinct from unknown OEM GET maxima and from
+SET `write_bound`/`set_facts` budgets, and the remote reply writer's forced-NUL
+truncation is not presented as host permission to accept truncated input. No
+row allocates storage, exposes entities, requests data or authorizes control,
+and `multi_get`/capacity metadata is not operation permission. See
+[docs/protocol-declarations.md](protocol-declarations.md).
 
 ## Pure RMI wire codecs
 
@@ -137,8 +143,11 @@ declarations and the selected PDO pipeline belong to the later P4 increment.
   opcode and outer framing owns frame length.
 - Multi-GET TEXT has no wire length tag; its explicit capacity is required for
   boundary parsing. Unknown or caller-local capacities are not treated as OEM
-  maxima, and multi-GET descriptor/range/step members are not an established
-  operation in this cut.
+  maxima, local decode budgets and SET write bounds are not interchangeable,
+  and multi-GET descriptor/range/step members are not an established operation
+  in this cut. The firmware reply writer may force a terminating NUL and
+  truncate a long source; host bounded TEXT decoding instead rejects
+  over-budget or unterminated input rather than accepting a fabricated NUL.
 - Multi-GET reply decoding is all-or-nothing. It reports exact consumed offsets
   and borrowed values, not invented per-member firmware status; the whole-group
   outcome remains executor state.
