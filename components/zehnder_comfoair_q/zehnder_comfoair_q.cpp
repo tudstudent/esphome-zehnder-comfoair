@@ -174,6 +174,8 @@ namespace zehnder_comfoair_q
     uint8_t ZehnderComfoAirQ::get_command_next_sequence_number_()
     {
         this->command_sequence_number_ = (this->command_sequence_number_ + 1) & 0x3;
+        if (sequence_guard_ != nullptr)
+            command_sequence_number_ = sequence_guard_->reserve_command_sequence(command_sequence_number_, millis());
         return this->command_sequence_number_;
     }
 

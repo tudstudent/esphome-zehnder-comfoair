@@ -19,6 +19,7 @@ from esphome.components.canbus import (
     CanSpeed,
 )
 from esphome.const import CONF_ID, CONF_TRIGGER_ID
+from esphome.core import CORE
 
 # Standard-library-only build-time selection compiler. Load it through importlib
 # so the component works without relying on package-relative import side effects;
@@ -161,7 +162,10 @@ async def to_code(config):
     # The selected-PDO root contributes one unconditional listener even when no
     # selection or on_pdo callback is configured; each raw on_frame diagnostic
     # contributes one more. Selections and commit callbacks are not listeners.
-    listener_count = 1 + len(config.get(CONF_ON_FRAME, []))
+    # The optional read component adds one listener when any read group is enabled.
+    read_config = CORE.config.get("zehnder_comfoair_read", {})
+    read_listener = int(any(group.get("enabled", True) for group in read_config.get("groups", [])))
+    listener_count = 1 + len(config.get(CONF_ON_FRAME, [])) + read_listener
     cg.add(cg.RawStatement(f"if (!{var}->configure_frame_listeners({listener_count})) {var}->mark_failed();"))
     cg.add(var.set_update_interval(config[CONF_REQUEST_INTERVAL]))
     cg.add(var.set_request_ids(config[CONF_REQUEST_IDS]))

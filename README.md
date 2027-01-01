@@ -254,3 +254,10 @@ A lot of this repo was inspired by the reverse engineering [here](https://github
 - [ComfoControl Protocol](https://github.com/michaelarnauts/aiocomfoconnect/blob/master/docs/PROTOCOL.md)
 - [RMI PROTOCOL](https://github.com/michaelarnauts/aiocomfoconnect/blob/master/docs/PROTOCOL-RMI.md)
 - [PDO PROTOCOL](https://github.com/michaelarnauts/aiocomfoconnect/blob/master/docs/PROTOCOL-PDO.md)
+
+# Optional Reported Settings Reads
+
+See [typed read results and descriptor configuration](docs/selected-read-results.md)
+and [selected RMI reads](docs/selected-rmi-reads.md) for opt-in, entity-independent
+GET/multi-GET and the separately named reported-settings package. No automatic
+polling or control migration is enabled by this optional client.

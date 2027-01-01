@@ -14,6 +14,18 @@ class TestCanbus : public canbus::Canbus {
   std::vector<canbus::CanFrame> sent;
   std::vector<canbus::CanFrame> requests;
 
+  void receive_frame(uint32_t can_id, const std::vector<uint8_t> &data, bool extended = true, bool rtr = false) {
+    if (data.size() > 8) std::abort();
+    canbus::CanFrame frame{};
+    frame.can_id = can_id;
+    frame.use_extended_id = extended;
+    frame.remote_transmission_request = rtr;
+    frame.can_data_length_code = data.size();
+    std::copy(data.begin(), data.end(), frame.data);
+    incoming_.push_back(frame);
+    this->loop();
+  }
+
   void receive(uint16_t pdo, uint8_t value) { receive(pdo, std::vector<uint8_t>{value}); }
 
   void receive_with_id(uint32_t can_id, const std::vector<uint8_t> &data) {

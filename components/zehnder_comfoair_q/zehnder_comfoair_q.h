@@ -5,6 +5,7 @@
 #include "esphome/core/helpers.h"
 #include "esphome/core/log.h"
 #include "can_transport.h"
+#include "command_sequence_guard.h"
 #include "pdo_pipeline.h"
 #include "pdo_commit_trigger.h"
 #include <cmath>
@@ -85,6 +86,12 @@ namespace zehnder_comfoair_q
             if (!this->transport_.reserve_frame_listeners(listener_count)) return false;
             if (!this->transport_.add_frame_listener(this)) return false;
             this->root_listener_registered_ = true;
+            return true;
+        }
+        uint8_t get_local_node_id() const { return local_node_id_; }
+        bool set_command_sequence_guard(CommandSequenceGuard *guard) {
+            if (sequence_guard_ != nullptr || guard == nullptr) return false;
+            sequence_guard_ = guard;
             return true;
         }
         void set_request_ids(const std::vector<uint16_t> &request_ids) { request_ids_ = request_ids; }
@@ -248,6 +255,7 @@ namespace zehnder_comfoair_q
 
         uint8_t get_command_next_sequence_number_();
         uint8_t command_sequence_number_ = 0;
+        CommandSequenceGuard *sequence_guard_ = nullptr;
 
         void send_can_message_(uint32_t can_id, bool remote_transmission_request, const std::vector<uint8_t> &data = {});
     };

@@ -237,3 +237,21 @@ callback commits value2 into the same borrowed slot. The invocation must still
 publish raw1/text1s from its validated sample, the exact store must retain
 value2/new token, and no TX may be sent. Set `SCOPE_TEST_MODE=asan` or `bounds`
 for the instrumented variants.
+# Structured Read Source Checks
+
+`python -B tests/test_read_configuration.py` checks selected read parts and the
+fixed timing contract without protocol execution, including rejection of the
+unestablished combined `range_step` request part. `python -B
+tests/test_read_value_retention.py` compiles/runs only structured value retention,
+copy, formatting, descriptor identity and selected-part admission tests; it does
+not construct or replay protocol traffic. These checks are not end-to-end or
+independent acceptance.
+
+# Selected RMI Reads
+
+`python -B tests/test_rmi_read.py` runs the pure read engine/store fixtures and
+real entity-free ESPHome GET/multi-GET/fragmented text, PDO/legacy coexistence,
+empty-selection and actual optional reported-settings package host checks.
+Use `SCOPE_TEST_MODE=asan` or `SCOPE_TEST_MODE=bounds` for focused instrumented
+runs. Only the physical bus is faked. Source state stays independent of serving
+and normal ESPHome filters. Results do not establish live hardware behavior.

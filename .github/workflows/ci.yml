@@ -42,12 +42,14 @@ jobs:
           uv run --with esphome==$(grep '^esphome==' requirements.txt | cut -d'=' -f3) python tests/test_commit_events.py
           uv run --with esphome==$(grep '^esphome==' requirements.txt | cut -d'=' -f3) python tests/test_duration_reentry.py
       - name: Run host tests with ASan and UBSan
+        # RMI reads use the same pinned ESPHome runtime, with no network/device IO.
         run: |
           ESPHOME_TEST_SANITIZE=1 make test
           SCOPE_TEST_MODE=asan uv run --with esphome==$(grep '^esphome==' requirements.txt | cut -d'=' -f3) python tests/test_selected_host.py
           ESPHOME_TEST_SANITIZE=1 uv run --with esphome==$(grep '^esphome==' requirements.txt | cut -d'=' -f3) python tests/test_entity_free.py
           SCOPE_TEST_MODE=asan uv run --with esphome==$(grep '^esphome==' requirements.txt | cut -d'=' -f3) python tests/test_commit_events.py
           SCOPE_TEST_MODE=asan uv run --with esphome==$(grep '^esphome==' requirements.txt | cut -d'=' -f3) python tests/test_duration_reentry.py
+          SCOPE_TEST_MODE=asan uv run --with esphome==$(grep '^esphome==' requirements.txt | cut -d'=' -f3) python -B tests/test_rmi_read.py
       - name: Check iterator bounds
         run: |
           ESPHOME_TEST_BOUNDS=1 make test
@@ -55,6 +57,13 @@ jobs:
           ESPHOME_TEST_BOUNDS=1 uv run --with esphome==$(grep '^esphome==' requirements.txt | cut -d'=' -f3) python tests/test_entity_free.py
           SCOPE_TEST_MODE=bounds uv run --with esphome==$(grep '^esphome==' requirements.txt | cut -d'=' -f3) python tests/test_commit_events.py
           SCOPE_TEST_MODE=bounds uv run --with esphome==$(grep '^esphome==' requirements.txt | cut -d'=' -f3) python tests/test_duration_reentry.py
+          SCOPE_TEST_MODE=bounds uv run --with esphome==$(grep '^esphome==' requirements.txt | cut -d'=' -f3) python -B tests/test_rmi_read.py
+      - name: Check structured read values and selected configuration
+        run: |
+          python -B tests/test_read_configuration.py
+          python -B tests/test_read_value_retention.py
+      - name: Run selected RMI read host checks
+        run: uv run --with esphome==$(grep '^esphome==' requirements.txt | cut -d'=' -f3) python -B tests/test_rmi_read.py
 
   ci:
     name: Building ${{ matrix.file }}
