@@ -2,9 +2,9 @@
   "schema": "zehnder-protocol-declarations/1",
   "provenance": {
     "authority": "Selected consolidated R1.10.0 application reference (direct-firmware revision r5 with bound erratum)",
-    "scope": "Shared declared RMI unit/property wire identities, representations and retained capability facts. Knowledge is independent of installation selection; no row grants traffic, control permission or a validated operation.",
-    "reconciliation": "Row identities, selectors, widths, signedness/layout and maximum subunits were reconciled with the current reference catalogue. Declared eligibility was reconciled except for row-specific exceptions recorded in eligibility_exceptions, which retain conservative non-granting classifications where the current reference catalogue has no matching eligibility row. Condition, side-effect and text-capacity facts retain their declared unknowns; local budgets and peer/procedure availability are not OEM maxima or permissions.",
-    "unknown_policy": "Null capacities, review-only/unresolved classifications, explicit eligibility exceptions and unverified termination details are retained explicitly. No unknown is converted into a protocol maximum, permission or silently available operation.",
+    "scope": "Shared declared RMI unit/property wire identities, representations and retained capability facts. Knowledge is independent of installation selection; no row grants traffic, control permission, GET permission, multi_get admission or a validated operation; operation-specific facts are qualifications only.",
+    "reconciliation": "Row identities, selectors, widths, signedness/layout and maximum subunits were reconciled with the current reference catalogue. Declared eligibility was reconciled except for row-specific exceptions recorded in eligibility_exceptions, which retain conservative non-granting classifications where the current reference catalogue has no matching eligibility row. Operation-specific GET/SET gates, empty-text handling and text bounds are qualified explicitly where established; text read/decode capacity is distinct from SET write bounds, and multi_get/capacity metadata is not operation admission permission. Condition, side-effect and text-capacity facts retain their declared unknowns; local budgets and peer/procedure availability are not OEM maxima or permissions.",
+    "unknown_policy": "Null capacities, review-only/unresolved classifications, explicit eligibility exceptions, unknown universal GET maxima, unresolved GET gate distinctions, retained non-none side-effect facts and unverified termination details are retained explicitly. No unknown is converted into a protocol maximum, permission or silently available operation; no SET-only fact is promoted to a GET gate.",
     "eligibility_exceptions": [
       {
         "profile": "comfoair",
@@ -484,8 +484,15 @@
         "side_effects": "none-proven"
       },
       "gate": {
-        "kind": "application-mode-4-5",
-        "detail": ": state in {4,5} >8 asserts"
+        "kind": "unresolved-or-conditional",
+        "detail": "GET gate not demonstrated; SET-only mode condition recorded in set_facts"
+      },
+      "set_facts": {
+        "gate": {
+          "kind": "application-mode-4-5",
+          "detail": ": state in {4,5} >8 asserts"
+        },
+        "text_max_bytes": 32
       },
       "eligibility": "review-only",
       "text": {
@@ -585,8 +592,15 @@
         "side_effects": "none-proven"
       },
       "gate": {
-        "kind": "application-mode-4-5",
-        "detail": ": state in {4,5} >8 asserts"
+        "kind": "unresolved-or-conditional",
+        "detail": "GET gate not demonstrated; SET-only mode condition recorded in set_facts"
+      },
+      "set_facts": {
+        "gate": {
+          "kind": "application-mode-4-5",
+          "detail": ": state in {4,5} >8 asserts"
+        },
+        "text_max_bytes": 32
       },
       "eligibility": "review-only",
       "text": {
@@ -630,8 +644,15 @@
         "side_effects": "none-proven"
       },
       "gate": {
-        "kind": "application-mode-4-5",
-        "detail": ": state in {4,5} >8 asserts"
+        "kind": "unresolved-or-conditional",
+        "detail": "GET gate not demonstrated; SET-only mode condition recorded in set_facts"
+      },
+      "set_facts": {
+        "gate": {
+          "kind": "application-mode-4-5",
+          "detail": ": state in {4,5} >8 asserts"
+        },
+        "text_max_bytes": 32
       },
       "eligibility": "review-only",
       "text": {
@@ -675,8 +696,15 @@
         "side_effects": "none-proven"
       },
       "gate": {
-        "kind": "application-mode-4-5",
-        "detail": ": state in {4,5} >8 asserts"
+        "kind": "unresolved-or-conditional",
+        "detail": "GET gate not demonstrated; SET-only mode condition recorded in set_facts"
+      },
+      "set_facts": {
+        "gate": {
+          "kind": "application-mode-4-5",
+          "detail": ": state in {4,5} >8 asserts"
+        },
+        "text_max_bytes": 3
       },
       "eligibility": "review-only",
       "text": {
@@ -720,18 +748,26 @@
         "side_effects": "none-proven"
       },
       "gate": {
-        "kind": "unresolved-or-conditional",
-        "detail": "NO gate; empty text ->"
+        "kind": "none",
+        "detail": "GET has no mode or empty-text gate; NUL-only text results are valid"
+      },
+      "set_facts": {
+        "gate": {
+          "kind": "none",
+          "detail": "No mode gate; SET rejects an empty first byte"
+        },
+        "rejects_empty_first_byte": true,
+        "text_max_bytes": 32
       },
       "eligibility": "review-only",
       "text": {
-        "oem_input_capacity_bytes": 32,
-        "capacity_source": "accepted-oem-input",
+        "oem_input_capacity_bytes": null,
+        "capacity_source": "caller-local",
         "nul_terminated": true,
         "nul_in_capacity": "unverified",
         "read_decode": {
-          "mode": "oem-capacity",
-          "max_bytes": 32
+          "mode": "caller-local",
+          "max_bytes": null
         },
         "write_bound": {
           "max_bytes": 32
@@ -1422,7 +1458,8 @@
         "supported": true,
         "type_byte": "actual",
         "range_query": "range+step-asymmetric",
-        "side_effects": "none-proven"
+        "side_effects": "lazy-state-initialization-possible",
+        "side_effects_detail": "GET lazily initializes RF state when the initialization flag is zero; GET is not side-effect free"
       },
       "gate": null,
       "eligibility": "observe",

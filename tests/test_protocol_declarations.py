@@ -35,6 +35,7 @@ class ReadFacts(TypedDict):
     type_byte: str
     range_query: str
     side_effects: str
+    side_effects_detail: NotRequired[str]
 
 
 class Gate(TypedDict, total=False):
@@ -42,6 +43,14 @@ class Gate(TypedDict, total=False):
 
     kind: str
     detail: str
+
+
+class SetFacts(TypedDict):
+    """Declared SET-only operation facts where established."""
+
+    gate: Gate | None
+    rejects_empty_first_byte: NotRequired[bool]
+    text_max_bytes: NotRequired[int]
 
 
 class TextReadDecode(TypedDict):
@@ -104,6 +113,7 @@ class PropertyRow(TypedDict):
     endianness: str
     read: ReadFacts
     gate: Gate | None
+    set_facts: NotRequired[SetFacts]
     eligibility: str
     text: TextFacts | None
     unit: int
@@ -330,6 +340,51 @@ def main() -> None:
     assert hmi_text_facts is not None
     assert hmi_text_facts["read_decode"]["max_bytes"] == 32
     assert hmi_text_facts["multi_get"] is True
+    node20 = next(item for item in properties if item["profile"] == "comfoair" and item["unit"] == 1 and item["property"] == 20)
+    node20_text = node20["text"]
+    assert node20_text is not None
+    assert node20["eligibility"] == "review-only"
+    assert node20["gate"] == {"kind": "none", "detail": "GET has no mode or empty-text gate; NUL-only text results are valid"}
+    assert "set_facts" in node20
+    assert node20["set_facts"] == {
+        "gate": {"kind": "none", "detail": "No mode gate; SET rejects an empty first byte"},
+        "rejects_empty_first_byte": True,
+        "text_max_bytes": 32,
+    }
+    assert node20_text["oem_input_capacity_bytes"] is None and node20_text["capacity_source"] == "caller-local"
+    assert node20_text["read_decode"] == {"mode": "caller-local", "max_bytes": None}
+    assert node20_text["write_bound"] == {"max_bytes": 32}
+    assert node20_text["local_encoded_capacity_incl_nul"] == 32
+    assert node20_text["multi_get"] is True and node20_text["nul_terminated"] is True
+    assert node20_text["nul_in_capacity"] == "unverified"
+    for prop_id, capacity in ((8, 32), (11, 32), (12, 32), (13, 3)):
+        row = next(
+            item for item in properties if item["profile"] == "comfoair" and item["unit"] == 1 and item["property"] == prop_id
+        )
+        facts = row["text"]
+        assert facts is not None
+        assert row["eligibility"] == "review-only"
+        assert row["gate"] == {
+            "kind": "unresolved-or-conditional",
+            "detail": "GET gate not demonstrated; SET-only mode condition recorded in set_facts",
+        }
+        assert "set_facts" in row
+        assert row["set_facts"] == {
+            "gate": {"kind": "application-mode-4-5", "detail": ": state in {4,5} >8 asserts"},
+            "text_max_bytes": capacity,
+        }
+        assert facts["read_decode"]["max_bytes"] == capacity and facts["write_bound"] == {"max_bytes": capacity}
+        assert facts["multi_get"] is True
+    rf_row = next(item for item in properties if item["profile"] == "comfoair" and item["unit"] == 27 and item["property"] == 2)
+    assert rf_row["selector"] == 0 and rf_row["type"] == "bool"
+    assert rf_row["eligibility"] == "observe" and rf_row["gate"] is None
+    rf_read = rf_row["read"]
+    assert rf_read["side_effects"] == "lazy-state-initialization-possible"
+    assert "side_effects_detail" in rf_read
+    assert (
+        rf_read["side_effects_detail"]
+        == "GET lazily initializes RF state when the initialization flag is zero; GET is not side-effect free"
+    )
     reset_row = next(item for item in properties if item["read"]["side_effects"] != "none-proven")
     assert reset_row["unit"] == 25 and reset_row["property"] == 2
     assert reset_row["read"]["side_effects"] == "device-reset-possible"
@@ -385,7 +440,9 @@ def main() -> None:
     assert "signedness" not in version_peer
 
     assert "eligibility_exceptions" in provenance["reconciliation"]
+    assert "operation-specific" in provenance["reconciliation"].lower()
     assert "eligibility exceptions" in provenance["unknown_policy"]
+    assert "SET-only" in provenance["unknown_policy"] and "multi_get" in provenance["scope"]
     exceptions = provenance["eligibility_exceptions"]
     assert len(exceptions) == 1
     exception = exceptions[0]
@@ -539,6 +596,21 @@ def main() -> None:
     )
     text_row = next(index for index, row in enumerate(document["properties"]) if row["selector"] == 9)
     numeric_row = next(index for index, row in enumerate(document["properties"]) if row["selector"] == 1)
+    node20_index = next(
+        index
+        for index, row in enumerate(document["properties"])
+        if row["profile"] == "comfoair" and row["unit"] == 1 and row["property"] == 20
+    )
+    node08_index = next(
+        index
+        for index, row in enumerate(document["properties"])
+        if row["profile"] == "comfoair" and row["unit"] == 1 and row["property"] == 8
+    )
+    rf_index = next(
+        index
+        for index, row in enumerate(document["properties"])
+        if row["profile"] == "comfoair" and row["unit"] == 27 and row["property"] == 2
+    )
     mutate(lambda d: d["properties"][text_row].update(width=4), "must not declare a width", "text width")
     mutate(
         lambda d: set_field(d["properties"][numeric_row], "text", {}),
@@ -580,6 +652,67 @@ def main() -> None:
         text_multi_get_without_bound,
         "multi_get requires an explicit positive bounded capacity",
         "text multi_get bound",
+    )
+    mutate(
+        lambda d: text_for(d, node20_index).update(local_encoded_capacity_incl_nul=None),
+        "multi_get requires an explicit positive bounded capacity",
+        "node20 multi_get local-only bound",
+    )
+    mutate(lambda d: remove_field(set_facts_for(d, node20_index), "gate"), "keys mismatch", "set_facts missing gate")
+    mutate(
+        lambda d: set_field(set_facts_for(d, node20_index), "extra", "value"),
+        "keys mismatch",
+        "set_facts extra key",
+    )
+    mutate(
+        lambda d: set_field(set_facts_for(d, node20_index), "rejects_empty_first_byte", "true"),
+        "expected boolean",
+        "SET rejects empty boolean",
+    )
+    mutate(
+        lambda d: set_facts_for(d, node20_index).update(text_max_bytes=31),
+        "disagrees with text.write_bound.max_bytes",
+        "SET bound mismatch",
+    )
+    mutate(
+        lambda d: set_field(d["properties"][numeric_row], "set_facts", {"gate": None, "rejects_empty_first_byte": True}),
+        "requires TEXT property",
+        "SET rejects on numeric",
+    )
+    mutate(
+        lambda d: set_field(d["properties"][numeric_row], "set_facts", {"gate": None, "text_max_bytes": 4}),
+        "requires TEXT property",
+        "SET bound on numeric",
+    )
+    mutate(
+        lambda d: remove_field(text_for(d, node20_index), "write_bound"),
+        "requires text.write_bound",
+        "SET bound missing write_bound",
+    )
+    mutate(
+        lambda d: text_for(d, node20_index).update(capacity_source="accepted-oem-input"),
+        "required for accepted-oem-input",
+        "OEM capacity source missing capacity",
+    )
+    mutate(
+        lambda d: text_for(d, node20_index).update(oem_input_capacity_bytes=32),
+        "must be null unless capacity_source is accepted-oem-input",
+        "caller-local capacity has OEM input",
+    )
+    mutate(
+        lambda d: set_field(text_for(d, node08_index), "read_decode", {"mode": "oem-capacity", "max_bytes": 31}),
+        "must equal oem_input_capacity_bytes for accepted-oem-input",
+        "accepted-oem read capacity mismatch",
+    )
+    mutate(
+        lambda d: remove_field(d["properties"][rf_index]["read"], "side_effects_detail"),
+        "required for lazy-state-initialization-possible",
+        "RF lazy side-effect detail missing",
+    )
+    mutate(
+        lambda d: set_field(d["properties"][rf_index]["read"], "side_effects_detail", ""),
+        "side_effects_detail: expected non-empty string",
+        "RF lazy side-effect detail empty",
     )
     mutate(
         lambda d: d["properties"][text_row]["read"].update(range_query="range+step"),
@@ -685,6 +818,20 @@ def main() -> None:
         "PASS: protocol declaration validation (27 units, 169 properties, "
         "96 peer queries, 21 read constructors; negative cases rejected)"
     )
+
+
+def set_facts_for(document: DeclarationDocument, index: int) -> SetFacts:
+    """Return the required set_facts object for one affected declaration row."""
+    row = document["properties"][index]
+    assert "set_facts" in row
+    return row["set_facts"]
+
+
+def text_for(document: DeclarationDocument, index: int) -> TextFacts:
+    """Return the required text facts object for one TEXT property row."""
+    facts = document["properties"][index]["text"]
+    assert facts is not None
+    return facts
 
 
 def unit32_property(document: DeclarationDocument) -> PropertyRow:

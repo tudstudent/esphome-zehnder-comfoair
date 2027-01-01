@@ -75,10 +75,12 @@ rules. Payload length never determines a type.
 of installation selection: 27 units, 169 property declarations, 96 peer-query
 records and 21 read-constructor records. Those counts are knowledge accounting,
 not supported-operation counts or validated permissions. Declared identities,
-selectors, widths, layouts, conditions, side effects and unknowns are preserved,
-including the explicit unit 32 property 13 non-granting eligibility exception;
-no row allocates storage, exposes entities, requests data or authorizes control.
-See [docs/protocol-declarations.md](protocol-declarations.md).
+selectors, widths, layouts, conditions, operation-specific GET/SET
+qualifications, side effects and unknowns are preserved, including the explicit
+unit 32 property 13 non-granting eligibility exception and the RF-state lazy
+GET side effect; no row allocates storage, exposes entities, requests data or
+authorizes control, and `multi_get`/capacity metadata is not operation
+permission. See [docs/protocol-declarations.md](protocol-declarations.md).
 
 ## Pure RMI wire codecs
 
