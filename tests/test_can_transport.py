@@ -313,8 +313,6 @@ def check_zero_listener_configuration() -> None:
         "zehnder_comfoair_q": {
             "id": "comfoair",
             "canbus_id": "comfoair_canbus",
-            "request_ids": [],
-            "request_interval": "never",
         },
     }
     config_path.write_text(yaml.safe_dump(config, sort_keys=False))
@@ -357,8 +355,6 @@ def check_multiple_raw_listener_configuration() -> None:
         "zehnder_comfoair_q": {
             "id": "comfoair",
             "canbus_id": "comfoair_canbus",
-            "request_ids": [],
-            "request_interval": "never",
             "on_frame": [
                 {"can_id": 0, "can_id_mask": 0, "use_extended_id": True, "then": [{"lambda": "return;"}]},
                 {

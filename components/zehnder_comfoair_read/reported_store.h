@@ -1,22 +1,31 @@
 #pragma once
+
 #include <array>
 #include <cstddef>
 #include <cstdint>
-#include "representation.h"
-#include "rmi_read.h"
-#include "read_value.h"
+
+#include "../zehnder_comfoair_q/raw_state_store.h"
+#include "../zehnder_comfoair_q/representation.h"
+#include "../zehnder_comfoair_q/rmi_codec.h"
 
 namespace zehnder_comfoair_q {
+
+// P5 RMI result identity extension. The shared P3 RawStateStore owns the generic
+// persistent-source mechanics (configure atomicity, canonical value/byte
+// validation, accepted commit identity and exhaustion, receipt/origin metadata,
+// age/status and owned snapshots). P5 supplies only RMI source/read-part
+// identity, descriptor partition schema and copy-only public access.
 struct ReadSource {
     uint8_t peer = 0, unit = 0, subunit = 0, property = 0;
     bool operator==(const ReadSource &other) const {
         return peer == other.peer && unit == other.unit && subunit == other.subunit && property == other.property;
     }
 };
+
 struct ReadSelection {
     ReadSource source{};
     Representation representation = Representation::UNKNOWN;
-    uint8_t text_capacity = 0;
+    std::size_t text_capacity = 0;
     bool cache = false;
     bool expose = false;
     RmiGetType read_part = RmiGetType::ACTUAL;
@@ -30,86 +39,128 @@ inline bool read_part_supported(RmiGetType part) {
     return part == RmiGetType::ACTUAL || part == RmiGetType::RANGE || part == RmiGetType::STEP;
 }
 
-template<std::size_t Bytes> struct ReportedSample {
+struct ReadSourcePolicy {
+    static bool valid(const ReadSource &source) { return source.peer >= 1 && source.peer <= 0x3F; }
+    static bool equal(const ReadSource &left, const ReadSource &right) { return left == right; }
+    static bool match(const ReadSource &selected, const ReadSource &candidate) { return selected == candidate; }
+    static bool overlaps(const ReadSource &left, const ReadSource &right) { return left == right; }
+};
+
+struct ReadDescriptorKey {
+    ReadSource source{};
+    RmiGetType read_part = RmiGetType::ACTUAL;
+    bool operator==(const ReadDescriptorKey &other) const {
+        return source == other.source && read_part == other.read_part;
+    }
+};
+
+struct ReadDescriptorPolicy {
+    static bool valid(const ReadDescriptorKey &key) {
+        return ReadSourcePolicy::valid(key.source) && read_part_supported(key.read_part) &&
+               key.read_part != RmiGetType::ACTUAL;
+    }
+    static bool equal(const ReadDescriptorKey &left, const ReadDescriptorKey &right) { return left == right; }
+    static bool match(const ReadDescriptorKey &selected, const ReadDescriptorKey &candidate) {
+        return selected == candidate;
+    }
+    static bool overlaps(const ReadDescriptorKey &left, const ReadDescriptorKey &right) { return left == right; }
+};
+
+template <std::size_t Bytes> struct ReportedSample {
     ReadSource source{};
     Representation representation = Representation::UNKNOWN;
     WireValue value{};
-    uint8_t text_length = 0;
+    std::size_t text_length = 0;
     std::array<uint8_t, Bytes> encoded{};
-    uint16_t length = 0;
+    std::size_t length = 0;
     uint32_t received_ms = 0;
     uint32_t can_id = 0;
+    bool extended = false;
+    bool remote_transmission_request = false;
     uint64_t commit_id = 0;
     bool present = false;
     bool fresh(uint32_t now, uint32_t max_age) const {
-        return present && uint32_t(now - received_ms) <= max_age;
+        return present && raw_state_age_within(now, received_ms, max_age);
     }
 };
 
-// Stores reported bytes only. No pending state, entities, clocks, TX or filters.
-template<std::size_t Capacity, std::size_t Bytes> class ReportedStore {
+struct ReadCommitResult {
+    RawStateCommit status = RawStateCommit::UNSELECTED;
+    uint64_t commit_id = 0;
+    bool stored() const { return status == RawStateCommit::STORED; }
+};
+
+inline bool store_commit_is_exhausted(RawStateCommit result) {
+    return result == RawStateCommit::IDENTITY_EXHAUSTED;
+}
+
+// Stores ACTUAL reported results in the accepted shared P3 core. No pending
+// state, entities, clocks, TX, filters or second identity allocator live here.
+// Public access is always a copy from the stored shared sample.
+template <std::size_t Capacity, std::size_t Bytes> class ReportedStore {
  public:
+    using Store = RawStateStore<ReadSource, Capacity, Bytes, ReadSourcePolicy>;
+    using RawSelection = typename Store::Selection;
     using Sample = ReportedSample<Bytes>;
+
     bool configure(const ReadSelection *selection, std::size_t count) {
-        if (configured_ || count != Capacity || (count != 0 && selection == nullptr)) return false;
+        if (count > Capacity || (count != 0 && selection == nullptr)) return false;
+        std::array<RawSelection, Capacity> selections{};
         for (std::size_t i = 0; i < count; ++i) {
             if (!selection[i].cache || selection[i].read_part != RmiGetType::ACTUAL ||
-                !representation_known(selection[i].representation)) return false;
-            const auto width = selection[i].representation == Representation::TEXT ? selection[i].text_capacity
-                : representation_width(selection[i].representation);
-            if (width == 0 || width > Bytes) return false;
-            for (std::size_t j = 0; j < i; ++j)
-                if (selection[j].source == selection[i].source) return false;
+                !representation_supported(selection[i].representation))
+                return false;
+            selections[i].identity = selection[i].source;
+            selections[i].representation = selection[i].representation;
+            selections[i].text_capacity = selection[i].text_capacity;
         }
-        for (std::size_t i = 0; i < count; ++i) definitions_[i] = selection[i];
-        configured_ = true;
-        return true;
+        return store_.configure(selections);
     }
-    // Caller supplies the executor's already validated value and its exact bytes.
-    // Byte/value consistency is that caller's precondition; this validates shape
-    // and selection invariants without interpreting the wire a second time.
-    bool commit(const ReadSource &source, const ValidatedReadValue &value, const uint8_t *bytes, std::size_t length,
-                uint32_t now, uint32_t can_id, uint64_t commit_id) {
-        if (!configured_ || bytes == nullptr || length > Bytes || commit_id == 0) return false;
-        for (std::size_t i = 0; i < Capacity; ++i) {
-            if (!(definitions_[i].source == source)) continue;
-            if (definitions_[i].read_part != RmiGetType::ACTUAL || value.representation != definitions_[i].representation ||
-                value.encoded_length != length) return false;
-            if (value.representation == Representation::TEXT) {
-                if (length == 0 || length > definitions_[i].text_capacity ||
-                    std::size_t(value.text_length) + 1 != length || bytes[value.text_length] != 0) return false;
-            } else if (length != representation_width(value.representation) || value.text_length != 0 ||
-                       !representation_value_fits(value.representation, value.numeric)) return false;
-            Sample next;
-            next.source = source;
-            next.representation = definitions_[i].representation;
-            next.value = value.numeric;
-            next.text_length = value.text_length;
-            for (std::size_t j = 0; j < length; ++j) next.encoded[j] = bytes[j];
-            next.length = uint16_t(length);
-            next.received_ms = now;
-            next.can_id = can_id;
-            next.commit_id = commit_id;
-            next.present = true;
-            samples_[i] = next;
-            return true;
-        }
-        return false;
+
+    // Consumes the executor's already validated canonical P2 value and exact
+    // borrowed bytes. The shared core validates and atomically allocates a new
+    // accepted commit identity; rejection leaves last-good and high-water intact.
+    ReadCommitResult commit(const ReadSource &source, const RepresentationValue &value, uint32_t received_ms,
+                            const RawStateOrigin &origin) {
+        const RawStateCommit result = store_.commit(source, value, received_ms, origin);
+        if (result != RawStateCommit::STORED) return {result, 0};
+        const auto *sample = store_.get_raw_state(source);
+        return {result, sample != nullptr ? sample->commit_id : 0};
     }
+
     // Copy, never borrow: publication callbacks can synchronously re-enter.
     bool copy(const ReadSource &source, Sample &out) const {
-        for (const auto &sample : samples_)
-            if (sample.present && sample.source == source) { out = sample; return true; }
-        return false;
+        const auto *sample = store_.get_raw_state(source);
+        if (sample == nullptr) return false;
+        out.source = sample->identity;
+        out.representation = sample->representation;
+        out.value = sample->value;
+        out.text_length = sample->text_length;
+        out.encoded = sample->encoded;
+        out.length = sample->encoded_length;
+        out.received_ms = sample->received_ms;
+        out.can_id = sample->origin.can_id;
+        out.extended = sample->origin.extended;
+        out.remote_transmission_request = sample->origin.remote_transmission_request;
+        out.commit_id = sample->commit_id;
+        out.present = true;
+        return true;
     }
+
+    bool get_age_ms(const ReadSource &source, uint32_t now_ms, uint32_t &age_ms) const {
+        return store_.get_age_ms(source, now_ms, age_ms);
+    }
+
+    RawStateStatus status(const ReadSource &source, uint32_t now_ms, uint32_t max_age_ms) const {
+        return store_.status(source, now_ms, max_age_ms);
+    }
+
  private:
-    bool configured_ = false;
-    std::array<ReadSelection, Capacity> definitions_{};
-    std::array<Sample, Capacity> samples_{};
+    Store store_{};
 };
 
 // Serving/formatting uses retained typed state, not encoded bytes.
-template<std::size_t Bytes> bool reported_numeric(const ReportedSample<Bytes> &sample, float &out) {
+template <std::size_t Bytes> bool reported_numeric(const ReportedSample<Bytes> &sample, float &out) {
     if (!sample.present || !representation_is_fixed_width(sample.representation)) return false;
     if (sample.value.is_signed) {
         const auto value = sample.value.signed_value();
@@ -122,68 +173,133 @@ template<std::size_t Bytes> bool reported_numeric(const ReportedSample<Bytes> &s
     return true;
 }
 
-template<std::size_t Bytes> struct DescriptorSample {
+template <std::size_t Bytes> struct DescriptorSample {
     ReadSource source{};
     RmiGetType read_part = RmiGetType::ACTUAL;
     Representation representation = Representation::UNKNOWN;
     WireValue actual{}, minimum{}, maximum{}, step{};
     std::array<uint8_t, Bytes> encoded{};
-    uint16_t length = 0;
+    std::size_t length = 0;
     uint32_t received_ms = 0, can_id = 0;
+    bool extended = false;
+    bool remote_transmission_request = false;
     uint64_t commit_id = 0;
     bool present = false;
+    bool fresh(uint32_t now, uint32_t max_age) const {
+        return present && raw_state_age_within(now, received_ms, max_age);
+    }
 };
 
 // Descriptor results have a distinct identity and never enter ACTUAL storage.
-template<std::size_t Capacity, std::size_t Bytes> class DescriptorStore {
+// Each of the four decoded descriptor fields is persisted by the shared P3 core
+// with the same P5 descriptor identity and lockstep accepted commit identity; the
+// copy API recomposes the exact typed snapshot after session release.
+template <std::size_t Capacity, std::size_t Bytes> class DescriptorStore {
  public:
+    using FieldStore = RawStateStore<ReadDescriptorKey, Capacity, Bytes, ReadDescriptorPolicy>;
+    using RawSelection = typename FieldStore::Selection;
     using Sample = DescriptorSample<Bytes>;
+
     bool configure(const ReadSelection *selection, std::size_t count) {
-        if (configured_ || count != Capacity || (count && !selection)) return false;
+        if (count > Capacity || (count != 0 && selection == nullptr)) return false;
+        std::array<RawSelection, Capacity> selections{};
         for (std::size_t i = 0; i < count; ++i) {
-            if (!selection[i].cache || selection[i].expose || selection[i].read_part == RmiGetType::ACTUAL ||
-                !read_part_supported(selection[i].read_part) ||
-                !representation_is_fixed_width(selection[i].representation) ||
-                representation_width(selection[i].representation) * 4 > Bytes) return false;
-            for (std::size_t j = 0; j < i; ++j)
-                if (selection[j].source == selection[i].source && selection[j].read_part == selection[i].read_part) return false;
+            const ReadDescriptorKey key{selection[i].source, selection[i].read_part};
+            if (!selection[i].cache || selection[i].expose || !ReadDescriptorPolicy::valid(key) ||
+                !representation_supported(selection[i].representation) ||
+                !representation_is_fixed_width(selection[i].representation))
+                return false;
+            const std::size_t width = representation_width(selection[i].representation);
+            if (width == 0 || width * 4 > Bytes) return false;
+            selections[i].identity = key;
+            selections[i].representation = selection[i].representation;
+            selections[i].text_capacity = 0;
         }
-        for (std::size_t i = 0; i < count; ++i) definitions_[i] = selection[i];
-        configured_ = true;
+        bool accepted = true;
+        for (FieldStore &store : fields_) accepted = store.configure(selections) && accepted;
+        return accepted;
+    }
+
+    // P5 descriptor schema prevalidation plus shared-core commits. Prevalidation
+    // of all four values keeps a malformed later field from partially updating the
+    // first field; the four shared stores then validate and allocate in lockstep.
+    ReadCommitResult commit(const ReadDescriptorKey &key, const std::array<RepresentationValue, 4> &values,
+                            uint32_t received_ms, const RawStateOrigin &origin) {
+        const Representation representation = values[0].representation;
+        if (!representation_supported(representation) || !representation_is_fixed_width(representation))
+            return {RawStateCommit::TYPE_MISMATCH, 0};
+        const std::size_t width = representation_width(representation);
+        if (width == 0 || width * 4 > Bytes) return {RawStateCommit::WIDTH_MISMATCH, 0};
+        for (const RepresentationValue &value : values) {
+            if (value.representation != representation) return {RawStateCommit::TYPE_MISMATCH, 0};
+            if (value.encoded_length != width) return {RawStateCommit::WIDTH_MISMATCH, 0};
+            if (value.encoded == nullptr) return {RawStateCommit::INVALID_INPUT, 0};
+            if (value.text_length != 0 || !representation_value_fits(representation, value.numeric))
+                return {RawStateCommit::INVALID_VALUE, 0};
+        }
+        uint64_t commit_id = 0;
+        for (std::size_t i = 0; i < fields_.size(); ++i) {
+            const RawStateCommit result = fields_[i].commit(key, values[i], received_ms, origin);
+            if (result != RawStateCommit::STORED) return {result, 0};
+            const auto *sample = fields_[i].get_raw_state(key);
+            if (sample == nullptr) return {RawStateCommit::INVALID_INPUT, 0};
+            if (i == 0)
+                commit_id = sample->commit_id;
+            else if (sample->commit_id != commit_id)
+                return {RawStateCommit::INVALID_INPUT, 0};
+        }
+        return {RawStateCommit::STORED, commit_id};
+    }
+
+    bool copy(const ReadSource &source, RmiGetType part, Sample &out) const {
+        const ReadDescriptorKey key{source, part};
+        std::array<const typename FieldStore::Sample *, 4> samples{};
+        for (std::size_t i = 0; i < fields_.size(); ++i) {
+            samples[i] = fields_[i].get_raw_state(key);
+            if (samples[i] == nullptr) return false;
+        }
+        if (samples[0]->commit_id == 0) return false;
+        const std::size_t width = representation_width(samples[0]->representation);
+        if (width == 0 || width * 4 > Bytes) return false;
+        for (std::size_t i = 0; i < samples.size(); ++i) {
+            const auto *sample = samples[i];
+            if (sample->representation != samples[0]->representation ||
+                sample->encoded_length != width || sample->received_ms != samples[0]->received_ms ||
+                sample->commit_id != samples[0]->commit_id ||
+                sample->origin.can_id != samples[0]->origin.can_id ||
+                sample->origin.extended != samples[0]->origin.extended ||
+                sample->origin.remote_transmission_request != samples[0]->origin.remote_transmission_request)
+                return false;
+        }
+        out.source = samples[0]->identity.source;
+        out.read_part = samples[0]->identity.read_part;
+        out.representation = samples[0]->representation;
+        out.actual = samples[0]->value;
+        out.minimum = samples[1]->value;
+        out.maximum = samples[2]->value;
+        out.step = samples[3]->value;
+        for (std::size_t i = 0; i < samples.size(); ++i)
+            for (std::size_t j = 0; j < width; ++j)
+                out.encoded[i * width + j] = samples[i]->encoded[j];
+        out.length = width * 4;
+        out.received_ms = samples[0]->received_ms;
+        out.can_id = samples[0]->origin.can_id;
+        out.extended = samples[0]->origin.extended;
+        out.remote_transmission_request = samples[0]->origin.remote_transmission_request;
+        out.commit_id = samples[0]->commit_id;
+        out.present = true;
         return true;
     }
-    bool commit(const ReadSource &source, RmiGetType part, const ValidatedReadValue *values, std::size_t count,
-                const uint8_t *bytes, std::size_t length, uint32_t now, uint32_t can_id, uint64_t commit_id) {
-        if (!configured_ || !values || count != 4 || !bytes || length > Bytes || commit_id == 0) return false;
-        for (std::size_t i = 0; i < Capacity; ++i) {
-            const auto &definition = definitions_[i];
-            if (!(definition.source == source) || definition.read_part != part) continue;
-            const auto width = representation_width(definition.representation);
-            if (length != width * 4) return false;
-            for (std::size_t j = 0; j < 4; ++j)
-                if (values[j].representation != definition.representation || values[j].encoded_offset != j * width ||
-                    values[j].encoded_length != width || values[j].text_length != 0 ||
-                    !representation_value_fits(definition.representation, values[j].numeric)) return false;
-            Sample next;
-            next.source = source; next.read_part = part; next.representation = definition.representation;
-            next.actual = values[0].numeric; next.minimum = values[1].numeric;
-            next.maximum = values[2].numeric; next.step = values[3].numeric;
-            for (std::size_t j = 0; j < length; ++j) next.encoded[j] = bytes[j];
-            next.length = uint16_t(length); next.received_ms = now; next.can_id = can_id;
-            next.commit_id = commit_id; next.present = true;
-            samples_[i] = next;
-            return true;
-        }
-        return false;
+
+    bool get_age_ms(const ReadSource &source, RmiGetType part, uint32_t now_ms, uint32_t &age_ms) const {
+        return fields_[0].get_age_ms(ReadDescriptorKey{source, part}, now_ms, age_ms);
     }
-    bool copy(const ReadSource &source, RmiGetType part, Sample &out) const {
-        for (const auto &sample : samples_)
-            if (sample.present && sample.source == source && sample.read_part == part) { out = sample; return true; }
-        return false;
+
+    RawStateStatus status(const ReadSource &source, RmiGetType part, uint32_t now_ms, uint32_t max_age_ms) const {
+        return fields_[0].status(ReadDescriptorKey{source, part}, now_ms, max_age_ms);
     }
+
  private:
-    bool configured_ = false;
-    std::array<ReadSelection, Capacity> definitions_{};
-    std::array<Sample, Capacity> samples_{};
+    std::array<FieldStore, 4> fields_{};
 };
 }  // namespace zehnder_comfoair_q

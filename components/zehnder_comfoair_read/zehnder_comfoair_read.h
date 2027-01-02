@@ -1,8 +1,13 @@
 #pragma once
+#include <array>
+#include <cstddef>
+#include <cstdint>
+#include <vector>
+
 #include "esphome/core/component.h"
 #include "esphome/core/hal.h"
 #include "esphome/core/automation.h"
-#include "esphome/components/zehnder_comfoair_q/zehnder_comfoair_q.h"
+#include "../zehnder_comfoair_q/zehnder_comfoair_q.h"
 #include "read_engine.h"
 #include "reported_store.h"
 
@@ -15,6 +20,7 @@
 #define ZEHNDER_READ_CACHE_CAPACITY 0
 #define ZEHNDER_READ_SAMPLE_CAPACITY 0
 #define ZEHNDER_READ_CALLBACK_CAPACITY 0
+#define ZEHNDER_READ_BATCH_CAPACITY 0
 #endif
 #ifndef ZEHNDER_READ_DESCRIPTOR_CAPACITY
 #define ZEHNDER_READ_DESCRIPTOR_CAPACITY 0
@@ -53,12 +59,16 @@ class ZehnderComfoAirRead : public esphome::Component, public CanFrameListener, 
         if (!descriptor_store_.configure(descriptors.data(), descriptor_count)) return false;
         for (std::size_t i = 0; i < groups.size(); ++i) {
             const auto &group = groups[i];
-            if (group.count == 0 || (group.multi_get && group.count > RMI_MAX_MULTI_GET_ITEMS) ||
+            if (group.count == 0 || group.count > 32 ||
                 (!group.multi_get && group.count != 1) ||
                 std::size_t(group.first) + group.count > selections_.size()) return false;
-            for (std::size_t j = group.first; j < std::size_t(group.first) + group.count; ++j)
-                if (selections_[j].source.peer != group.peer ||
-                    (group.multi_get && selections_[j].read_part != RmiGetType::ACTUAL)) return false;
+            if (group.multi_get &&
+                (group.count > ZEHNDER_READ_BATCH_CAPACITY ||
+                 selections_[group.first].read_part != RmiGetType::ACTUAL)) return false;
+            for (std::size_t j = group.first; j < std::size_t(group.first) + group.count; ++j) {
+                if (selections_[j].source.peer != group.peer) return false;
+                if (group.multi_get && selections_[j].read_part != RmiGetType::ACTUAL) return false;
+            }
             groups_[i] = group;
         }
         configured_ = true;
@@ -86,12 +96,11 @@ class ZehnderComfoAirRead : public esphome::Component, public CanFrameListener, 
     void loop() override {
         if (!dispatching_) { engine_.expire(esphome::millis()); drain_(); }
     }
-    uint8_t reserve_command_sequence(uint8_t preferred, uint32_t now) override {
-        uint8_t sequence = preferred;
+    bool reserve_command_sequence(uint8_t preferred, uint32_t now, uint8_t &sequence) override {
         // Capacity includes the actual legacy destination and reserves its lane.
-        const bool ok = engine_.sequence_allocator().reserve_legacy(1, preferred, now, sequence);
-        if (!ok) { mark_failed(); }
-        return sequence;
+        // Failure leaves no sequence held/consumed; the legacy caller must skip
+        // transmission rather than using a colliding fallback.
+        return engine_.sequence_allocator().reserve_legacy(1, preferred, now, sequence);
     }
     bool request(uint16_t group_index) {
         if (!started_ || is_failed() || dispatching_ || group_index >= groups_.size()) return false;
@@ -103,21 +112,33 @@ class ZehnderComfoAirRead : public esphome::Component, public CanFrameListener, 
         Active *slot = nullptr;
         for (auto &active : active_) if (!active.used) { slot = &active; break; }
         if (slot == nullptr) return false;
-        const uint32_t transaction = ++transaction_;
+        uint32_t transaction = ++transaction_;
+        if (transaction == 0) transaction = ++transaction_;
         RmiOutbound outbound;
         RmiStartResult result;
         if (!group.multi_get) {
             const auto &selection = selections_[group.first];
             const auto &source = selection.source;
-            result = engine_.start_get(group.peer, {source.unit, source.subunit, source.property, selection.read_part},
-                selection.representation, selection.text_capacity, transaction, esphome::millis(), outbound);
+            RmiGetRequest request_value;
+            request_value.unit = source.unit;
+            request_value.subunit = source.subunit;
+            request_value.property = source.property;
+            request_value.type = static_cast<uint8_t>(selection.read_part);
+            result = engine_.start_get(group.peer, request_value, selection.representation,
+                                       selection.text_capacity, transaction, esphome::millis(), outbound);
         } else {
+            std::array<RmiMultiGetBindingItem, 32> items{};
             RmiMultiGetBinding binding;
-            binding.count = uint8_t(group.count);
+            binding.items = items.data();
+            binding.count = group.count;
             for (std::size_t i = 0; i < group.count; ++i) {
                 const auto &selection = selections_[group.first + i];
-                binding.items[i] = {selection.source.unit, selection.source.subunit, selection.source.property,
-                    selection.representation, uint8_t(RmiGetType::ACTUAL), selection.text_capacity};
+                items[i].unit = selection.source.unit;
+                items[i].subunit = selection.source.subunit;
+                items[i].property = selection.source.property;
+                items[i].representation = selection.representation;
+                items[i].type_flags = static_cast<uint8_t>(RmiGetType::ACTUAL);
+                items[i].text_capacity = selection.text_capacity;
             }
             result = engine_.start_multi_get(group.peer, binding, transaction, esphome::millis(), outbound);
         }
@@ -127,7 +148,7 @@ class ZehnderComfoAirRead : public esphome::Component, public CanFrameListener, 
             const auto &frame = outbound.frames[i];
             if (parent_->get_transport()->send_data(frame.can_id, true, false,
                     std::vector<uint8_t>(frame.data, frame.data + frame.length)) != esphome::canbus::ERROR_OK) {
-                engine_.cancel(transaction);
+                engine_.local_failure(transaction, RmiLocalCause::TRANSPORT_SEND_FAILED);
                 drain_();
                 return false;
             }
@@ -150,11 +171,12 @@ class ZehnderComfoAirRead : public esphome::Component, public CanFrameListener, 
         drain_();
     }
     bool copy_reported(uint16_t index, Sample &out) const {
-        return index < selections_.size() && selections_[index].cache && selections_[index].read_part == RmiGetType::ACTUAL &&
-            store_.copy(selections_[index].source, out);
+        return index < selections_.size() && selections_[index].cache &&
+            selections_[index].read_part == RmiGetType::ACTUAL && store_.copy(selections_[index].source, out);
     }
     bool copy_descriptor(uint16_t index, Descriptor &out) const {
-        return index < selections_.size() && selections_[index].cache && selections_[index].read_part != RmiGetType::ACTUAL &&
+        return index < selections_.size() && selections_[index].cache &&
+            selections_[index].read_part != RmiGetType::ACTUAL &&
             descriptor_store_.copy(selections_[index].source, selections_[index].read_part, out);
     }
     bool copy_for_serve(uint16_t index, uint64_t commit_id, Sample &out) const {
@@ -166,55 +188,96 @@ class ZehnderComfoAirRead : public esphome::Component, public CanFrameListener, 
         out = outcomes_[group_index].value;
         return true;
     }
+
  private:
+    static void mark_local_failure_(RmiOutcome &outcome, RmiLocalCause cause) {
+        outcome.status = RmiOutcomeStatus::ERROR;
+        outcome.origin = RmiOutcomeOrigin::LOCAL;
+        outcome.local_cause = cause;
+        outcome.remote_error_known = false;
+        outcome.remote_error = RmiWireError::UNKNOWN_OPCODE;
+        outcome.remote_error_code = 0;
+    }
+
     void drain_() {
         if (dispatching_) return;
         RmiOutcome outcome;
         while (engine_.pop_outcome(outcome)) {
             Active *active = nullptr;
             for (auto &entry : active_) if (entry.used && entry.transaction == outcome.transaction) active = &entry;
-            if (active && outcome.status == RmiOutcomeStatus::OK) {
-                const auto &group = groups_[active->group];
-                std::size_t length = 0;
-                const auto *payload = engine_.completed_payload(outcome.session_index, length);
-                std::size_t count = 0;
-                const auto *values = engine_.completed_values(outcome.session_index, count);
-                const auto &first = selections_[group.first];
-                bool valid = payload && values && count == (first.read_part == RmiGetType::ACTUAL ? group.count : 4);
-                for (std::size_t i = 0; valid && i < count; ++i)
-                    valid = std::size_t(values[i].encoded_offset) + values[i].encoded_length <= length;
-                if (!valid) {
-                    outcome.status = RmiOutcomeStatus::ERROR;
-                    outcome.error = RmiError::MALFORMED;
-                } else {
-                    const uint64_t commit = ++commit_id_;
-                    if (first.read_part != RmiGetType::ACTUAL) {
-                        if (first.cache)
-                            descriptor_store_.commit(first.source, first.read_part, values, count, payload, length,
-                                outcome.received_ms, outcome.can_id, commit);
-                    } else for (std::size_t i = 0; i < group.count; ++i) {
-                        const auto &selection = selections_[group.first + i];
-                        // Boundaries and typed values come from the one executor decode.
-                        const auto &value = values[i];
-                        if (selection.cache)
-                            store_.commit(selection.source, value, payload + value.encoded_offset, value.encoded_length,
-                                outcome.received_ms, outcome.can_id, commit);
-                    }
-                    dispatching_ = true;
-                    for (std::size_t i = 0; i < group.count; ++i)
-                        if (selections_[group.first + i].expose)
-                            for (std::size_t j = 0; j < callback_count_; ++j)
-                                callbacks_[j].callback(callbacks_[j].context, uint16_t(group.first + i), commit);
-                    dispatching_ = false;
-                }
-            }
+            std::array<uint64_t, 32> accepted_ids{};
+            std::array<bool, 32> accepted{};
+            uint16_t callback_first = 0;
+            uint16_t callback_count = 0;
             if (active) {
+                const auto &group = groups_[active->group];
+                const auto &first = selections_[group.first];
+                if (outcome.status == RmiOutcomeStatus::OK) {
+                    std::size_t length = 0;
+                    const auto *payload = engine_.completed_payload(outcome.session_index, length);
+                    std::size_t count = 0;
+                    const auto *values = engine_.completed_values(outcome.session_index, count);
+                    const std::size_t expected_count = first.read_part == RmiGetType::ACTUAL ? group.count : 4;
+                    bool valid = payload != nullptr && values != nullptr && count == expected_count;
+                    for (std::size_t i = 0; valid && i < count; ++i) {
+                        valid = values[i].encoded_length != 0 &&
+                            values[i].encoded_offset <= length &&
+                            values[i].encoded_length <= length - values[i].encoded_offset;
+                    }
+                    const RawStateOrigin origin{outcome.can_id, outcome.extended, outcome.remote_transmission_request};
+                    if (!valid) {
+                        mark_local_failure_(outcome, RmiLocalCause::MALFORMED_REPLY);
+                    } else if (first.read_part != RmiGetType::ACTUAL) {
+                        if (first.cache) {
+                            std::array<RepresentationValue, 4> descriptor_values{};
+                            for (std::size_t j = 0; j < 4; ++j)
+                                descriptor_values[j] = copy_read_value(values[j], payload);
+                            const auto result = descriptor_store_.commit(
+                                {first.source, first.read_part}, descriptor_values, outcome.received_ms, origin);
+                            if (!result.stored())
+                                mark_local_failure_(outcome, store_commit_is_exhausted(result.status)
+                                    ? RmiLocalCause::IDENTITY_EXHAUSTED : RmiLocalCause::STORE_REJECTED);
+                        }
+                    } else {
+                        bool persistence_failed = false;
+                        RmiLocalCause failure_cause = RmiLocalCause::STORE_REJECTED;
+                        for (std::size_t i = 0; i < group.count; ++i) {
+                            const auto &selection = selections_[group.first + i];
+                            if (!selection.cache) continue;
+                            const RepresentationValue canonical = copy_read_value(values[i], payload);
+                            const auto result = store_.commit(selection.source, canonical, outcome.received_ms, origin);
+                            if (result.stored() && result.commit_id != 0) {
+                                accepted[i] = true;
+                                accepted_ids[i] = result.commit_id;
+                            } else {
+                                persistence_failed = true;
+                                if (store_commit_is_exhausted(result.status))
+                                    failure_cause = RmiLocalCause::IDENTITY_EXHAUSTED;
+                            }
+                        }
+                        if (persistence_failed) mark_local_failure_(outcome, failure_cause);
+                        callback_first = group.first;
+                        callback_count = group.count;
+                    }
+                }
                 outcomes_[active->group] = {true, outcome};
-                *active = Active{};
             }
+            if (callback_count != 0) {
+                dispatching_ = true;
+                for (std::size_t i = 0; i < callback_count; ++i) {
+                    if (!accepted[i]) continue;
+                    const auto &selection = selections_[callback_first + i];
+                    if (!selection.expose) continue;
+                    for (std::size_t j = 0; j < callback_count_; ++j)
+                        callbacks_[j].callback(callbacks_[j].context, uint16_t(callback_first + i), accepted_ids[i]);
+                }
+                dispatching_ = false;
+            }
+            if (active) *active = Active{};
             engine_.release(outcome.session_index);
         }
     }
+
     struct Active { bool used = false; uint32_t transaction = 0; uint16_t group = 0; };
     struct CallbackEntry { Callback callback = nullptr; void *context = nullptr; };
     struct RetainedOutcome { bool present = false; RmiOutcome value{}; };
@@ -229,7 +292,6 @@ class ZehnderComfoAirRead : public esphome::Component, public CanFrameListener, 
     std::array<CallbackEntry, ZEHNDER_READ_CALLBACK_CAPACITY> callbacks_{};
     std::size_t callback_count_ = 0;
     uint32_t transaction_ = 0;
-    uint64_t commit_id_ = 0;
     bool configured_ = false, started_ = false, dispatching_ = false;
 };
 

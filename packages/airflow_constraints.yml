@@ -1,6 +1,5 @@
 # Exact UINT64 bitmask; the renderer is presentation only, never a float authority.
 zehnder_comfoair_q:
-  request_ids: [230]
   pdo_selection:
     - {endpoint: 230, receive: wildcard, cache: true, expose: true}
   on_pdo:

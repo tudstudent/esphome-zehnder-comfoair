@@ -46,8 +46,6 @@ def run(climate: bool) -> None:
     component = canbus_package["zehnder_comfoair_q"]
     component["id"] = "comfoair"
     component["canbus_id"] = "test_bus"
-    component["request_ids"] = [65, 67]
-    component["request_interval"] = "never"
     actions = [
         {"lambda": (ROOT / "tests/startup_checks.cpp").read_text()},
         {"delay": "1500ms"},
@@ -134,37 +132,15 @@ def run(climate: bool) -> None:
                 "lambda": """
             auto &bus = *id(test_bus);
             bus.requests.clear();
-            id(comfoair).set_request_ids({65, 67});
-            id(comfoair).update();
-            id(comfoair).update();
-            esphome::test_canbus::check(bus.requests.size() == 1,
-                "an update must not interleave a second request cycle");
+            esphome::test_canbus::check(bus.requests.empty(),
+                "legacy active PDO RTR polling authority is retired");
         """
             },
             {"delay": "300ms"},
             {
                 "lambda": """
-            auto &requests = id(test_bus).requests;
-            esphome::test_canbus::check(requests.size() == 2 &&
-                requests[0].can_id == ((65u << 14) | 0x6a) &&
-                requests[1].can_id == ((67u << 14) | 0x6a) &&
-                requests[0].use_extended_id && requests[1].use_extended_id &&
-                requests[0].remote_transmission_request && requests[1].remote_transmission_request,
-                "delayed PDO cycle preserves order and sends extended RTR frames");
-            id(comfoair).set_request_ids({});
-            id(comfoair).update();
-            esphome::test_canbus::check(requests.size() == 2, "empty request list sends nothing");
-            id(comfoair).set_request_ids({65, 67});
-            id(comfoair).update();
-        """
-            },
-            {"delay": "300ms"},
-            {
-                "lambda": """
-            const auto &requests = id(test_bus).requests;
-            esphome::test_canbus::check(requests.size() == 4 &&
-                requests[2].can_id == requests[0].can_id && requests[3].can_id == requests[1].can_id,
-                "completed request cycle can start again");
+            esphome::test_canbus::check(id(test_bus).requests.empty(),
+                "configured selection and scheduled callbacks emit no active PDO RTR requests");
         """
             },
         ]
@@ -233,7 +209,11 @@ def run(climate: bool) -> None:
     path.write_text(yaml.safe_dump(config, sort_keys=False) + includes)
     merged = read_config({})
     assert merged is not None
-    assert sorted(int(pdo) for pdo in merged["zehnder_comfoair_q"]["request_ids"]) == [65, 67, 226, 230]
+    # Legacy active RTR polling configuration/authority is retired: selected
+    # passive PDO reception is the sole PDO source and controls remain separate.
+    assert "request_ids" not in merged["zehnder_comfoair_q"]
+    assert "request_interval" not in merged["zehnder_comfoair_q"]
+    assert "request_delay" not in merged["zehnder_comfoair_q"]
     assert len(merged["canbus"]) == 1
     # Production receive uses the component transport listener; the remaining
     # on_frame entry is the diagnostic dump. Selection and serving cover all46
@@ -307,8 +287,6 @@ def run_zero_listeners() -> None:
         "zehnder_comfoair_q": {
             "id": "comfoair",
             "canbus_id": "test_bus",
-            "request_ids": [],
-            "request_interval": "never",
         },
     }
     apply_test_variant(config)

@@ -1,7 +1,8 @@
 # Host C++ regression tests
 
-Protocol framing, sequence rollover and RTR scheduling are also covered. See
-`test-audit.md` for the contract inventory. Run `ESPHOME_TEST_SANITIZE=1 make test`
+Protocol framing, sequence cooldown and legacy command coexistence are also
+covered; legacy active PDO RTR polling is retired. See `test-audit.md` for the
+contract inventory. Run `ESPHOME_TEST_SANITIZE=1 make test`
 for ASan/UBSan and `ESPHOME_TEST_BOUNDS=1 make test` for iterator bounds; the
 existing CI test job runs normal, sanitized and bounds configurations.
 
@@ -22,10 +23,13 @@ send path, native receive callback and refusal of later reservation/registration
 
 `python -B tests/test_listener_source_contract.py` is a supplementary source/API
 check for the generic listener boundary together with the cumulative P4 root
-consumer composition: bounded reservation, checked registration, construction-
-time raw trigger failure propagation, pre-connect root registration and codegen
-count `1 + on_frame`. Runtime and emitted-code proof live in the CAN transport
-and host checks; this script is not a runtime test.
+and P5 read consumer composition: bounded reservation, checked registration,
+construction-time raw trigger failure propagation, pre-connect root/read
+registration, codegen count `1 + on_frame + enabled read listener`, robust
+no-read/empty/all-disabled/enabled count handling, read configure failure and
+retirement of the legacy active polling/sequence-fallback authority. Runtime
+and emitted-code proof live in the CAN transport, read host and startup checks;
+this script is not a runtime test.
 
 ## Pure representation and RMI wire codec checks
 
@@ -242,16 +246,28 @@ for the instrumented variants.
 `python -B tests/test_read_configuration.py` checks selected read parts and the
 fixed timing contract without protocol execution, including rejection of the
 unestablished combined `range_step` request part. `python -B
-tests/test_read_value_retention.py` compiles/runs only structured value retention,
-copy, formatting, descriptor identity and selected-part admission tests; it does
-not construct or replay protocol traffic. These checks are not end-to-end or
-independent acceptance.
+tests/test_read_value_retention.py` compiles/runs structured value retention,
+copy, formatting, selected-part admission and shared-store adoption tests: the
+P5 stores use the accepted P3 `RawStateStore` core for ACTUAL and four-field
+descriptor partitions, checked rejection atomicity/last-good/no-ID-consumption,
+reconfigure high-water, absence/zero/stale, copy-only access and shared
+exhaustion mapping. It does not construct or replay protocol traffic. These
+checks are not end-to-end or independent acceptance.
 
 # Selected RMI Reads
 
 `python -B tests/test_rmi_read.py` runs the pure read engine/store fixtures and
 real entity-free ESPHome GET/multi-GET/fragmented text, PDO/legacy coexistence,
-empty-selection and actual optional reported-settings package host checks.
+empty-selection, callback/per-source-identity/stale-token, guard-failure and
+actual optional reported-settings package host checks. The pure checks cover
+local-versus-remote outcome origin, unknown remote codes including `0x2d`,
+whole-group no-partial behavior, a two-member grouped TEXT mechanism path through
+the shared executor/codec/store and sequence cooldown/exhaustion. Compiler
+checks consume the validated shared P2 declarations and explicitly deny the
+known side-effecting RF GET and the unresolved `0x1d/8` read. The real accepted
+grouped TEXT pair NODE `01/01/20` + unit `0x1a/1/4` remains blocked by shared P2
+declaration facts (NODE `01/01/20` still review-only/unresolved and multi-GET
+permission overbroad); this test does not claim that pair is configurable yet.
 Use `SCOPE_TEST_MODE=asan` or `SCOPE_TEST_MODE=bounds` for focused instrumented
 runs. Only the physical bus is faked. Source state stays independent of serving
 and normal ESPHome filters. Results do not establish live hardware behavior.

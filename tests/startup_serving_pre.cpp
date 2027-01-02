@@ -3,7 +3,6 @@ using namespace zehnder_comfoair_q;
 using esphome::test_canbus::check;
 auto &bus = *id(test_bus);
 auto &core = *id(comfoair);
-id(comfoair).set_request_ids({});
 bus.sent.clear();
 bus.requests.clear();
 auto feed = [&](uint16_t endpoint, const std::vector<uint8_t> &payload, uint8_t group, uint8_t node) {

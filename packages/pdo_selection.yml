@@ -1,6 +1,6 @@
 # One explicit production selection authority for the 44 default PDO bindings.
-# Shared by the base/dashboard packages and the host fixture. request_ids stays
-# the independent ordered RTR source; this file never implies polling.
+# Shared by the base/dashboard packages and the host fixture. Passive receive
+# is the independent source; this file never implies polling or RTR solicitation.
 zehnder_comfoair_q:
   pdo_selection:
     - {endpoint: 16,  receive: wildcard, cache: true, expose: true}

@@ -346,8 +346,6 @@ canbus:
 zehnder_comfoair_q:
   id: comfoair
   canbus_id: comfoair_canbus
-  request_interval: never
-  request_ids: []
   pdo_selection:
     - {endpoint: 81, receive: wildcard, cache: true, expose: false}
     - {endpoint: 82, receive: wildcard, cache: true, expose: false}

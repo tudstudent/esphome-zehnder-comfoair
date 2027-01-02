@@ -259,5 +259,12 @@ A lot of this repo was inspired by the reverse engineering [here](https://github
 
 See [typed read results and descriptor configuration](docs/selected-read-results.md)
 and [selected RMI reads](docs/selected-rmi-reads.md) for opt-in, entity-independent
-GET/multi-GET and the separately named reported-settings package. No automatic
-polling or control migration is enabled by this optional client.
+GET/multi-GET and the separately named reported-settings package. The optional
+client consumes the shared protocol declarations/codecs and shared persistent
+source store; exact per-source results remain readable without entities. Legacy
+active PDO RTR polling (`request_ids` and its scheduler) is retired, passive
+selected reception is the sole PDO source path, and no automatic GET/polling or
+control migration is enabled. Known limits are documented honestly: the known
+side-effecting RF GET and the unresolved `0x1d/8` read are not selectable, and
+the real grouped TEXT pair NODE `01/01/20` + unit `0x1a/1/4` remains blocked
+pending shared P2 declaration reconciliation.

@@ -1,6 +1,56 @@
-"""Read-only fact lookup and explicit selected resource planning (no ESPHome)."""
-import json
+"""Read-only shared-declaration lookup and explicit selected read planning.
+
+The shared P2 ``protocol_declarations.json`` is validated through the accepted
+``declaration_validation.py`` module; P5 keeps no private fact catalogue. This
+compiler owns only P5 installation selection/admission, group/resource planning
+and emitted capacities.
+"""
+
+from __future__ import annotations
+
+import importlib.util
+import sys
 from pathlib import Path
+
+_READ_COMPONENT = Path(__file__).resolve().parent
+_Q_COMPONENT = _READ_COMPONENT.parent / "zehnder_comfoair_q"
+_DECLARATION_PATH = _Q_COMPONENT / "declaration_validation.py"
+_DECLARATION_SPEC = importlib.util.spec_from_file_location("zehnder_read_declaration_validation", _DECLARATION_PATH)
+if _DECLARATION_SPEC is None or _DECLARATION_SPEC.loader is None:
+    raise RuntimeError("could not load declaration_validation.py")
+_declaration_validation = importlib.util.module_from_spec(_DECLARATION_SPEC)
+sys.modules[_DECLARATION_SPEC.name] = _declaration_validation
+_DECLARATION_SPEC.loader.exec_module(_declaration_validation)
+load_protocol_declarations = _declaration_validation.load_protocol_declarations
+DECLARATIONS_PATH = _Q_COMPONENT / "protocol_declarations.json"
+
+# P5 admission safety gates owned by this layer. These deny selection of known
+# unsafe/unresolved operations until their proper upstream fact/contract work is
+# available; they do not replace or edit the shared P2 declaration facts.
+_KNOWN_SIDE_EFFECTING_GETS = frozenset({
+    # GET lazily fills RF state; no explicit operation-specific intent/admission
+    # and truthful uncertainty outcome is implemented in this cut.
+    ("comfoair", 0x1B, 0x02),
+})
+_UNRESOLVED_DECLARATION_OPERATIONS = frozenset({
+    # Selected reference facts conflict on this item's selector/representation
+    # and requested-vs-reported object; shared research/P2 reconciliation pending.
+    ("comfoair", 0x1D, 0x08),
+})
+
+
+def _blocked_operation_reason(profile, unit, property_id):
+    key = (profile, unit, property_id)
+    if key in _KNOWN_SIDE_EFFECTING_GETS:
+        return "known side-effecting GET requires explicit operation-specific intent/admission"
+    if key in _UNRESOLVED_DECLARATION_OPERATIONS:
+        return "declared selector/representation is unresolved; shared reconciliation pending"
+    return None
+
+
+def load_read_declarations():
+    """Load and validate the accepted shared P2 protocol declarations."""
+    return load_protocol_declarations(DECLARATIONS_PATH)
 
 
 def compile_reads(groups, concurrency, timeout_ms=1000):
@@ -8,7 +58,7 @@ def compile_reads(groups, concurrency, timeout_ms=1000):
         raise ValueError("only timeout_ms=1000 is supported; request and retention must agree")
     if not isinstance(groups, list) or not isinstance(concurrency, int) or isinstance(concurrency, bool):
         raise ValueError("groups must be a list and concurrency an integer")
-    catalogue = json.loads(Path(__file__).with_name("read_definitions.json").read_text())
+    catalogue = load_read_declarations()
     facts = catalogue["properties"]
     selected, compiled_groups, seen = [], [], set()
     reply_capacity = sample_capacity = text_capacity = batch_capacity = request_capacity = wire_group_capacity = 0
@@ -64,6 +114,9 @@ def compile_reads(groups, concurrency, timeout_ms=1000):
             if len(matches) != 1:
                 raise ValueError("unknown or ambiguous property/subunit")
             fact = matches[0]
+            blocked = _blocked_operation_reason(profile, unit, property_id)
+            if blocked is not None:
+                raise ValueError(blocked)
             # ACTUAL, RANGE and STEP are individually established selected
             # operations. The lower wire type byte is OR-able, but a combined
             # RANGE+STEP request has no distinct accepted selection contract.

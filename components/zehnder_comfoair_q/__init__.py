@@ -52,10 +52,6 @@ PdoCommitTrigger = zehnder_comfoair_q_ns.class_(
     automation.Trigger.template(cg.uint16, cg.bool_, cg.uint8, cg.uint8, cg.uint8, cg.uint32, cg.uint64),
 )
 
-# we don't use UPDATE_INTERVAL as it's only the requests we send, but updates can come in any time (if the value changes)
-CONF_REQUEST_INTERVAL = "request_interval"
-CONF_REQUEST_IDS = "request_ids"
-CONF_REQUEST_DELAY = "request_delay"
 CONF_REQUEST_LOCAL_NODE_ID = "local_node_id"
 
 CONF_PDO_SELECTION = "pdo_selection"
@@ -95,11 +91,6 @@ CONFIG_SCHEMA = cv.All(
         {
             cv.GenerateID(): cv.declare_id(ZehnderComfoAirQ),
             cv.GenerateID(CONF_CANBUS_ID): cv.use_id(CanbusComponent),
-            cv.Optional(CONF_REQUEST_INTERVAL, default="1h"): cv.update_interval,
-            cv.Optional(CONF_REQUEST_IDS, default={}): cv.ensure_list(
-                cv.int_range(min=0, max=0x3FFF),
-            ),
-            cv.Optional(CONF_REQUEST_DELAY, default="100ms"): cv.positive_time_period_milliseconds,
             cv.Optional(CONF_REQUEST_LOCAL_NODE_ID, default=0x2A): cv.int_range(min=0x01, max=0x3F),
             cv.Optional(CONF_PDO_SELECTION): cv.ensure_list(PDO_SELECTION_ENTRY_SCHEMA),
             cv.Optional(CONF_ON_PDO): automation.validate_automation(
@@ -121,6 +112,27 @@ CONFIG_SCHEMA = cv.All(
         }
     ),
 )
+
+
+def _read_listener_count(raw_config):
+    """Count the optional read component's single enabled listener contribution.
+
+    Only a valid enabled read-group list adds one listener. Missing/empty/
+    all-disabled groups, or a malformed raw shape, add none; the read component's
+    own schema validates the actual configuration before code generation.
+    """
+    if not isinstance(raw_config, dict):
+        return 0
+    read_config = raw_config.get("zehnder_comfoair_read", {})
+    if not isinstance(read_config, dict):
+        return 0
+    groups = read_config.get("groups", [])
+    if not isinstance(groups, list):
+        return 0
+    for group in groups:
+        if isinstance(group, dict) and group.get("enabled", True) is True:
+            return 1
+    return 0
 
 
 def _cpp_definition(definition):
@@ -163,13 +175,8 @@ async def to_code(config):
     # selection or on_pdo callback is configured; each raw on_frame diagnostic
     # contributes one more. Selections and commit callbacks are not listeners.
     # The optional read component adds one listener when any read group is enabled.
-    read_config = CORE.config.get("zehnder_comfoair_read", {})
-    read_listener = int(any(group.get("enabled", True) for group in read_config.get("groups", [])))
-    listener_count = 1 + len(config.get(CONF_ON_FRAME, [])) + read_listener
+    listener_count = 1 + len(config.get(CONF_ON_FRAME, [])) + _read_listener_count(CORE.config)
     cg.add(cg.RawStatement(f"if (!{var}->configure_frame_listeners({listener_count})) {var}->mark_failed();"))
-    cg.add(var.set_update_interval(config[CONF_REQUEST_INTERVAL]))
-    cg.add(var.set_request_ids(config[CONF_REQUEST_IDS]))
-    cg.add(var.set_request_delay(config[CONF_REQUEST_DELAY]))
     cg.add(var.set_local_node_id(config[CONF_REQUEST_LOCAL_NODE_ID]))
 
     plan = compile_pdo_selections(config.get(CONF_PDO_SELECTION, []))

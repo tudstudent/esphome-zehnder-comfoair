@@ -1,16 +1,41 @@
 # Typed Read Results And Descriptor Queries
 
-The executor decodes each completed read once. It retains declared representation,
-exact numeric bits/signedness or text length, and each validated member's encoded
-offset/length. Storage receives those values and boundaries with the exact bytes,
-source and receipt metadata. Commit checks selection/type/width/copy invariants;
-it does not parse the bytes again. Byte/value consistency is the validated
-executor caller's precondition. Numeric serving uses the retained typed value.
-It copies a source snapshot before entering external publication callbacks.
+The executor decodes each completed read once through the shared P2 codecs. It
+retains declared representation, exact numeric bits/signedness or text length,
+and each validated member's encoded offset/length. Storage receives those values
+and boundaries as canonical P2 borrowed views with the exact bytes, source and
+receipt metadata before the session is released. The accepted shared P3
+`RawStateStore` core validates selection/type/width/canonical/TEXT-shape
+invariants and copies exact bytes; stores do not parse the wire again. Numeric
+serving uses the retained typed value and copies a source snapshot before
+entering external publication callbacks.
 
-Text bytes are retained once, in the encoded source buffer; the validated length
-provides their boundary, including the terminating NUL. No additional persistent
-text array is added to each typed value. PDO numeric cache entries are unchanged.
+Text bytes are retained once, in the stored encoded source buffer. The canonical
+P2 `RepresentationValue` is a borrowed view (`encoded` pointer, encoded length,
+text length) and contains no inline text array; the P5 retained result DTO holds
+only executor-buffer offsets and lengths, and the P5 public sample copy owns the
+exact encoded bytes. No additional persistent text array is added. PDO numeric
+cache entries are unchanged.
+
+## Shared Store Adoption
+
+P5 ACTUAL results use `RawStateStore<ReadSource, Capacity, Bytes, ...>` directly,
+and descriptor results use four shared field stores keyed by the P5 descriptor
+identity (`source` plus individually established `RANGE` or `STEP` part). The
+shared core owns bounded selected slots, atomic configure/reconfigure (clearing
+samples without resetting the accepted-ID high-water mark), rejection atomicity
+and last-good retention, per-store monotonic accepted commit identity with
+terminal `IDENTITY_EXHAUSTED`, receipt/origin metadata, wrap-safe age/staleness
+and owned snapshots. P5 adds only the RMI source/descriptor identity policies,
+four-field descriptor schema/prevalidation and copy-only public access. There is
+no second generic commit/identity allocator in the read component.
+
+Each accepted source commit gets its own nonzero commit identity from its store;
+members of one multi-GET group never share one group token as source/event
+identity. Cached results commit independently and a rejected commit produces a
+local persistence error outcome (`STORE_REJECTED` or `IDENTITY_EXHAUSTED`) without
+a callback for the rejected source. Absence, present zero and stale are distinct;
+a rejection preserves last-good state and consumes no accepted identity.
 
 ## Explicit Read Parts
 
@@ -63,12 +88,13 @@ performs no startup read, automatic polling, processing feedback or control writ
 
 ## Timing Contract
 
-Only `timeout: 1000ms` is currently supported. Zero, other positive durations and
-half-range-or-larger durations are rejected explicitly, never substituted silently.
-The pure engine also marks an unsupported constructor timeout invalid and refuses
-starts. A single named `READ_TIMEOUT_MS` constant supplies request expiration and
-dependent resource retention; the allocator has no independent timeout override.
-The component's configuration setter and schema enforce the same supported value.
+Only exactly `timeout: 1000ms` is supported. Zero and every other duration
+(including positive values above or below 1000 ms, negative and boolean values)
+are rejected explicitly by the configuration and pure engine rather than
+substituted or truncated. A single named `READ_TIMEOUT_MS` constant supplies
+request expiration and dependent lease cooldown; the allocator has no independent
+timeout override. The component's configuration setter and schema enforce the
+same supported value.
 
 This duration is a bounded protocol lifecycle assumption, not indefinite replay
 protection or a physical-CAN policy. No autonomous retry is added. Timeout/error/

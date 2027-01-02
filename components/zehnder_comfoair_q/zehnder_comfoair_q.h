@@ -62,7 +62,7 @@ namespace zehnder_comfoair_q
 #define ZEHNDER_PDO_COMMIT_CALLBACK_CAPACITY 0
 #endif
 
-    class ZehnderComfoAirQ : public PollingComponent, public CanFrameListener
+    class ZehnderComfoAirQ : public Component, public CanFrameListener
     {
     private:
         struct PdoEventSnapshot {
@@ -72,7 +72,6 @@ namespace zehnder_comfoair_q
 
     public:
         void setup() override;
-        void update() override;
 
         void set_parent(Canbus *parent) { transport_.set_parent(parent); }
         CanTransport *get_transport() { return &transport_; }
@@ -94,12 +93,7 @@ namespace zehnder_comfoair_q
             sequence_guard_ = guard;
             return true;
         }
-        void set_request_ids(const std::vector<uint16_t> &request_ids) { request_ids_ = request_ids; }
-        void set_request_delay(uint32_t request_delay) { request_delay_ = request_delay; }
         void set_local_node_id(uint8_t local_node_id) { local_node_id_ = local_node_id; }
-
-        void request_all_pdos();
-        void request_pdo(uint16_t pdo_id);
 
         void set_level(uint8_t level);
         void set_level_float(float state);
@@ -138,21 +132,22 @@ namespace zehnder_comfoair_q
             }
         }
 
-        void send_command_set_timer(bool enable, uint8_t subunit_id, uint8_t property_id, uint8_t property_value = 0x00,
+        bool send_command_set_timer(bool enable, uint8_t subunit_id, uint8_t property_id, uint8_t property_value = 0x00,
                                     uint32_t duration_secs = 1 /* seems to be the constant for timers with pre-defined durations */);
-        void send_command_set_property(uint8_t unit_id, uint8_t subunit_id, uint8_t property_id, uint8_t property_value);
-        void send_command_set_property_uint16(uint8_t unit_id, uint8_t subunit_id, uint8_t property_id, uint16_t value)
+        bool send_command_set_property(uint8_t unit_id, uint8_t subunit_id, uint8_t property_id, uint8_t property_value);
+        bool send_command_set_property_uint16(uint8_t unit_id, uint8_t subunit_id, uint8_t property_id, uint16_t value)
         {
-            send_command({0x03, unit_id, subunit_id, property_id, uint8_t(value), uint8_t(value >> 8)});
+            return send_command({0x03, unit_id, subunit_id, property_id, uint8_t(value), uint8_t(value >> 8)});
         }
         bool set_filter_lifetime(float days)
         {
             if (!std::isfinite(days) || days < 0 || days > 65535 || std::floor(days) != days)
                 return false;
-            send_command_set_property_uint16(0x1c, 0x01, 0x03, uint16_t(days));
-            return true; // Valid request sent, not a device acknowledgement.
+            // Valid request sent, not a device acknowledgement; false when the
+            // guard refuses a colliding sequence before any frame is sent.
+            return send_command_set_property_uint16(0x1c, 0x01, 0x03, uint16_t(days));
         }
-        void send_command(const std::vector<uint8_t> &command);
+        bool send_command(const std::vector<uint8_t> &command);
 
         using PdoCommitCallback = void (*)(void *, uint16_t, bool, uint8_t, uint8_t, uint8_t, uint32_t, uint64_t);
         bool set_pdo_selection(const std::vector<PdoSelection> &selection) {
@@ -245,11 +240,6 @@ namespace zehnder_comfoair_q
         bool root_listener_registered_ = false;
         bool configured_ = false;
         bool started_ = false;
-
-        std::vector<uint16_t> request_ids_{};
-        uint32_t request_delay_;
-        int request_next_pdo_pos_ = 0;
-        void request_next_pdo_();
 
         uint8_t local_node_id_ = 0x2a;
 

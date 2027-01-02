@@ -12,7 +12,7 @@ Scope: production `ZehnderComfoAirQ` public methods, CAN dispatch and YAML entit
 | No deferred feedback command survives | Real scheduler delay assertion; uniquely reaches delayed automations |
 | Thermostat remains functional after synchronization | Real temperature PDOs, modes and minimum timers; protects idle guard without private trigger tests |
 | Command framing and sequence | Added public-method/frame tests; no existing lifecycle case reaches 8/9/14/15-byte boundaries or full rollover |
-| RTR request ordering/non-overlap/restart/empty list | Added real-scheduler tests; existing command capture intentionally excluded RTRs |
+| Legacy control sequence/guard behavior with active reads | Pure sequence/cooldown/exhaustion tests plus real host guard-refusal no-send checks; legacy active RTR polling is retired |
 
 Retain the existing cases. Repeated fan cases vary actual level/transition/order rather than duplicating an implementation predicate. The fake only owns physical I/O and does not implement ESPHome state, callbacks, timing or restore. No tests or production seams were removed: there is no evidence that deleting them improves confidence. No test-only production export is added.
 
@@ -37,10 +37,10 @@ in this test-only branch.
 
 Run `make test`. Set `ESPHOME_TEST_SANITIZE=1 make test` to build/run the real host code under ASan/UBSan. This checks executed paths, not every iterator precondition or strict-aliasing rule. Remote CI and physical ventilation-unit behavior are not claimed by a local pass.
 
-The manual request-cycle fixture uses `request_interval: never`. ESPHome's periodic
-scheduler intentionally runs its first update after a randomized small offset even
-for a one-hour interval; leaving that enabled races the explicitly triggered cycles.
-This disables fixture noise, not production scheduling or the real delayed callbacks.
+Legacy active PDO RTR polling (`request_ids`, `request_interval`, `request_delay`,
+its timer scheduler and RTR sender) is retired. The host fixtures assert that no
+active PDO RTR requests are emitted; passive selected reception remains the sole PDO
+source path and explicit controls keep their established command ids/payloads.
 
 ## CAN transport boundary
 

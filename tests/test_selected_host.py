@@ -88,8 +88,7 @@ checks = r"""
           "selected host real listener admits a non-bit0 group with exact provenance and callback");
     check(!core.set_pdo_selection({}), "selection is locked after setup");
     check(!core.add_pdo_commit_callback(nullptr,nullptr), "late/null raw listener rejected");
-    core.update();
-    check(bus.sent.empty() && bus.requests.empty(), "telemetry callbacks raw reads and update send no traffic for empty request_ids");
+    check(bus.sent.empty() && bus.requests.empty(), "telemetry callbacks raw reads and scheduling send no traffic");
     std::exit(esphome::test_canbus::failures ? EXIT_FAILURE : EXIT_SUCCESS);
 """
 callback = r"""
@@ -132,8 +131,6 @@ def run(empty: bool) -> None:
         "zehnder_comfoair_q": {
             "id": "comfoair",
             "canbus_id": "test_bus",
-            "request_ids": [],
-            "request_interval": "never",
             "pdo_selection": []
             if empty
             else [

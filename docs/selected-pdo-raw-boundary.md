@@ -18,8 +18,10 @@ identities, timestamp and a nonzero exact uint64 commit_id by value. Timestamp i
 provenance, never event identity.
 
 The selected-PDO root is itself a `CanFrameListener`. Code generation computes
-`listener_count = 1 + len(config.get(CONF_ON_FRAME, []))` and emits a checked
-`configure_frame_listeners(listener_count)` before constructing raw triggers.
+`listener_count = 1 + len(config.get(CONF_ON_FRAME, [])) + _read_listener_count(CORE.config)`
+and emits a checked `configure_frame_listeners(listener_count)` before
+constructing raw triggers. The optional read component adds one listener only
+when a read group is enabled.
 That configuration reserves the complete transport budget and registers the root
 (self) before setup connects; a refused reservation or registration returns
 false and marks the component failed. Code generation likewise marks the
@@ -34,10 +36,13 @@ transport registry itself remains protocol-neutral; see
 
 `pdo_selection` entries independently select receive scope (none/wildcard/exact),
 cache and expose. Expose requires cache; cache requires reception. Empty selection
-allocates no samples. Definitions allocate no histories. `request_ids` remains
-the sole polling authority and is not inferred from selection. Existing request
-scheduling and external ad-hoc commands remain unchanged until their RMI/command
-migrations. No new RMI engine, discovery or pending state is introduced.
+allocates no samples. Definitions allocate no histories. Selection never
+generates polling or RTR solicitation traffic; legacy active `request_ids` polling
+and its scheduler have been retired. Passive selected reception is the sole PDO
+source path, while existing explicit controls remain separate until their later
+command migration. See [selected RMI reads](selected-rmi-reads.md) for the shared
+active read executor; no implicit request, discovery or pending state is added to
+the PDO pipeline.
 
 `pdo_definitions.json` projects the complete 180-row PDO census across all five
 profiles: 174 registered, 150 rows with a P4 receive role, 24 P7 input-admission
@@ -218,10 +223,10 @@ allocation:
   firmware cannot receive them), unknown/unadopted/non-numeric declared
   representations and inconsistent widths/endianness/signedness (checked against
   the shared P2 canonical representation table) all reject the whole plan.
-- `request_ids` is never a selection input and cannot enable cache or expose. No
-  selection creates polling, RTR solicitation or control traffic. There is no
-  per-row or per-selection group field; group is retained only as received-frame
-  provenance.
+- Selection cannot enable cache/expose implicitly and never creates polling, RTR
+  solicitation or control traffic. Legacy active `request_ids` polling is removed,
+  so no polling configuration exists. There is no per-row or per-selection group
+  field; group is retained only as received-frame provenance.
 
 ## Commit Identity And Callback Lifetime
 

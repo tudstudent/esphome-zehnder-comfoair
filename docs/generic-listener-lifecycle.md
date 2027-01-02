@@ -14,7 +14,7 @@ scheduling or protocol filtering beyond raw identifier/mask/flags metadata.
 | `components/zehnder_comfoair_q/can_transport.h/.cpp` | `CanFrameListener`, `CanFrameFilter`, one native `Canbus` callback, bounded reservation/admission/freeze, ordered fan-out and exact send/error forwarding. |
 | `components/zehnder_comfoair_q/can_frame_trigger.h` | Raw `on_frame` automation trigger. Constructor registration converts a missing parent or refused registration into ESPHome's failed component state. |
 | `components/zehnder_comfoair_q/zehnder_comfoair_q.h/.cpp` | Cumulative P4 selected-PDO root implements `CanFrameListener`. `configure_frame_listeners(listener_count)` reserves the complete budget and registers the root itself before connect; `setup()` only connects and surfaces a missing pre-connect registration as failure. |
-| `components/zehnder_comfoair_q/__init__.py` | Counts the root's unconditional one slot plus the merged `zehnder_comfoair_q.on_frame` entries (`1 + len(...)`), emits the reservation/registration failure check and constructs the raw triggers. Selections and `on_pdo` callbacks are not listeners. |
+| `components/zehnder_comfoair_q/__init__.py` | Counts the root's unconditional one slot, the merged `zehnder_comfoair_q.on_frame` entries and one optional enabled read-client listener, emits the reservation/registration failure check and constructs the raw triggers. Selections and `on_pdo` callbacks are not listeners. |
 | `packages/canbus.yml`, `packages/airflow_constraints.yml`, `packages/modulated_fan_speed.yml` | Base `packages/canbus.yml` keeps the one diagnostic raw `on_frame` entry; the two optional diagnostic packages use `pdo_selection` + `on_pdo` and add no raw trigger. |
 
 ## Registry Contract
@@ -88,8 +88,14 @@ configuration refusals also mark the component failed instead of only logging.
 During code generation, `components/zehnder_comfoair_q/__init__.py` computes:
 
 ```python
-listener_count = 1 + len(config.get(CONF_ON_FRAME, []))
+listener_count = 1 + len(config.get(CONF_ON_FRAME, [])) + _read_listener_count(CORE.config)
 ```
+
+The optional P5 read client contributes one additional listener only when at
+least one read group is enabled; no-read, empty and all-disabled read
+configurations add none. `_read_listener_count` is shape-robust and returns 0/1;
+the read component itself fails configure when its single listener cannot be
+registered.
 
 and emits the checked reservation/registration before constructing any trigger:
 
@@ -102,10 +108,11 @@ selection, zero `on_pdo` callbacks or zero `on_frame` entries. Each merged
 `zehnder_comfoair_q.on_frame` entry adds one raw trigger: base `canbus.yml`
 supplies one diagnostic entry, and the optional `airflow_constraints` and
 `modulated_fan_speed` packages use `pdo_selection`/`on_pdo` and add no raw
-trigger. Thus zero raw entries reserve one (root only), one raw entry reserves
-two (root + diagnostic), two raw entries reserve three, and an all46/three
-`on_pdo` callback configuration still reserves only root + its raw diagnostic
-entry.
+trigger. Thus zero raw entries with no enabled read group reserve one (root only), one
+raw entry reserves two (root + diagnostic), two raw entries reserve three, an
+enabled read client adds one (the root plus one read listener when no raw entry
+is configured), and an all46/three `on_pdo` callback configuration still
+reserves only root + its raw diagnostic entry.
 
 `CanFrameTrigger` performs its transport registration in its constructor, before
 ESPHome setup calls `ZehnderComfoAirQ::setup()` and connects the transport. If
@@ -203,7 +210,9 @@ if (!transport.connect()) {
   the generic transport. The cumulative P4 consumer composition above owns its
   one real root listener slot and count; the generic registry itself remains
   protocol-neutral.
-- Read-group configuration or any read-component listener count contribution.
+- Per-group/per-property listeners or read-group traffic: only the single enabled
+  read-client listener contribution is counted here; read execution/correlation
+  remains with the P5 read component.
 - Dynamic unsubscription, listener destruction management or per-frame
   registration/allocation.
 - Hidden retry/reordering, arbitrary raw user TX APIs or new traffic.

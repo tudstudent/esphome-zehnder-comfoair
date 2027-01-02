@@ -236,8 +236,6 @@ def run(optional: bool) -> None:
         "zehnder_comfoair_q": {
             "id": "comfoair",
             "canbus_id": "test_bus",
-            "request_ids": [],
-            "request_interval": "never",
             "pdo_selection": [
                 {"endpoint": 230, "receive": "wildcard", "cache": True, "expose": True},
                 {"endpoint": 81, "receive": "wildcard", "cache": True, "expose": True},

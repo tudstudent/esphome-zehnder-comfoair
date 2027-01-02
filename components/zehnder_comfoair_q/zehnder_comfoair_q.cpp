@@ -17,50 +17,6 @@ namespace zehnder_comfoair_q
             this->mark_failed();
             return;
         }
-
-        // do a first request of all PDOs some time after starting (helpful for long intervals)
-        this->set_timeout(1000 * 10, [this]()
-                          { this->update(); });
-    }
-
-    void ZehnderComfoAirQ::update()
-    {
-        if (request_ids_.size() > 0)
-            request_all_pdos();
-    }
-
-    void ZehnderComfoAirQ::request_all_pdos()
-    {
-        ESP_LOGD(TAG, "Requesting all registered PDOs (count: %d)", request_ids_.size());
-
-        if (request_next_pdo_pos_ == 0)
-            request_next_pdo_();
-        else
-            ESP_LOGW(TAG, "Skipping PDO request cycle as last cycle is still in progress.");
-    }
-
-    void ZehnderComfoAirQ::request_next_pdo_()
-    {
-        if (request_next_pdo_pos_ >= request_ids_.size())
-            return;
-
-        this->request_pdo(request_ids_[request_next_pdo_pos_]);
-        request_next_pdo_pos_++;
-        if (request_next_pdo_pos_ < request_ids_.size())
-        {
-            this->set_timeout(this->request_delay_, [this]()
-                              { this->request_next_pdo_(); });
-        }
-        else
-        {
-            request_next_pdo_pos_ = 0;
-        }
-    }
-
-    void ZehnderComfoAirQ::request_pdo(uint16_t pdo_id)
-    {
-        // ZehnderComfoAirQ does not care for the data length to be set corectly on transmission requests, so there is no need to send any data
-        this->send_can_message_((pdo_id << 14) + 0x40 + this->local_node_id_, true);
     }
 
     PdoReceiveResult ZehnderComfoAirQ::receive_pdo(uint16_t endpoint_id,
@@ -118,34 +74,36 @@ namespace zehnder_comfoair_q
         set_level(level);
     }
 
-    void ZehnderComfoAirQ::send_command_set_timer(bool enable, uint8_t subunit_id, uint8_t property_id, uint8_t property_value, uint32_t duration_secs)
+    bool ZehnderComfoAirQ::send_command_set_timer(bool enable, uint8_t subunit_id, uint8_t property_id, uint8_t property_value, uint32_t duration_secs)
     {
         std::vector<uint8_t> command = {(uint8_t)(enable ? 0x84 : 0x85), 0x15 /* SCHEDULE */, subunit_id, property_id};
         if (enable)
             command.insert(command.end(), {0x00, 0x00, 0x00, 0x00, (uint8_t)(duration_secs), (uint8_t)(duration_secs >> 8),
                                            (uint8_t)(duration_secs >> 16), (uint8_t)(duration_secs >> 24), property_value});
-        send_command(command);
+        return send_command(command);
     }
 
-    void ZehnderComfoAirQ::send_command_set_property(uint8_t unit_id, uint8_t subunit_id, uint8_t property_id, uint8_t property_value)
+    bool ZehnderComfoAirQ::send_command_set_property(uint8_t unit_id, uint8_t subunit_id, uint8_t property_id, uint8_t property_value)
     {
-        send_command({0x03, unit_id, subunit_id, property_id, property_value});
+        return send_command({0x03, unit_id, subunit_id, property_id, property_value});
     }
 
-    void ZehnderComfoAirQ::send_command(const std::vector<uint8_t> &command)
+    bool ZehnderComfoAirQ::send_command(const std::vector<uint8_t> &command)
     {
         auto is_multi_message_command = command.size() > 8;
         RmiIdentifier identifier;
         identifier.source = this->local_node_id_;
         identifier.destination = 0x01; // the ComfoAir Q unit
         identifier.sequence = get_command_next_sequence_number_();
+        if (identifier.sequence == 0xFF)
+            return false;
         identifier.request = true;
         identifier.multi = is_multi_message_command;
         uint32_t can_id = 0;
         if (!make_rmi_identifier(identifier, can_id))
         {
             ESP_LOGE(TAG, "Invalid command RMI identifier fields");
-            return;
+            return false;
         }
 
         if (is_multi_message_command)
@@ -169,13 +127,24 @@ namespace zehnder_comfoair_q
         {
             send_can_message_(can_id, false, command);
         }
+        return true;
     }
 
     uint8_t ZehnderComfoAirQ::get_command_next_sequence_number_()
     {
-        this->command_sequence_number_ = (this->command_sequence_number_ + 1) & 0x3;
+        const uint8_t preferred = (this->command_sequence_number_ + 1) & 0x3;
         if (sequence_guard_ != nullptr)
-            command_sequence_number_ = sequence_guard_->reserve_command_sequence(command_sequence_number_, millis());
+        {
+            uint8_t reserved = 0;
+            if (!sequence_guard_->reserve_command_sequence(preferred, millis(), reserved))
+            {
+                ESP_LOGW(TAG, "No free RMI command sequence; command not sent");
+                return 0xFF;
+            }
+            this->command_sequence_number_ = reserved & 0x3;
+            return this->command_sequence_number_;
+        }
+        this->command_sequence_number_ = preferred;
         return this->command_sequence_number_;
     }
 

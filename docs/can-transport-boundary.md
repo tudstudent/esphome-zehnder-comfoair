@@ -34,9 +34,10 @@ The bounded registry and registration-freeze contract is detailed in
 - Listener capacity is explicit and reserved before registration. Code
   generation calls `configure_frame_listeners(listener_count)` with the
   internal selected-PDO root's unconditional one slot plus each merged
-  `zehnder_comfoair_q.on_frame` entry, including zero raw entries (root only).
-  The root registers itself before connect; a refused reservation or
-  registration marks the component failed. A null, duplicate, unreserved,
+  `zehnder_comfoair_q.on_frame` entry, including zero raw entries (root only),
+  plus one when the optional read component has any enabled read group. The
+  root registers itself before connect; a refused reservation or registration
+  marks the component failed. A null, duplicate, unreserved,
   over-budget or post-connect `add_frame_listener()` returns false without
   changing the registry or listener order.
 - Each `CanFrameTrigger` registers with the transport during construction, before
@@ -150,8 +151,11 @@ See [selected PDO raw access](selected-pdo-raw-boundary.md) and
 
 - Physical CAN configuration (`platform`, pins, `bit_rate`, `can_id`).
 - Entity identities, names, defaults, units, scaling, filters and startup guards.
-- Existing request lists, request delay/interval, command builders, fragmentation
-  and sequence handling, including all existing request and command frames.
+- Legacy active PDO RTR polling (`request_ids`, request delay/interval and its
+  scheduler/RTR sender) is retired; passive selected reception is the sole PDO
+  source path. Existing command builders, fragmentation and sequence handling are
+  preserved, with bounded shared sequence lease coexistence when the optional read
+  component is active.
 - No new requests or controls are implied by passive selection, cache or expose;
   passive selected-PDO receive/serving remains read-only and transmits nothing.
   Explicitly configured application actions stay distinct (for example the

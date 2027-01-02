@@ -1,10 +1,12 @@
-"""Supplementary source checks for the generic listener lifecycle and P4 composition.
+"""Supplementary source checks for the generic listener lifecycle and cumulative
+P1/P4/P5 composition.
 
-Runtime registration, rejection, lifetime and failure behavior are checked by
-tests/can_transport_checks.cpp (through tests/test_can_transport.py) and by
-tests/test_startup.py. This script only prevents the generic transport seam
-from drifting and checks that the cumulative P4 selected-PDO root contributes
-its one real listener through the accepted pre-connect configuration seam.
+Runtime registration, rejection, lifetime, failure, read-listener counting and
+no-polling behavior are checked by tests/can_transport_checks.cpp (through
+tests/test_can_transport.py), tests/read_host_checks.cpp and tests/test_rmi_read.py
+(no-read/empty/all-disabled/enabled and configure-failure configurations). This
+script prevents the generic transport seam, P4 root composition, P5 read
+listener contribution and retired legacy polling authority from drifting.
 """
 
 from __future__ import annotations
@@ -13,6 +15,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 COMPONENT = ROOT / "components/zehnder_comfoair_q"
+READ_COMPONENT = ROOT / "components/zehnder_comfoair_read"
 
 
 def require(condition: bool, description: str) -> None:
@@ -99,8 +102,9 @@ def check_transport(header: str, implementation: str) -> None:
     )
 
 
-def check_callers(trigger: str, root_header: str, root_source: str, codegen: str) -> None:
-    """Check construction-time raw triggers and the P4 root's pre-connect registration."""
+def check_callers(trigger: str, root_header: str, root_source: str, codegen: str,
+                  read_header: str, read_codegen_init: str, sequence_header: str) -> None:
+    """Check cumulative generic/P4/P5 composition and retired legacy polling."""
     require(
         "add_frame_listener(this)" in trigger and "mark_failed();" in trigger,
         "raw trigger construction must register and propagate failure explicitly",
@@ -110,8 +114,8 @@ def check_callers(trigger: str, root_header: str, root_source: str, codegen: str
         "the replaced setup-time raw trigger registration must be removed",
     )
     require(
-        "class ZehnderComfoAirQ : public PollingComponent, public CanFrameListener" in root_header,
-        "the cumulative P4 selected-PDO root must implement CanFrameListener",
+        "class ZehnderComfoAirQ : public Component, public CanFrameListener" in root_header,
+        "the cumulative P4 selected-PDO root must implement CanFrameListener without polling authority",
     )
     require(
         "bool configure_frame_listeners(std::size_t listener_count)" in root_header
@@ -128,36 +132,76 @@ def check_callers(trigger: str, root_header: str, root_source: str, codegen: str
         "root_listener_registered_" in root_source and "mark_failed();" in root_source,
         "root setup must surface a missing pre-connect listener configuration as failure",
     )
+    # Legacy active RTR polling/scheduler authority is retired.
+    for retired in ("PollingComponent", "request_ids", "request_delay", "request_interval",
+                    "request_all_pdos", "request_next_pdo_", "request_pdo",
+                    "set_request_ids", "set_request_delay", "set_update_interval"):
+        require(retired not in root_header and retired not in root_source and retired not in codegen,
+                f"retired legacy active polling authority remains: {retired}")
     require(
-        "listener_count = 1 + len(config.get(CONF_ON_FRAME, []))" in codegen,
-        "codegen must reserve the internal PDO root plus each configured raw on_frame trigger",
+        "listener_count = 1 + len(config.get(CONF_ON_FRAME, [])) + _read_listener_count(CORE.config)" in codegen,
+        "codegen must reserve the internal PDO root, each raw on_frame trigger and the optional enabled read listener",
     )
     require(
         "configure_frame_listeners({listener_count})" in codegen and "mark_failed();" in codegen,
         "codegen must emit the reservation/registration failure check",
     )
     require(
-        "CORE" not in codegen and "zehnder_comfoair_read" not in codegen and "command_sequence_guard" not in codegen,
-        "P4 codegen must not import read state or sequence guards",
+        "def _read_listener_count(raw_config):" in codegen
+        and "if not isinstance(raw_config, dict):" in codegen
+        and "if not isinstance(read_config, dict):" in codegen
+        and "if not isinstance(groups, list):" in codegen
+        and 'group.get("enabled", True) is True' in codegen
+        and "return 1" in codegen and "return 0" in codegen,
+        "read-listener count must handle no-read/malformed/empty/all-disabled groups robustly",
     )
     require(
         "len(on_pdo)" in codegen and "ZEHNDER_PDO_COMMIT_CALLBACK_CAPACITY" in codegen,
         "on_pdo callbacks stay bounded separately and are not counted as transport listeners",
     )
+    # P5 read component contributes at most one listener and propagates failure.
+    require(
+        "add_frame_listener(this)" in read_header and "configured_ = false;" in read_header
+        and "if (!configured_ || parent_ == nullptr || !parent_->set_command_sequence_guard(this))" in read_header
+        and "mark_failed();" in read_header,
+        "read component must configure its one listener before connect and fail closed on refusal",
+    )
+    require(
+        "if (!" in read_codegen_init and "->configure(" in read_codegen_init and "mark_failed();" in read_codegen_init,
+        "read codegen must emit configure failure propagation",
+    )
+    # P5 sequence guard failure is truthful; no colliding fallback sequence.
+    require(
+        "virtual bool reserve_command_sequence(uint8_t preferred, uint32_t now_ms, uint8_t &sequence) = 0;" in sequence_header,
+        "sequence guard must report reservation success with an output sequence",
+    )
+    require(
+        "if (identifier.sequence == 0xFF)\n            return false;" in root_source
+        and "if (!sequence_guard_->reserve_command_sequence(preferred, millis(), reserved))" in root_source
+        and "return 0xFF;" in root_source,
+        "legacy sender must decline transmission when the guard refuses a sequence",
+    )
+    require(
+        "return engine_.sequence_allocator().reserve_legacy(1, preferred, now, sequence);" in read_header,
+        "read component must propagate legacy reservation success/failure directly",
+    )
 
 
 def main() -> None:
-    """Run the supplementary P1 generic listener source checks."""
+    """Run the supplementary cumulative listener/lifecycle source checks."""
     header = (COMPONENT / "can_transport.h").read_text(encoding="utf-8")
     implementation = (COMPONENT / "can_transport.cpp").read_text(encoding="utf-8")
     trigger = (COMPONENT / "can_frame_trigger.h").read_text(encoding="utf-8")
     root_header = (COMPONENT / "zehnder_comfoair_q.h").read_text(encoding="utf-8")
     root_source = (COMPONENT / "zehnder_comfoair_q.cpp").read_text(encoding="utf-8")
     codegen = (COMPONENT / "__init__.py").read_text(encoding="utf-8")
+    read_header = (READ_COMPONENT / "zehnder_comfoair_read.h").read_text(encoding="utf-8")
+    read_codegen_init = (READ_COMPONENT / "__init__.py").read_text(encoding="utf-8")
+    sequence_header = (COMPONENT / "command_sequence_guard.h").read_text(encoding="utf-8")
 
     check_transport(header, implementation)
-    check_callers(trigger, root_header, root_source, codegen)
-    print("PASS: generic listener lifecycle and P4 root composition source contract (supplementary)")
+    check_callers(trigger, root_header, root_source, codegen, read_header, read_codegen_init, sequence_header)
+    print("PASS: generic listener lifecycle, cumulative P4 root and P5 read composition source contract (supplementary)")
 
 
 if __name__ == "__main__":

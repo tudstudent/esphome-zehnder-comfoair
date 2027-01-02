@@ -3,8 +3,6 @@
 zehnder_comfoair_q:
   id: comfoair
   canbus_id: comfoair_canbus
-  request_ids: []
-  request_interval: never
   pdo_selection:
     - {endpoint: 81, receive: wildcard, cache: true, expose: false}
     - {endpoint: 230, receive: exact, node: 1, cache: true, expose: false}

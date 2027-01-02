@@ -1,6 +1,5 @@
 # Independently opt-in; the base package does not include this diagnostic.
 zehnder_comfoair_q:
-  request_ids: [226]
   pdo_selection:
     - {endpoint: 226, receive: wildcard, cache: true, expose: true}
   on_pdo:

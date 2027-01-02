@@ -60,8 +60,6 @@ def main() -> None:
         "zehnder_comfoair_q": {
             "id": "comfoair",
             "canbus_id": "test_bus",
-            "request_interval": "never",
-            "request_ids": [],
             "pdo_selection": [
                 {"endpoint": 81, "receive": "wildcard", "cache": True, "expose": False},
                 {"endpoint": 82, "receive": "wildcard", "cache": True, "expose": False},

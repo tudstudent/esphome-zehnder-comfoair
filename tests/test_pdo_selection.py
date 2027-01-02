@@ -306,8 +306,15 @@ def main() -> None:
     sys.modules[spec.name] = component
     spec.loader.exec_module(component)
     for selection in ([], [{"endpoint": 81, "receive": "none"}], exact):
-        config = component.CONFIG_SCHEMA({"pdo_selection": selection, "request_ids": []})
-        check(config["request_ids"] == [])
+        config = component.CONFIG_SCHEMA({"pdo_selection": selection})
+        check(config["pdo_selection"] == selection)
+    for retired in ("request_ids", "request_interval", "request_delay"):
+        try:
+            component.CONFIG_SCHEMA({"pdo_selection": [], retired: [] if retired != "request_interval" else "never"})
+        except cv.Invalid:
+            check(True)
+        else:
+            raise AssertionError(f"retired polling config accepted: {retired}")
     for invalid in (
         [{"endpoint": 81, "receive": "wildcard", "cache": 1}],
         [{"endpoint": 81, "receive": "wildcard", "expose": True}],
