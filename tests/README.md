@@ -1,8 +1,10 @@
 # Host C++ regression tests
 
-Protocol framing, sequence cooldown and legacy command coexistence are also
-covered; legacy active PDO RTR polling is retired. See `test-audit.md` for the
-contract inventory. Run `ESPHOME_TEST_SANITIZE=1 make test`
+Protocol framing, sequence cooldown and existing control coexistence are also
+covered. Passive selected PDO reception is the sole PDO source path; active RMI
+reporting reads are explicit `request(group)` calls in the opt-in read component
+(no automatic GET/polling). See `test-audit.md` for the contract inventory. Run
+`ESPHOME_TEST_SANITIZE=1 make test`
 for ASan/UBSan and `ESPHOME_TEST_BOUNDS=1 make test` for iterator bounds; the
 existing CI test job runs normal, sanitized and bounds configurations.
 
@@ -104,6 +106,50 @@ code.
   violation and are never used. Keep test executables separate from production
   and SDK builds. See `docs/raw-state-store.md` for the fixture contract, usage
   constraints and the rule later layer test bridges must follow.
+
+## Privileged P5 read fixture bridge and terminal regression
+
+`python -B tests/test_read_terminal_seam.py` checks the P5-owned,
+test-build-only bridge from the configured `ZehnderComfoAirRead` component and
+its `ReportedStore` to their wrapped shared P3 `RawStateStore`. It uses the same
+whole-target `ZEHNDER_RAW_STATE_TEST_ACCESS` guard, defined before header
+inclusion for every translation unit of an opted-in test executable; the guard
+is absent by default and from production/SDK configurations, and `HOST` alone
+does not opt in. `tests/read_privileged_test_fixture.h` is test support only and
+delegates seed/observe to the accepted `RawStateStorePrivilegedTestFixture` in
+`tests/raw_state_test_fixture.h`; `tests/support/raw_state_store.h` is a host
+include shim only. The guarded P5 friend declarations add no public production
+setter or mutable store getter, second counter, state/layout/vtable/heap change
+or runtime branch.
+
+- `tests/read_bridge_default_probe.cpp` must fail without the guard with the
+  private P5 `ReportedStore::store_` access error. An unguarded real host
+  terminal fixture must fail with the private component
+  `ZehnderComfoAirRead::store_` access error and produce no executable.
+- Opted-in `tests/read_bridge_checks.cpp` plus `tests/read_bridge_peer.cpp`
+  compile two consistent translation units, exercise real `ReportedStore`
+  commits/copies at `UINT64_MAX - 2`/`UINT64_MAX - 1`/`UINT64_MAX`, and verify
+  cross-translation-unit fixture agreement. Separate default and opted-in
+  `tests/read_bridge_layout_probe.cpp` builds must report identical layout,
+  alignment and type traits.
+- Real host terminal stages use only public component/request/receive/copy/loop
+  paths with canonical segmented RMI replies for both admitted binding orders
+  (NODE `01/01/20` + HMI `0x1a/1/4`, NODE-first and HMI-first). Starting at
+  `UINT64_MAX - 2` gets distinct `UINT64_MAX - 1`/`UINT64_MAX` ids once, high-water
+  `UINT64_MAX`, and subsequent as well as immediate `UINT64_MAX` refusals with
+  no state, callback, token or id reuse. Groups with only one cached member
+  consume one identity. Rejection at `UINT64_MAX - 1` with two cached members,
+  for both prior-last-good and initially-absent fixtures, produces the
+  whole-group local `IDENTITY_EXHAUSTED` outcome with zero new callbacks or
+  serving tokens and unchanged complete snapshots, presence, source, value,
+  exact bytes, ids, receipt/origin metadata and high-water; old serving tokens
+  remain valid. `received_ms`/`completed_ms` assertions accept equal instants
+  and bound the actual receipt/completion timeline without fabricating time.
+- Every successful host fixture records the whole-target guard flag in every
+  compile command. `SCOPE_TEST_MODE=asan` and `SCOPE_TEST_MODE=bounds` use the
+  same instrumented flag sets as `test_rmi_read.py`. Mixed default/opted-in
+  translation units in one executable remain an ODR violation and are never
+  used.
 
 ## Entity-free raw-state host checks
 
@@ -243,31 +289,125 @@ value2/new token, and no TX may be sent. Set `SCOPE_TEST_MODE=asan` or `bounds`
 for the instrumented variants.
 # Structured Read Source Checks
 
-`python -B tests/test_read_configuration.py` checks selected read parts and the
-fixed timing contract without protocol execution, including rejection of the
-unestablished combined `range_step` request part. `python -B
-tests/test_read_value_retention.py` compiles/runs structured value retention,
-copy, formatting, selected-part admission and shared-store adoption tests: the
-P5 stores use the accepted P3 `RawStateStore` core for ACTUAL and four-field
-descriptor partitions, checked rejection atomicity/last-good/no-ID-consumption,
-reconfigure high-water, absence/zero/stale, copy-only access and shared
-exhaustion mapping. It does not construct or replay protocol traffic. These
-checks are not end-to-end or independent acceptance.
+`python -B tests/test_read_configuration.py` checks selected read parts, exact
+RANGE/STEP field counts, selected-field capacities, corrected selector
+range/step admission facts, the generated runtime admission table byte-sync with
+the shared declarations, local TEXT budget caps, absence of the former fixed
+16 wire-group claim, and the fixed timing contract without protocol execution,
+including rejection of the unestablished combined `range_step` request part.
+`python -B tests/test_read_value_retention.py` compiles/runs structured value
+retention, copy, formatting, selected-part admission and shared-store adoption
+tests: the P5 stores use the accepted P3 `RawStateStore` core for ACTUAL and
+selected-field descriptor partitions (RANGE minimum+maximum, STEP step; no
+manufactured ACTUAL or 4*width placeholder), checked rejection atomicity/
+last-good/no-ID-consumption, all-or-none cached multi-member group commit
+(both member orders, per-member distinct ids, rejection preserving absent/
+last-good state, metadata and high-water), presence-aware copies, reconfigure
+high-water, absence/zero/stale, copy-only access and shared exhaustion mapping.
+It does not construct or replay protocol traffic. These checks are not
+end-to-end or independent acceptance.
 
 # Selected RMI Reads
 
 `python -B tests/test_rmi_read.py` runs the pure read engine/store fixtures and
-real entity-free ESPHome GET/multi-GET/fragmented text, PDO/legacy coexistence,
-empty-selection, callback/per-source-identity/stale-token, guard-failure and
-actual optional reported-settings package host checks. The pure checks cover
-local-versus-remote outcome origin, unknown remote codes including `0x2d`,
-whole-group no-partial behavior, a two-member grouped TEXT mechanism path through
-the shared executor/codec/store and sequence cooldown/exhaustion. Compiler
-checks consume the validated shared P2 declarations and explicitly deny the
-known side-effecting RF GET and the unresolved `0x1d/8` read. The real accepted
-grouped TEXT pair NODE `01/01/20` + unit `0x1a/1/4` remains blocked by shared P2
-declaration facts (NODE `01/01/20` still review-only/unresolved and multi-GET
-permission overbroad); this test does not claim that pair is configurable yet.
+real entity-free ESPHome GET/multi-GET/fragmented text, PDO/control coexistence,
+empty-selection, callback/per-source-identity/stale-token, guard-failure,
+cache-only-versus-exposed callback, reverse-order HMI-first grouped TEXT,
+mixed cache-only/exposed grouped pair with cache-false validation GET,
+direct public C++ runtime admission negative/positive, actual optional
+reported-settings package and terminal clock/sequence-cooldown host checks.
+Shipped tests are protected regression contracts: independent external audit
+probes are not shipped here and do not replace this test suite or independent
+audit. The `clock_lifecycle_host()` stage uses the P5-owned test-only fake
+physical-bus platform `tests/components/test_read_clock_canbus` (only physical
+send failure, delay and frame capture are faked; no production hooks, private
+engine access or clock injection). It verifies the actual component
+transport-send-failure caller: a delayed failed physical send makes `request()`
+record local `TRANSPORT_SEND_FAILED` at the actual failure millis; lane 0 stays
+cooling down after that terminal instant, so a second public read takes literal
+lane 1 and a legacy control takes literal lane 2 without collision, and lane 0
+is reusable with literal sequence 0 only after the full 1000 ms from the
+failure terminal instant. A fresh cancel-lifecycle stage verifies component
+cancel anchors cooldown at its actual cancel instant and keeps lane 0 until the
+same boundary; real host `millis()` with bounded margins is used, without
+private engine/clock access and without opting in to the privileged store
+bridge.
+
+Compiler admission checks compare the validated shared P2 declarations against a
+frozen literal fixture (`tests/fixtures/read_admission_expected.json`) derived
+independently from the declarations, not by the compiler under test: all 169
+declared rows x actual/range/step (131 admitted/38 denied actual, 109/60 range,
+109/60 step) and all 285 expanded subunit identities x actual/range/step (174/111
+actual, 139/146 range, 139/146 step) are checked with exact denial messages and
+the literal denial-reason histograms. The fixture pins all gate/SET-only facts
+and TEXT caller-local decode capacity versus SET write-bound facts. Admitted
+fields include the ungated control GETs `0x1e/0a` and `0x1e/11` and selector-1
+raw UINT8 `0x1d/8`; RF `lazy-state-initialization-possible` and preheater
+`device-reset-possible` GETs are denied by their side-effect facts; selector
+`0x00`/`0x0b` RANGE/STEP descriptors are denied by the corrected not-rangeable
+selector facts. The scoped NODE `01/01/20` GET remains admitted through its
+exact operation-scoped facts, while review-only NODE `01/08`,`01/0b`,`01/0c`,
+`01/0d` and SCHEDULE `0x15/1/01` subunits 1..10 are explicitly pinned as
+retained P7 endpoint-breadth host-policy withholding (not firmware GET bans or
+unsafe-read facts); the remaining full-P capability stays owed. The exact scoped
+grouped TEXT pair NODE `01/01/20` + unit `0x1a/1/4` (either member order) and the
+one-member HMI `0x1a/1/4` grouped form are admitted; general NODE rows, numeric
+batches, NODE multi-GET alone and extra members are rejected, and 96 peer
+queries and 21 procedures remain denied.
+
+The pure checks cover the canonical request-Type-selected GET reply layout
+(ACTUAL, RANGE minimum+maximum, STEP step and codec-level combined masks
+0x30/0x50/0x60/0x70 with absent unselected fields; public selected-operation
+admission rejects combined masks), codec-level numeric multi-GET wire mechanism,
+rejection of superseded 8-byte/4-byte descriptor bodies, local-versus-remote
+outcome origin, unknown remote codes including `0x2d`, whole-group no-partial
+behavior, a two-member grouped TEXT mechanism path through the shared
+executor/codec/store and sequence cooldown/exhaustion. Direct public
+`RmiEngine::start_get`/`start_multi_get` negatives assert fail-closed
+`NOT_ADMITTED` with zero active/completed sessions and zero outbound frames for
+RF, preheater, scoped-policy rows, selector-0/0x0b descriptors, representation
+mismatches, combined parts, over-bound TEXT budgets, unknown identities and
+non-scoped/duplicate/extra multi-GET forms; admitted positives retain exact
+request frames. Real host selected/package checks exercise the two-frame
+fragmented pair request/reply (empty NUL-only NODE text plus HMI text), exact
+per-source identities/tokens, presence-aware RANGE/STEP descriptors with exact
+4-byte/2-byte bodies and the raw UINT8 `0x1d/8` result without BOOL substitution
+or host inversion. The reverse-order host fixture exercises HMI-first + NODE with
+fragmented request/reply, exact bytes/offsets, empty NUL-only NODE text and
+whole-group outcome. A mixed host fixture combines an exposed NODE member with
+a cache-only HMI member in one grouped pair (only the exposed member calls
+back/serves; both copies are exact) plus a cache-false validation GET (no
+sample or callback); cache-only versus `expose: true` callback dispatch is
+otherwise asserted on the real host, and a hand-built invalid public component
+selection/group configure plus direct engine negatives send no frame. Cached
+multi-member group commits are all-or-none through P5 copy-and-swap staging of
+the one shared P3 store; rejection (including terminal exhaustion) leaves
+retained state/high-water unchanged with no partial publication/callback.
+
+Pure fixtures also check explicit outcome completion timestamps (`completed_ms`)
+distinct from last matched-frame `received_ms` across OK/remote-error,
+feed-detected local errors, observed timeout expiry (with and without a partial
+fragment), cancel, transport/store/identity local failures, uint32 wrap,
+legitimate zero, repeated-pop retention and release/reuse; host callback checks
+cover component outcome copy, remote error, cancel and delayed timeout
+completion times. Terminal-clock propagation into the shared release/lease
+lifecycle is checked with fresh fixtures and literal expected lanes/times:
+direct public `cancel` and `local_failure` with no prior `expire` hold lane 0
+for the full 1000 ms from the supplied terminal instant and reuse it only at
+that boundary; deliberately separated start, fragment-receipt and terminal
+times (including grouped multi-GET terminals) distinguish terminal anchoring
+from start or receipt anchoring; legitimate terminal zero and uint32 wrap
+boundaries hold/reuse exactly at 1000 ms modulo 2^32; failed, nonexistent,
+completed-session and cause-`NONE` calls plus duplicate release/out-of-range
+session bounds fabricate no outcome or clock refresh; and ordinary accepted
+reply, remote-error and observed-timeout outcomes anchor at their own terminal
+instant even when a later `expire` occurred before release. Configuration checks cover the TEXT local budget cap
+(`read_decode.max_bytes`, else `local_encoded_capacity_incl_nul`): NODE
+`01/01/20` and HMI `0x1a/1/4` accept 1..32 and reject 33..64, while rows with
+both bounds absent accept 1..64 and reject 0/65; TEXT boundary vectors accept an
+exact local-capacity NUL-inclusive body and reject over-budget or unterminated
+input without truncation. The source-contract check also scans every P5 read
+component file for retired legacy polling/scheduler symbols.
 Use `SCOPE_TEST_MODE=asan` or `SCOPE_TEST_MODE=bounds` for focused instrumented
 runs. Only the physical bus is faked. Source state stays independent of serving
 and normal ESPHome filters. Results do not establish live hardware behavior.

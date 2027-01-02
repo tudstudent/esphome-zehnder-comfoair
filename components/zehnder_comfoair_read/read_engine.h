@@ -21,6 +21,7 @@
 #include <cstdint>
 
 #include "../zehnder_comfoair_q/rmi_codec.h"
+#include "read_admission.h"
 #include "read_sequences.h"
 #include "read_value.h"
 
@@ -95,7 +96,20 @@ struct RmiOutcome {
     uint32_t can_id = 0;
     bool extended = false;
     bool remote_transmission_request = false;
+    // Existing last matched reply-frame receipt time in local uint32 uptime
+    // milliseconds, or 0 when no reply frame matched. For frame-driven outcomes
+    // this is the completing/error/detecting frame time; store/identity local
+    // rejection keeps the completing frame time while completed_ms records the
+    // local finalization instant.
     uint32_t received_ms = 0;
+    // Local uint32 uptime millisecond at which this terminal outcome was decided
+    // or finalized: reply/error frame time, observed timeout expiry instant,
+    // cancel instant, or local failure instant. Distinct from received_ms, which
+    // keeps last-frame/source-receipt metadata (for example a timeout after a
+    // fragment keeps the fragment receipt time while completed_ms is the expiry
+    // instant). A value of 0 is legitimate; compare wrap-safely with uint32_t
+    // subtraction in the same uptime clock domain.
+    uint32_t completed_ms = 0;
 };
 
 enum class RmiFeedResult : uint8_t {
@@ -119,6 +133,7 @@ enum class RmiStartResult : uint8_t {
     INVALID_BINDING,
     LOCAL_DESTINATION_UNSUPPORTED,
     TOO_LARGE,
+    NOT_ADMITTED,
 };
 
 template <std::size_t SessionCapacity, std::size_t DestinationCapacity, std::size_t ReplyCapacity>
@@ -148,22 +163,26 @@ class RmiEngine {
             return RmiStartResult::INVALID_REQUEST;
         if (!representation_supported(representation)) return RmiStartResult::INVALID_BINDING;
         const std::size_t width = representation_width(representation);
-        const bool actual = request.type == static_cast<uint8_t>(RmiGetType::ACTUAL);
         std::size_t expected_reply = 0;
         std::size_t value_slots = 0;
         if (representation == Representation::TEXT) {
-            if (text_capacity == 0 || text_capacity > RMI_MAX_PAYLOAD || !actual)
+            if (text_capacity == 0 || text_capacity > RMI_MAX_PAYLOAD ||
+                request.type != static_cast<uint8_t>(RmiGetType::ACTUAL))
                 return RmiStartResult::INVALID_BINDING;
             expected_reply = text_capacity;
             value_slots = 1;
         } else {
             if (width == 0) return RmiStartResult::INVALID_BINDING;
-            value_slots = actual ? 1 : 4;
+            value_slots = get_field_count_(request.type);
+            if (value_slots == 0) return RmiStartResult::INVALID_BINDING;
             expected_reply = width * value_slots;
         }
         if (expected_reply == 0 || expected_reply > ReplyCapacity || expected_reply > RMI_MAX_PAYLOAD ||
             value_slots > kValueSlots)
             return RmiStartResult::INVALID_BINDING;
+        if (!read_operation_admitted(request.unit, request.subunit, request.property, representation, request.type,
+                                     text_capacity))
+            return RmiStartResult::NOT_ADMITTED;
         RmiStartResult allocation_failure = RmiStartResult::STARTED;
         Session *session = allocate_(destination, allocation_failure, now_ms);
         if (session == nullptr)
@@ -214,6 +233,7 @@ class RmiEngine {
             if (expected_reply > ReplyCapacity || expected_reply > RMI_MAX_PAYLOAD)
                 return RmiStartResult::INVALID_BINDING;
         }
+        if (!read_multi_get_binding_admitted(binding)) return RmiStartResult::NOT_ADMITTED;
         RmiStartResult allocation_failure = RmiStartResult::STARTED;
         Session *session = allocate_(destination, allocation_failure, now_ms);
         if (session == nullptr)
@@ -263,38 +283,38 @@ class RmiEngine {
 
         if (identifier.error) {
             if (identifier.multi || length != 1) {
-                complete_local_error_(*session, RmiLocalCause::MALFORMED_ERROR_FRAME);
+                complete_local_error_(*session, RmiLocalCause::MALFORMED_ERROR_FRAME, now_ms);
                 return RmiFeedResult::REJECTED_MALFORMED;
             }
             const uint8_t code = data[0];
             RmiWireError wire_error = RmiWireError::UNKNOWN_OPCODE;
             const bool known = decode_rmi_wire_error(code, wire_error) == RmiWireErrorStatus::OK;
-            complete_remote_error_(*session, code, known, wire_error);
+            complete_remote_error_(*session, code, known, wire_error, now_ms);
             return RmiFeedResult::COMPLETED;
         }
 
         if (identifier.multi) {
             if (length < 1) {
-                complete_local_error_(*session, RmiLocalCause::FRAGMENT_INDEX);
+                complete_local_error_(*session, RmiLocalCause::FRAGMENT_INDEX, now_ms);
                 return RmiFeedResult::REJECTED_FRAGMENT;
             }
             const uint8_t header = data[0];
             const std::size_t index = header & 0x7F;
             const bool final = (header & 0x80) != 0;
             if (index != session->expected_index) {
-                complete_local_error_(*session, RmiLocalCause::FRAGMENT_INDEX);
+                complete_local_error_(*session, RmiLocalCause::FRAGMENT_INDEX, now_ms);
                 return RmiFeedResult::REJECTED_FRAGMENT;
             }
             const std::size_t chunk = length - 1;
             if (std::size_t(session->assembly_length) + chunk > ReplyCapacity ||
                 std::size_t(session->assembly_length) + chunk > RMI_MAX_PAYLOAD) {
-                complete_local_error_(*session, RmiLocalCause::REPLY_OVERFLOW);
+                complete_local_error_(*session, RmiLocalCause::REPLY_OVERFLOW, now_ms);
                 return RmiFeedResult::REJECTED_OVERFLOW;
             }
             if (!session->saw_multi && final) {
                 // The established contract reserves the multi flag for payloads
                 // larger than one frame.
-                complete_local_error_(*session, RmiLocalCause::MALFORMED_REPLY);
+                complete_local_error_(*session, RmiLocalCause::MALFORMED_REPLY, now_ms);
                 return RmiFeedResult::REJECTED_MALFORMED;
             }
             for (std::size_t i = 0; i < chunk; ++i)
@@ -305,21 +325,21 @@ class RmiEngine {
                 ++session->expected_index;
                 return RmiFeedResult::FRAGMENT_ACCEPTED;
             }
-            return complete_success_(*session);
+            return complete_success_(*session, now_ms);
         }
 
         if (session->expected_index != 0 || session->saw_multi) {
-            complete_local_error_(*session, RmiLocalCause::FRAGMENT_INDEX);
+            complete_local_error_(*session, RmiLocalCause::FRAGMENT_INDEX, now_ms);
             return RmiFeedResult::REJECTED_FRAGMENT;
         }
         if (length > ReplyCapacity || length > RMI_MAX_PAYLOAD) {
-            complete_local_error_(*session, RmiLocalCause::REPLY_OVERFLOW);
+            complete_local_error_(*session, RmiLocalCause::REPLY_OVERFLOW, now_ms);
             return RmiFeedResult::REJECTED_OVERFLOW;
         }
         for (std::size_t i = 0; i < length; ++i)
             session->assembly[i] = data[i];
         session->assembly_length = uint16_t(length);
-        return complete_success_(*session);
+        return complete_success_(*session, now_ms);
     }
 
     // Expires active sessions. A timed-out session is freed with a local TIMEOUT
@@ -332,18 +352,21 @@ class RmiEngine {
             if (session.state == SessionState::ACTIVE && uint32_t(now_ms - session.started_ms) >= timeout_ms_) {
                 session.assembly_length = 0;
                 session.value_count = 0;
-                set_local_outcome_(i, RmiOutcomeStatus::TIMEOUT, RmiLocalCause::TIMEOUT);
+                set_local_outcome_(i, RmiOutcomeStatus::TIMEOUT, RmiLocalCause::TIMEOUT, now_ms);
             }
         }
     }
 
-    bool cancel(uint32_t transaction) {
+    // Cancels an active session at the caller-supplied local uptime instant. The
+    // caller's actual cancel clock value becomes the outcome completed_ms; no
+    // clock is inferred here.
+    bool cancel(uint32_t transaction, uint32_t now_ms) {
         for (std::size_t i = 0; i < SessionCapacity; ++i) {
             Session &session = sessions_[i];
             if (session.state == SessionState::ACTIVE && session.transaction == transaction) {
                 session.assembly_length = 0;
                 session.value_count = 0;
-                set_local_outcome_(i, RmiOutcomeStatus::CANCELLED, RmiLocalCause::CANCELLED);
+                set_local_outcome_(i, RmiOutcomeStatus::CANCELLED, RmiLocalCause::CANCELLED, now_ms);
                 return true;
             }
         }
@@ -351,15 +374,16 @@ class RmiEngine {
     }
 
     // Records a local executor failure (for example a transport send refusal) as
-    // an explicit local ERROR outcome instead of fabricating a remote wire code.
-    bool local_failure(uint32_t transaction, RmiLocalCause cause) {
+    // an explicit local ERROR outcome at the caller-supplied local uptime instant
+    // instead of fabricating a remote wire code or completion timestamp.
+    bool local_failure(uint32_t transaction, RmiLocalCause cause, uint32_t now_ms) {
         if (cause == RmiLocalCause::NONE) return false;
         for (std::size_t i = 0; i < SessionCapacity; ++i) {
             Session &session = sessions_[i];
             if (session.state == SessionState::ACTIVE && session.transaction == transaction) {
                 session.assembly_length = 0;
                 session.value_count = 0;
-                set_local_outcome_(i, RmiOutcomeStatus::ERROR, cause);
+                set_local_outcome_(i, RmiOutcomeStatus::ERROR, cause, now_ms);
                 return true;
             }
         }
@@ -384,8 +408,16 @@ class RmiEngine {
         if (session_index >= SessionCapacity)
             return;
         Session &session = sessions_[session_index];
-        if (session.state != SessionState::FREE)
-            sequence_allocator_.release_engine(session.destination, session.sequence, now_ms_);
+        if (session.state != SessionState::FREE) {
+            // A completed session anchors the released lease cooldown at the
+            // terminal decision instant supplied when its outcome was decided
+            // (completing/error frame, observed timeout expiry, cancel instant or
+            // local failure instant), independent of later expire/poll clocks.
+            // An unfinished session keeps the last observed engine clock.
+            const uint32_t released_ms =
+                session.state == SessionState::COMPLETED ? session.outcome.completed_ms : now_ms_;
+            sequence_allocator_.release_engine(session.destination, session.sequence, released_ms);
+        }
         sessions_[session_index] = Session{};
     }
 
@@ -417,8 +449,10 @@ class RmiEngine {
     }
 
     // Copies the executor's already validated typed result as borrowed P2 views
-    // into the retained session buffer. No wire re-decoding occurs. The session
-    // must remain allocated until the caller has copied/prepared its data.
+    // into the retained session buffer. No wire re-decoding occurs. Only the
+    // request-Type selected fields are populated; unselected fields remain
+    // default UNKNOWN values with no encoded span. The session must remain
+    // allocated until the caller has copied/prepared its data.
     RmiCodecStatus decode_completed_get(uint8_t session_index, RmiGetReply &reply) const {
         if (session_index >= SessionCapacity)
             return RmiCodecStatus::INVALID;
@@ -426,16 +460,25 @@ class RmiEngine {
         if (session.state != SessionState::COMPLETED || session.outcome.status != RmiOutcomeStatus::OK ||
             session.kind != RmiRequestKind::GET)
             return RmiCodecStatus::INVALID;
-        reply = RmiGetReply{};
-        reply.read_part = session.get_request.type;
-        if (session.value_count == 0) return RmiCodecStatus::INVALID;
-        reply.actual = copy_read_value(session.values[0], session.assembly);
-        if (session.value_count == 4) {
-            reply.minimum = copy_read_value(session.values[1], session.assembly);
-            reply.maximum = copy_read_value(session.values[2], session.assembly);
-            reply.step = copy_read_value(session.values[3], session.assembly);
-            reply.has_range = true;
+        const uint8_t type = session.get_request.type;
+        const std::size_t expected = get_field_count_(type);
+        if (expected == 0 || session.value_count != expected || expected > kValueSlots)
+            return RmiCodecStatus::INVALID;
+        RmiGetReply decoded;
+        decoded.read_part = type;
+        decoded.has_actual = (type & static_cast<uint8_t>(RmiGetType::ACTUAL)) != 0;
+        decoded.has_range = (type & static_cast<uint8_t>(RmiGetType::RANGE)) != 0;
+        decoded.has_step = (type & static_cast<uint8_t>(RmiGetType::STEP)) != 0;
+        std::size_t index = 0;
+        if (decoded.has_actual)
+            decoded.actual = copy_read_value(session.values[index++], session.assembly);
+        if (decoded.has_range) {
+            decoded.minimum = copy_read_value(session.values[index++], session.assembly);
+            decoded.maximum = copy_read_value(session.values[index++], session.assembly);
         }
+        if (decoded.has_step)
+            decoded.step = copy_read_value(session.values[index++], session.assembly);
+        reply = decoded;
         return RmiCodecStatus::OK;
     }
 
@@ -475,6 +518,12 @@ class RmiEngine {
 
  private:
     static constexpr std::size_t kValueSlots = ZEHNDER_READ_VALUE_CAPACITY == 0 ? 1 : ZEHNDER_READ_VALUE_CAPACITY;
+
+    static constexpr std::size_t get_field_count_(uint8_t type) {
+        return ((type & static_cast<uint8_t>(RmiGetType::ACTUAL)) != 0 ? 1 : 0) +
+               ((type & static_cast<uint8_t>(RmiGetType::RANGE)) != 0 ? 2 : 0) +
+               ((type & static_cast<uint8_t>(RmiGetType::STEP)) != 0 ? 1 : 0);
+    }
 
     enum class SessionState : uint8_t {
         FREE,
@@ -621,29 +670,37 @@ class RmiEngine {
         return true;
     }
 
-    RmiFeedResult complete_success_(Session &session) {
+    RmiFeedResult complete_success_(Session &session, uint32_t now_ms) {
         if (session.kind == RmiRequestKind::GET) {
             RmiGetReply single;
             const RmiCodecStatus status =
                 decode_rmi_get_reply(session.get_request, session.representation, session.text_capacity,
                                      session.assembly, session.assembly_length, single);
-            if (status != RmiCodecStatus::OK) {
-                complete_local_error_(session, RmiLocalCause::MALFORMED_REPLY);
+            const std::size_t expected = get_field_count_(session.get_request.type);
+            if (status != RmiCodecStatus::OK || expected == 0 || expected > kValueSlots) {
+                complete_local_error_(session, RmiLocalCause::MALFORMED_REPLY, now_ms);
                 return RmiFeedResult::REJECTED_MALFORMED;
             }
             std::size_t offset = 0;
-            session.values[0] = retain_read_value(single.actual, offset);
-            offset += single.actual.encoded_length;
-            if (single.has_range) {
-                session.values[1] = retain_read_value(single.minimum, offset);
-                offset += single.minimum.encoded_length;
-                session.values[2] = retain_read_value(single.maximum, offset);
-                offset += single.maximum.encoded_length;
-                session.values[3] = retain_read_value(single.step, offset);
-                session.value_count = 4;
-            } else {
-                session.value_count = 1;
+            std::size_t count = 0;
+            auto retain_selected = [&](const RepresentationValue &value) -> bool {
+                if (value.encoded != session.assembly + offset || value.encoded_length == 0 ||
+                    value.encoded_length > session.assembly_length - offset)
+                    return false;
+                session.values[count++] = retain_read_value(value, offset);
+                offset += value.encoded_length;
+                return true;
+            };
+            bool retained = true;
+            if (single.has_actual) retained = retained && retain_selected(single.actual);
+            if (single.has_range)
+                retained = retained && retain_selected(single.minimum) && retain_selected(single.maximum);
+            if (single.has_step) retained = retained && retain_selected(single.step);
+            if (!retained || count != expected || offset != session.assembly_length) {
+                complete_local_error_(session, RmiLocalCause::MALFORMED_REPLY, now_ms);
+                return RmiFeedResult::REJECTED_MALFORMED;
             }
+            session.value_count = uint8_t(count);
         } else {
             std::array<RmiMultiGetItemResult, kValueSlots> items{};
             RmiMultiGetResult batch;
@@ -654,7 +711,7 @@ class RmiEngine {
                 session.multi_binding, session.assembly, session.assembly_length, batch);
             if (status != RmiCodecStatus::OK || batch.count != session.multi_binding.count ||
                 batch.count > kValueSlots) {
-                complete_local_error_(session, RmiLocalCause::MALFORMED_REPLY);
+                complete_local_error_(session, RmiLocalCause::MALFORMED_REPLY, now_ms);
                 return RmiFeedResult::REJECTED_MALFORMED;
             }
             session.value_count = uint8_t(batch.count);
@@ -662,38 +719,38 @@ class RmiEngine {
                 session.values[i] = retain_read_value(items[i].value, items[i].encoded_offset);
         }
         const std::size_t index = std::size_t(&session - sessions_.data());
-        set_ok_outcome_(index);
+        set_ok_outcome_(index, now_ms);
         return RmiFeedResult::COMPLETED;
     }
 
-    void complete_local_error_(Session &session, RmiLocalCause cause) {
+    void complete_local_error_(Session &session, RmiLocalCause cause, uint32_t now_ms) {
         session.value_count = 0;
         session.assembly_length = 0;
         const std::size_t index = std::size_t(&session - sessions_.data());
-        set_local_outcome_(index, RmiOutcomeStatus::ERROR, cause);
+        set_local_outcome_(index, RmiOutcomeStatus::ERROR, cause, now_ms);
     }
 
-    void complete_remote_error_(Session &session, uint8_t code, bool known, RmiWireError wire_error) {
+    void complete_remote_error_(Session &session, uint8_t code, bool known, RmiWireError wire_error, uint32_t now_ms) {
         session.value_count = 0;
         session.assembly_length = 0;
         const std::size_t index = std::size_t(&session - sessions_.data());
-        set_outcome_base_(index, RmiOutcomeStatus::ERROR, RmiOutcomeOrigin::REMOTE, RmiLocalCause::NONE);
+        set_outcome_base_(index, RmiOutcomeStatus::ERROR, RmiOutcomeOrigin::REMOTE, RmiLocalCause::NONE, now_ms);
         Session &target = sessions_[index];
         target.outcome.remote_error_known = known;
         target.outcome.remote_error_code = code;
         if (known) target.outcome.remote_error = wire_error;
     }
 
-    void set_ok_outcome_(std::size_t index) {
-        set_outcome_base_(index, RmiOutcomeStatus::OK, RmiOutcomeOrigin::NONE, RmiLocalCause::NONE);
+    void set_ok_outcome_(std::size_t index, uint32_t completed_ms) {
+        set_outcome_base_(index, RmiOutcomeStatus::OK, RmiOutcomeOrigin::NONE, RmiLocalCause::NONE, completed_ms);
     }
 
-    void set_local_outcome_(std::size_t index, RmiOutcomeStatus status, RmiLocalCause cause) {
-        set_outcome_base_(index, status, RmiOutcomeOrigin::LOCAL, cause);
+    void set_local_outcome_(std::size_t index, RmiOutcomeStatus status, RmiLocalCause cause, uint32_t completed_ms) {
+        set_outcome_base_(index, status, RmiOutcomeOrigin::LOCAL, cause, completed_ms);
     }
 
     void set_outcome_base_(std::size_t index, RmiOutcomeStatus status, RmiOutcomeOrigin origin,
-                           RmiLocalCause cause) {
+                           RmiLocalCause cause, uint32_t completed_ms) {
         Session &session = sessions_[index];
         session.outcome = RmiOutcome{};
         session.outcome.transaction = session.transaction;
@@ -705,6 +762,7 @@ class RmiEngine {
         session.outcome.extended = session.reply_extended;
         session.outcome.remote_transmission_request = session.reply_remote_transmission_request;
         session.outcome.received_ms = session.reply_ms;
+        session.outcome.completed_ms = completed_ms;
         session.state = SessionState::COMPLETED;
         session.popped = false;
     }

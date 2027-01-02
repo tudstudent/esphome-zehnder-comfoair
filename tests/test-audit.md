@@ -12,9 +12,10 @@ Scope: production `ZehnderComfoAirQ` public methods, CAN dispatch and YAML entit
 | No deferred feedback command survives | Real scheduler delay assertion; uniquely reaches delayed automations |
 | Thermostat remains functional after synchronization | Real temperature PDOs, modes and minimum timers; protects idle guard without private trigger tests |
 | Command framing and sequence | Added public-method/frame tests; no existing lifecycle case reaches 8/9/14/15-byte boundaries or full rollover |
-| Legacy control sequence/guard behavior with active reads | Pure sequence/cooldown/exhaustion tests plus real host guard-refusal no-send checks; legacy active RTR polling is retired |
+| Existing control sequence/guard behavior with active reads | Pure sequence/cooldown/exhaustion tests plus real host guard-refusal no-send checks; passive selected PDO reception is the sole PDO source path and active RMI reads are explicit `request(group)` calls |
+| Terminal clock propagation into read-lease cooldown | `test_rmi_read.py`: pure literal `rmi_read_checks.cpp` regressions for direct public `cancel`/`local_failure` without prior expire, separated start/fragment-receipt/terminal times, grouped multi-GET terminals, zero/wrap edges, failed/completed/cause-NONE guards and ordinary feed/error/timeout anchors; real host transport-send-failure and component-cancel lifecycle stage over the P5-owned fake physical bus `tests/components/test_read_clock_canbus` (literal lane sequencing, no private engine/clock access) |
 
-Retain the existing cases. Repeated fan cases vary actual level/transition/order rather than duplicating an implementation predicate. The fake only owns physical I/O and does not implement ESPHome state, callbacks, timing or restore. No tests or production seams were removed: there is no evidence that deleting them improves confidence. No test-only production export is added.
+Retain the existing cases except for governed retirement with the last caller. The retired active PDO RTR polling configuration/tests and production polling seam were removed under the accepted firmware/architecture do-not-poll decision (active RTR solicitation is not authorized; all accepted PDO rows disallow it); no alias, shadow scheduler or invented RMI/RTR sender replaced them, and the remaining host/config/read suites cover no-request, passive selected PDO reception, explicit shared-executor RMI reads and control guard behavior. The preserved case inventory is not claimed to be assertion-identical to retired polling cases. Repeated fan cases vary actual level/transition/order rather than duplicating an implementation predicate. The fake only owns physical I/O and does not implement ESPHome state, callbacks, timing or restore. No test-only production export is added.
 
 Unsigned PDO bindings, safe integer reads, full 64-bit constraints and typed PDO
 migration for all 46 existing default/opt-in bindings are implemented by the
@@ -37,10 +38,24 @@ in this test-only branch.
 
 Run `make test`. Set `ESPHOME_TEST_SANITIZE=1 make test` to build/run the real host code under ASan/UBSan. This checks executed paths, not every iterator precondition or strict-aliasing rule. Remote CI and physical ventilation-unit behavior are not claimed by a local pass.
 
-Legacy active PDO RTR polling (`request_ids`, `request_interval`, `request_delay`,
-its timer scheduler and RTR sender) is retired. The host fixtures assert that no
-active PDO RTR requests are emitted; passive selected reception remains the sole PDO
-source path and explicit controls keep their established command ids/payloads.
+Passive selected reception through `pdo_selection` is the sole PDO source path;
+the former `request_ids`/`request_interval`/`request_delay` configuration, timer
+scheduler and RTR sender are not accepted or present. The host fixtures assert
+that no active PDO RTR requests are emitted. Active RMI reporting reads are
+separate explicit `request(group)` calls of the opt-in `zehnder_comfoair_read`
+component (with no implicit setup/loop/sensor request); their GET/multi-GET,
+descriptor presence, error origin, sequence cooldown/guard and entity-free
+retention/serving contracts are covered by `test_rmi_read.py`,
+`test_read_configuration.py`, `test_read_value_retention.py` and
+`test_listener_source_contract.py`. Shipped admission coverage includes the
+frozen literal 169-row and expanded-identity fixture, literal gate/SET-fact
+pins, the explicit P7-breadth withholding policy rows, both scoped TEXT pair
+orders (including HMI-first fragmented runtime), mixed cache-only/exposed
+grouped pair and cache-false validation GET, all-or-none cached multi-member
+group commit over the one shared P3 store, cache-only versus exposed callback
+dispatch, and direct public C++ runtime admission negatives for component
+configure and engine start paths with zero session/sequence/TX.
+Existing explicit controls keep their established command ids/payloads.
 
 ## CAN transport boundary
 
@@ -92,3 +107,5 @@ persistent-source core is covered below.
 | Opted-in fixture seeds/observes the real store at `UINT64_MAX - 2`/`UINT64_MAX - 1`/`UINT64_MAX`; terminal exhaustion, rejection atomicity, absence, prior-last-good and sample/selection invariance | `raw_state_seam_checks.cpp` via `test_raw_state_seam.py`; literal expectations on the real `RawStateStore` |
 | Copy construction/assignment and configure/reconfigure preserve seeded high-water and owned values; default zero/first identity one unchanged | `raw_state_seam_checks.cpp`; `raw_state_checks.cpp` retained |
 | Whole-target guard consistency across translation units; no layout/alignment change in separate consistent builds; guard absent from production/SDK/HOST-only inputs | `raw_state_seam_checks.cpp` plus `raw_state_seam_peer.cpp`; `raw_state_layout_probe.cpp` default vs opted-in builds; script input scan |
+| P5 guarded bridge reaches only its private component/`ReportedStore` store boundary and delegates seed/observe to the accepted P3 fixture; default/unguarded pure and real host compiles reject private P5 access; opted-in multi-TU bridge checks and separate layout probes agree | `test_read_terminal_seam.py`; `read_bridge_default_probe.cpp`; `read_bridge_checks.cpp` plus `read_bridge_peer.cpp`; `read_bridge_layout_probe.cpp`; `read_privileged_test_fixture.h` (test support only) |
+| Real configured P5 component terminal boundary: both admitted binding orders with two cached members; `UINT64_MAX - 1` rejection yields whole-group local `IDENTITY_EXHAUSTED` with zero new callbacks/serving tokens and unchanged complete snapshots/bytes/ids/receipt/origin/high-water for prior-last-good and absent cases; `UINT64_MAX - 2` exact fit gets distinct `UINT64_MAX - 1`/`UINT64_MAX` once then immediate/subsequent `UINT64_MAX` refusals; one-cached-member groups consume one id; receipt/completion timestamps bounded honestly | `test_read_terminal_seam.py` real ESPHome host stages `term-exact-a`, `term-exact-b`, `term-single`, `term-lastgood`, `term-absent`; whole-target guard recorded in every host compile command |

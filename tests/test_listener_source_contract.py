@@ -16,6 +16,18 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 COMPONENT = ROOT / "components/zehnder_comfoair_q"
 READ_COMPONENT = ROOT / "components/zehnder_comfoair_read"
+RETIRED_LEGACY_SYMBOLS = (
+    "PollingComponent",
+    "request_ids",
+    "request_delay",
+    "request_interval",
+    "request_all_pdos",
+    "request_next_pdo_",
+    "request_pdo",
+    "set_request_ids",
+    "set_request_delay",
+    "set_update_interval",
+)
 
 
 def require(condition: bool, description: str) -> None:
@@ -102,8 +114,9 @@ def check_transport(header: str, implementation: str) -> None:
     )
 
 
-def check_callers(trigger: str, root_header: str, root_source: str, codegen: str,
-                  read_header: str, read_codegen_init: str, sequence_header: str) -> None:
+def check_callers(
+    trigger: str, root_header: str, root_source: str, codegen: str, read_header: str, read_codegen_init: str, sequence_header: str
+) -> None:
     """Check cumulative generic/P4/P5 composition and retired legacy polling."""
     require(
         "add_frame_listener(this)" in trigger and "mark_failed();" in trigger,
@@ -133,11 +146,11 @@ def check_callers(trigger: str, root_header: str, root_source: str, codegen: str
         "root setup must surface a missing pre-connect listener configuration as failure",
     )
     # Legacy active RTR polling/scheduler authority is retired.
-    for retired in ("PollingComponent", "request_ids", "request_delay", "request_interval",
-                    "request_all_pdos", "request_next_pdo_", "request_pdo",
-                    "set_request_ids", "set_request_delay", "set_update_interval"):
-        require(retired not in root_header and retired not in root_source and retired not in codegen,
-                f"retired legacy active polling authority remains: {retired}")
+    for retired in RETIRED_LEGACY_SYMBOLS:
+        require(
+            retired not in root_header and retired not in root_source and retired not in codegen,
+            f"retired legacy active polling authority remains: {retired}",
+        )
     require(
         "listener_count = 1 + len(config.get(CONF_ON_FRAME, [])) + _read_listener_count(CORE.config)" in codegen,
         "codegen must reserve the internal PDO root, each raw on_frame trigger and the optional enabled read listener",
@@ -152,7 +165,8 @@ def check_callers(trigger: str, root_header: str, root_source: str, codegen: str
         and "if not isinstance(read_config, dict):" in codegen
         and "if not isinstance(groups, list):" in codegen
         and 'group.get("enabled", True) is True' in codegen
-        and "return 1" in codegen and "return 0" in codegen,
+        and "return 1" in codegen
+        and "return 0" in codegen,
         "read-listener count must handle no-read/malformed/empty/all-disabled groups robustly",
     )
     require(
@@ -161,7 +175,8 @@ def check_callers(trigger: str, root_header: str, root_source: str, codegen: str
     )
     # P5 read component contributes at most one listener and propagates failure.
     require(
-        "add_frame_listener(this)" in read_header and "configured_ = false;" in read_header
+        "add_frame_listener(this)" in read_header
+        and "configured_ = false;" in read_header
         and "if (!configured_ || parent_ == nullptr || !parent_->set_command_sequence_guard(this))" in read_header
         and "mark_failed();" in read_header,
         "read component must configure its one listener before connect and fail closed on refusal",
@@ -201,7 +216,19 @@ def main() -> None:
 
     check_transport(header, implementation)
     check_callers(trigger, root_header, root_source, codegen, read_header, read_codegen_init, sequence_header)
-    print("PASS: generic listener lifecycle, cumulative P4 root and P5 read composition source contract (supplementary)")
+    for path in sorted(READ_COMPONENT.iterdir()):
+        if not path.is_file():
+            continue
+        source = path.read_text(encoding="utf-8")
+        for retired in RETIRED_LEGACY_SYMBOLS:
+            require(
+                retired not in source,
+                f"retired legacy symbol remains in P5 read component {path.name}: {retired}",
+            )
+    print(
+        "PASS: generic listener lifecycle, cumulative P4 root and P5 read composition source contract "
+        "(supplementary; retired symbols scanned across read component files)"
+    )
 
 
 if __name__ == "__main__":

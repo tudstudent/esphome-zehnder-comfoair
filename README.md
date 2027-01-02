@@ -259,12 +259,41 @@ A lot of this repo was inspired by the reverse engineering [here](https://github
 
 See [typed read results and descriptor configuration](docs/selected-read-results.md)
 and [selected RMI reads](docs/selected-rmi-reads.md) for opt-in, entity-independent
-GET/multi-GET and the separately named reported-settings package. The optional
-client consumes the shared protocol declarations/codecs and shared persistent
-source store; exact per-source results remain readable without entities. Legacy
-active PDO RTR polling (`request_ids` and its scheduler) is retired, passive
-selected reception is the sole PDO source path, and no automatic GET/polling or
-control migration is enabled. Known limits are documented honestly: the known
-side-effecting RF GET and the unresolved `0x1d/8` read are not selectable, and
-the real grouped TEXT pair NODE `01/01/20` + unit `0x1a/1/4` remains blocked
-pending shared P2 declaration reconciliation.
+GET/multi-GET and the separately named reported-settings package. Passive selected
+PDO reception through `pdo_selection` is the sole PDO source path; it never sends
+frames. Active RMI reads are explicit `request(group)` calls in the optional
+`zehnder_comfoair_read` component: no setup, loop, sensor publication or callback
+starts a read automatically. The component consumes the shared protocol
+declarations/codecs and shared persistent source store; exact per-source results,
+including TEXT bytes and descriptor presence, remain readable without entities.
+The previous active PDO RTR polling configuration (`request_ids`,
+`request_interval`, `request_delay`, its scheduler and RTR sender) is no longer
+accepted or present; there is no compatibility alias, shadow scheduler or invented
+RMI/RTR equivalence. Existing controls keep their established command behavior
+and share the bounded sequence lease/cooldown guard with active reads.
+
+The reported-settings package now includes the accepted unit `0x1d` property 8
+raw selector-1 UINT8 read (no BOOL substitution or host inversion; the captured
+GET 0/1 relationship to the requested setting keeps runtime, APPLIED, persistence
+and physical unknowns). The accepted real grouped TEXT pair NODE `01/01/20` +
+unit `0x1a/1/4` is admitted only as that exact scoped pair in either member order
+(plus the one-member HMI form); general NODE rows, numeric batches and automatic
+batching remain rejected. The known side-effecting RF GET is denied by its
+accepted `lazy-state-initialization-possible` side-effect fact because no
+explicit operation-specific safe-read admission is implemented; the preheater
+reset-capable GET remains denied by its `device-reset-possible` side-effect fact.
+Shared corrected facts make NODE `01/08`, `01/0b`, `01/0c`, `01/0d` and
+SCHEDULE `0x15` subunits 1..10 property `0x01` pure read-only GETs, but this cut
+retains their withholding as scoped host admission policy for P7 endpoint
+breadth; that is not a firmware GET ban or unsafe-read claim, and remaining
+full-P capability is still owed. RANGE/STEP descriptor admission follows the
+corrected selector facts (range-capable selectors `0x01..0x08`, `0x0a`;
+`0x00`, `0x09`, `0x0b` are not range-capable). RANGE/STEP descriptors retain
+only their selected fields and exact bytes with explicit presence flags; no
+ACTUAL field is manufactured for a descriptor. Public C++ `configure()` and the
+shared read engine enforce the same final operation admission before
+session/sequence allocation or transmission, so direct hand-built selections and
+groups cannot bypass compiler admission; optional `on_reported` callbacks fire
+only for `expose: true` sources after an accepted store commit. Local TEXT decode
+budgets are caller-local policy bounds distinct from SET write bounds and from
+the firmware reply writer capacity/forced-NUL truncation.

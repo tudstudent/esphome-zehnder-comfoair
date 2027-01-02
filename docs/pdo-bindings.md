@@ -25,16 +25,18 @@ physical meaning, the row below says so.
   are created by those packages.
 - **Opt-in bindings:** include `packages/modulated_fan_speed.yml` for PDO 226
   and/or `packages/airflow_constraints.yml` for PDO 230 alongside the normal
-  package. Each adds its own request id, receive selection, stored-only serving
+  package. Each adds its own passive receive selection, stored-only serving
   callback and diagnostic entity. No default package enables either one.
 - **Selections:** each `pdo_selection` entry selects an endpoint and receive scope
   (`none`, `wildcard` or `exact` node `0..63`) plus `cache`/`expose`. `expose`
   requires `cache`; receive-only selections allocate no stored slot. A selection
-  never creates polling or transmits a frame. Legacy active RTR polling
-  (`request_ids` and its scheduler) has been retired; passive selected reception
-  is the sole PDO source path. See
-  [selected PDO raw access](selected-pdo-raw-boundary.md) for the full selection
-  and admission contract.
+  never creates polling or transmits a frame. Passive selected reception is the
+  sole PDO source path; the former `request_ids`/interval/delay scheduler and RTR
+  sender are not accepted or present. Active RMI reporting reads are separate
+  explicit `request(group)` calls of the opt-in `zehnder_comfoair_read` component
+  and never start implicitly; see [selected RMI reads](selected-rmi-reads.md) and
+  [selected PDO raw access](selected-pdo-raw-boundary.md) for the supported method
+  and full selection/admission contract.
 - **Raw access:** exact stored samples are readable without entities through
   `ZehnderComfoAirQ::get_raw_state(selector)` and the `on_pdo` post-commit
   callback. `selector` is `{endpoint, any_node, node, group}`; configured

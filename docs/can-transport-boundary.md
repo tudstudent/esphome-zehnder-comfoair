@@ -151,11 +151,15 @@ See [selected PDO raw access](selected-pdo-raw-boundary.md) and
 
 - Physical CAN configuration (`platform`, pins, `bit_rate`, `can_id`).
 - Entity identities, names, defaults, units, scaling, filters and startup guards.
-- Legacy active PDO RTR polling (`request_ids`, request delay/interval and its
-  scheduler/RTR sender) is retired; passive selected reception is the sole PDO
-  source path. Existing command builders, fragmentation and sequence handling are
-  preserved, with bounded shared sequence lease coexistence when the optional read
-  component is active.
+- Passive selected reception through `pdo_selection` is the sole PDO source path;
+  the former `request_ids` request delay/interval configuration, timer scheduler
+  and RTR sender are not accepted or present, with no compatibility alias or
+  shadow scheduling authority. Active RMI reads are separate explicit
+  `request(group)` calls in the optional `zehnder_comfoair_read` component (see
+  [selected RMI reads](selected-rmi-reads.md)); no setup/loop/sensor starts them
+  and no RMI/RTR equivalence is invented. Existing command builders, fragmentation
+  and sequence handling are preserved, with bounded shared sequence lease/cooldown
+  coexistence when the optional read component is active.
 - No new requests or controls are implied by passive selection, cache or expose;
   passive selected-PDO receive/serving remains read-only and transmits nothing.
   Explicitly configured application actions stay distinct (for example the

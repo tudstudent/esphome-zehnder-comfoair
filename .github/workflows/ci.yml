@@ -50,6 +50,7 @@ jobs:
           SCOPE_TEST_MODE=asan uv run --with esphome==$(grep '^esphome==' requirements.txt | cut -d'=' -f3) python tests/test_commit_events.py
           SCOPE_TEST_MODE=asan uv run --with esphome==$(grep '^esphome==' requirements.txt | cut -d'=' -f3) python tests/test_duration_reentry.py
           SCOPE_TEST_MODE=asan uv run --with esphome==$(grep '^esphome==' requirements.txt | cut -d'=' -f3) python -B tests/test_rmi_read.py
+          SCOPE_TEST_MODE=asan uv run --with esphome==$(grep '^esphome==' requirements.txt | cut -d'=' -f3) python -B tests/test_read_terminal_seam.py
       - name: Check iterator bounds
         run: |
           ESPHOME_TEST_BOUNDS=1 make test
@@ -58,12 +59,15 @@ jobs:
           SCOPE_TEST_MODE=bounds uv run --with esphome==$(grep '^esphome==' requirements.txt | cut -d'=' -f3) python tests/test_commit_events.py
           SCOPE_TEST_MODE=bounds uv run --with esphome==$(grep '^esphome==' requirements.txt | cut -d'=' -f3) python tests/test_duration_reentry.py
           SCOPE_TEST_MODE=bounds uv run --with esphome==$(grep '^esphome==' requirements.txt | cut -d'=' -f3) python -B tests/test_rmi_read.py
+          SCOPE_TEST_MODE=bounds uv run --with esphome==$(grep '^esphome==' requirements.txt | cut -d'=' -f3) python -B tests/test_read_terminal_seam.py
       - name: Check structured read values and selected configuration
         run: |
           python -B tests/test_read_configuration.py
           python -B tests/test_read_value_retention.py
       - name: Run selected RMI read host checks
         run: uv run --with esphome==$(grep '^esphome==' requirements.txt | cut -d'=' -f3) python -B tests/test_rmi_read.py
+      - name: Run P5 privileged read fixture bridge and terminal checks
+        run: uv run --with esphome==$(grep '^esphome==' requirements.txt | cut -d'=' -f3) python -B tests/test_read_terminal_seam.py
 
   ci:
     name: Building ${{ matrix.file }}

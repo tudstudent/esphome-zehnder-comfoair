@@ -36,13 +36,17 @@ transport registry itself remains protocol-neutral; see
 
 `pdo_selection` entries independently select receive scope (none/wildcard/exact),
 cache and expose. Expose requires cache; cache requires reception. Empty selection
-allocates no samples. Definitions allocate no histories. Selection never
-generates polling or RTR solicitation traffic; legacy active `request_ids` polling
-and its scheduler have been retired. Passive selected reception is the sole PDO
-source path, while existing explicit controls remain separate until their later
-command migration. See [selected RMI reads](selected-rmi-reads.md) for the shared
-active read executor; no implicit request, discovery or pending state is added to
-the PDO pipeline.
+allocates no samples. Definitions allocate no histories. Selection, cache and
+expose never generate polling or RTR solicitation traffic. Passive selected
+reception is the sole PDO source path; the former `request_ids`/interval/delay
+configuration, its timer scheduler and RTR sender are not accepted or present, and
+no compatibility aliases or shadow polling authority remain. Active RMI reporting
+reads are separate explicit `request(group)` calls of the optional
+`zehnder_comfoair_read` component (no setup/loop/sensor automatic request, no
+invented RMI/RTR equivalence); see [selected RMI reads](selected-rmi-reads.md).
+Existing explicit controls remain separate with their established command
+payloads/order/fragmentation and shared sequence guard; no implicit request,
+discovery or pending state is added to the PDO pipeline.
 
 `pdo_definitions.json` projects the complete 180-row PDO census across all five
 profiles: 174 registered, 150 rows with a P4 receive role, 24 P7 input-admission
@@ -224,9 +228,10 @@ allocation:
   representations and inconsistent widths/endianness/signedness (checked against
   the shared P2 canonical representation table) all reject the whole plan.
 - Selection cannot enable cache/expose implicitly and never creates polling, RTR
-  solicitation or control traffic. Legacy active `request_ids` polling is removed,
-  so no polling configuration exists. There is no per-row or per-selection group
-  field; group is retained only as received-frame provenance.
+  solicitation or control traffic. No `request_ids` polling configuration,
+  scheduler or RTR sender exists; active RMI reads are only the explicit opt-in
+  `zehnder_comfoair_read` `request(group)` path. There is no per-row or
+  per-selection group field; group is retained only as received-frame provenance.
 
 ## Commit Identity And Callback Lifetime
 
