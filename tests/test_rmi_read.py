@@ -235,6 +235,23 @@ def callbacks():
             readcore.copy_for_serve(0, new_id, sample) &&
             sample.value.raw == 0, "old event id is stale and zero is a valid present value");
       check(bus.sent.size() == before, "no unintended TX from repeated read/callback");
+      check(readcore.request(0), "explicit read starts for remote error origin check");
+      const auto error_reply = response_id(bus.sent.back().can_id) | (1u << 15);
+      const auto sent_before_error = bus.sent.size();
+      bus.receive_frame(error_reply, {0x1f});
+      RmiOutcome error_outcome;
+      check(readcore.copy_outcome(0, error_outcome) &&
+            error_outcome.status == RmiOutcomeStatus::ERROR &&
+            error_outcome.origin == RmiOutcomeOrigin::REMOTE &&
+            error_outcome.local_cause == RmiLocalCause::NONE &&
+            error_outcome.remote_error_known &&
+            error_outcome.remote_error == RmiWireError::PERMISSION_DENIED &&
+            error_outcome.remote_error_code == 0x1f,
+            "real host preserves remote error origin and raw wire code");
+      check(zehnder_read_test::callback_count == 4 &&
+            readcore.copy_reported(0, sample) && sample.value.raw == 0 && sample.commit_id == new_id,
+            "remote error produces no accepted-source callback or state overwrite");
+      check(bus.sent.size() == sent_before_error, "error outcome emits no unintended TX");
       std::exit(esphome::test_canbus::failures ? 1 : 0);
     '''
     config["esphome"]["on_boot"] = [

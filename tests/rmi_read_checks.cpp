@@ -206,6 +206,18 @@ int main() {
     engine.release(outcome.session_index);
     engine.expire(0xFFFFFFF0u);
 
+    // Remote code 0x29 stays remote origin, distinct from local malformed reply.
+    assert(engine.start_get(1, get, Representation::UINT16, 0, 101, 10025, outbound) == RmiStartResult::STARTED);
+    error_id = response_id(outbound.frames[0].can_id) | (1u << 15);
+    const uint8_t error_29[] = {0x29};
+    assert(engine.feed(error_id, true, false, error_29, 1, 10026) == RmiFeedResult::COMPLETED);
+    assert(engine.pop_outcome(outcome) && outcome.status == RmiOutcomeStatus::ERROR &&
+           outcome.origin == RmiOutcomeOrigin::REMOTE && outcome.remote_error_known &&
+           outcome.remote_error == RmiWireError::MALFORMED && outcome.remote_error_code == 0x29 &&
+           outcome.local_cause == RmiLocalCause::NONE);
+    engine.release(outcome.session_index);
+    engine.expire(0xFFFFFFF0u);
+
     // Error-bit-clear value 0x0C is an ordinary successful value.
     assert(engine.start_get(1, get, Representation::UINT16, 0, 11, 10030, outbound) == RmiStartResult::STARTED);
     const uint8_t value_0c[] = {0x0c, 0x00};

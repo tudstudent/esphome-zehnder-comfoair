@@ -55,10 +55,24 @@ else:
 for forbidden in ("decode_representation(", "decode_rmi_get_reply(", "decode_rmi_multi_get_reply("):
     assert forbidden not in (path / "reported_store.h").read_text()
     assert forbidden not in (path / "reported_serving.h").read_text()
+store_source = (path / "reported_store.h").read_text()
+assert "RawStateStore<" in store_source and "advance_commit_identity" not in store_source
+assert "get_raw_state" in store_source and "store_.commit(" in store_source
 codegen = (path / "read_codegen.py").read_text()
 assert "range_step" not in codegen
 component = (path / "zehnder_comfoair_read.h").read_text()
 assert "read_part_supported(selection[i].read_part)" in component
 assert "completed_values(" in component and "copy_descriptor(" in component
 assert "while (offset + width" not in component
-print("PASS: selected read-part/result resources, fixed timing and no store/serving wire decoding")
+for required in (
+    "if (!result.stored())",
+    "store_commit_is_exhausted(result.status)",
+    "accepted_ids[i] = result.commit_id;",
+    "if (!accepted[i]) continue;",
+    "callbacks_[j].callback(callbacks_[j].context, uint16_t(callback_first + i), accepted_ids[i]);",
+    "outcomes_[active->group] = {true, outcome};",
+    "mark_local_failure_(outcome, RmiLocalCause::MALFORMED_REPLY);",
+):
+    assert required in component, required
+assert "++commit_id_" not in component and "uint64_t commit_id_" not in component
+print("PASS: selected read-part/result resources, shared-store adoption, checked callback gating, fixed timing and no store/serving wire decoding")
