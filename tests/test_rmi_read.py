@@ -179,9 +179,9 @@ def callbacks():
       using zehnder_read_test::response_id;
       using esphome::test_canbus::check;
       auto &bus = *id(test_bus);
-      auto &reader = *id(reader);
+      auto &readcore = *id(reader);
       check(bus.sent.empty(), "no startup/automatic read TX");
-      check(reader.request(0) && reader.request(1) && reader.request(2),
+      check(readcore.request(0) && readcore.request(1) && readcore.request(2),
             "three concurrent explicit peer-1 reads start within the legacy lane budget");
       check(bus.sent.size() == 3, "three request frames sent");
       // All read sequences 0..2 are active; the first legacy control takes the
@@ -201,20 +201,20 @@ def callbacks():
       ZehnderComfoAirRead::Sample sample;
       check(!zehnder_read_test::reentry_request_result && !zehnder_read_test::reentry_cancel_result,
             "callback reentry request/cancel is refused while dispatching");
-      check(reader.copy_for_serve(0, id0, sample) && sample.source == ReadSource{1, 28, 1, 3} &&
+      check(readcore.copy_for_serve(0, id0, sample) && sample.source == ReadSource{1, 28, 1, 3} &&
             sample.value.raw == 0xfffe, "accepted callback snapshot serves its own source");
       bus.receive_frame(response_id(bus.sent[1].can_id), {2});
       check(zehnder_read_test::callback_count == 2 && zehnder_read_test::callback_indices[1] == 1 &&
             zehnder_read_test::callback_ids[1] != id0, "second grouped source gets distinct commit identity");
       const auto id1 = zehnder_read_test::callback_ids[1];
-      check(!reader.copy_for_serve(0, id1, sample) && !reader.copy_for_serve(1, id0, sample),
+      check(!readcore.copy_for_serve(0, id1, sample) && !readcore.copy_for_serve(1, id0, sample),
             "cross-source stale tokens cannot serve another source");
       bus.receive_frame(response_id(bus.sent[2].can_id), {7, 0});
       check(zehnder_read_test::callback_count == 3 && zehnder_read_test::callback_indices[2] == 2,
             "third concurrent source callback");
       const auto id2 = zehnder_read_test::callback_ids[2];
       check(id2 != id0 && id2 != id1, "all per-source accepted identities distinct");
-      reader.loop();
+      readcore.loop();
       check(bus.sent.size() == sent_after_first_legacy, "receive/serving/loop emit no TX");
     '''
     second = r'''
@@ -222,8 +222,8 @@ def callbacks():
       using zehnder_read_test::response_id;
       using esphome::test_canbus::check;
       auto &bus = *id(test_bus);
-      auto &reader = *id(reader);
-      check(reader.request(0), "repeated group starts after lease cooldown");
+      auto &readcore = *id(reader);
+      check(readcore.request(0), "repeated group starts after lease cooldown");
       const auto before = bus.sent.size();
       bus.receive_frame(response_id(bus.sent.back().can_id), {0, 0});
       check(zehnder_read_test::callback_count == 4 && zehnder_read_test::callback_indices[3] == 0,
@@ -231,8 +231,8 @@ def callbacks():
       const auto new_id = zehnder_read_test::callback_ids[3];
       check(new_id != zehnder_read_test::first_id, "repeated group gets a new accepted commit identity");
       ZehnderComfoAirRead::Sample sample;
-      check(!reader.copy_for_serve(0, zehnder_read_test::first_id, sample) &&
-            reader.copy_for_serve(0, new_id, sample) &&
+      check(!readcore.copy_for_serve(0, zehnder_read_test::first_id, sample) &&
+            readcore.copy_for_serve(0, new_id, sample) &&
             sample.value.raw == 0, "old event id is stale and zero is a valid present value");
       check(bus.sent.size() == before, "no unintended TX from repeated read/callback");
       std::exit(esphome::test_canbus::failures ? 1 : 0);
